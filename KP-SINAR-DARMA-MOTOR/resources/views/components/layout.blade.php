@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Dashboard</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
@@ -35,6 +35,7 @@
                 <ul class="menu w-full grow">
                     <!-- List item -->
                     <li>
+                        
                         <button class="is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Homepage">
                             <!-- Home icon -->
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-linejoin="round"
@@ -65,6 +66,7 @@
                         </button>
                     </li>
                 </ul>
+                <div class="ul-end"></div>
             </div>
         </div>
     </div>
