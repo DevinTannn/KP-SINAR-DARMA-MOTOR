@@ -6,20 +6,18 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('barang', function (Blueprint $table) {
-            $table->id();
+            $table->char('id_barang', 5)->primary();
+            $table->string('nama_barang', 120);
+            $table->string('merek', 80)->nullable();
+            $table->string('kategori', 80)->nullable();
+            $table->integer('stok')->default(0);
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('barang');

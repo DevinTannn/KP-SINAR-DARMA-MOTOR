@@ -2,63 +2,100 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Barang;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
-class BarangController
+class BarangController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $search = $request->input('search');
+        $kategori = $request->input('kategori');
+
+        $query = Barang::query();
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('id_barang', 'like', "%{$search}%")
+                  ->orWhere('nama_barang', 'like', "%{$search}%")
+                  ->orWhere('merek', 'like', "%{$search}%");
+            });
+        }
+
+        if ($kategori) {
+            $query->where('kategori', $kategori);
+        }
+
+        $barangs = $query->orderBy('id_barang', 'asc')->paginate(10)->withQueryString();
+        $kategoris = Barang::select('kategori')->distinct()->whereNotNull('kategori')->pluck('kategori');
+
+        return view('barang.index', compact('barangs', 'kategoris'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        $last = Barang::orderBy('id_barang', 'desc')->first();
+        $num = $last ? ((int) substr($last->id_barang, 2)) + 1 : 1;
+        $nextId = 'BR' . str_pad($num, 3, '0', STR_PAD_LEFT);
+
+        return view('barang.create', compact('nextId'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        $validated = $request->validate([
+            'id_barang'   => ['required', 'string', 'max:5', 'unique:barang,id_barang'],
+            'nama_barang' => ['required', 'string', 'max:50'],
+            'merek'       => ['required', 'string', 'max:50'],
+            'kategori'    => ['required', 'string', 'max:50'],
+            'stok'        => ['required', 'integer', 'min:0'],
+        ], [
+            'id_barang.required' => 'Kode barang wajib diisi.',
+            'id_barang.unique'   => 'Kode barang sudah digunakan.',
+            'stok.min'           => 'Stok awal tidak boleh kurang dari 0.',
+        ]);
+
+        Barang::create($validated);
+
+        return redirect()->route('barang.index')->with('success', 'Data barang berhasil ditambahkan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function edit(Barang $barang)
     {
-        //
+        return view('barang.edit', compact('barang'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function update(Request $request, Barang $barang)
     {
-        //
+        $validated = $request->validate([
+            'nama_barang' => ['required', 'string', 'max:50'],
+            'merek'       => ['required', 'string', 'max:50'],
+            'kategori'    => ['required', 'string', 'max:50'],
+            'stok'        => ['required', 'integer', 'min:0'],
+        ], [
+            'nama_barang.required' => 'Nama barang wajib diisi.',
+            'stok.min'             => 'Stok tidak boleh kurang dari 0.',
+        ]);
+
+        $barang->update($validated);
+
+        return redirect()->route('barang.index')->with('success', 'Data barang berhasil diperbarui.');
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function destroy(Barang $barang)
     {
-        //
-    }
+        try {
+            DB::transaction(function () use ($barang) {
+                $barang->delete();
+            });
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+            return redirect()->route('barang.index')->with('success', 'Data barang berhasil dihapus.');
+        } catch (\Illuminate\Database\QueryException $e) {
+            return redirect()->route('barang.index')->with(
+                'error',
+                'Barang tidak dapat dihapus karena sudah tercatat pada transaksi barang masuk/keluar.'
+            );
+        }
     }
 }
