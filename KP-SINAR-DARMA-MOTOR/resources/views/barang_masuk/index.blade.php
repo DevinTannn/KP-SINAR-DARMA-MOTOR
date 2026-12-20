@@ -340,24 +340,51 @@
 
                     {{-- Aksi Mobile --}}
                     <div class="grid grid-cols-2 gap-2 pt-1">
+
+                        {{-- Detail --}}
                         <a href="{{ route('barang-masuk.show', $item->id_barang_masuk) }}"
                             class="btn btn-outline btn-primary btn-sm w-full">
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                class="w-4 h-4" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor"
+                                stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M2.25 12s3.5-7 9.75-7 9.75 7 9.75 7-3.5 7-9.75 7-9.75-7-9.75-7Z" />
+                                <circle cx="12" cy="12" r="3" />
+                            </svg>
                             Detail
                         </a>
 
+                        {{-- Edit --}}
                         <a href="{{ route('barang-masuk.edit', $item->id_barang_masuk) }}"
                             class="btn btn-outline btn-info btn-sm w-full">
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                class="w-4 h-4" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor"
+                                stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="m16.862 4.487 2.651 2.651M8 16l8.5-8.5a2.121 2.121 0 0 1 3 3L11 19H8v-3Z" />
+                            </svg>
                             Edit
                         </a>
 
+                        {{-- Hapus --}}
                         <form action="{{ route('barang-masuk.destroy', $item->id_barang_masuk) }}"
-                            method="POST" class="col-span-2"
+                            method="POST"
+                            class="col-span-2"
                             onsubmit="return confirm('Hapus transaksi {{ $item->id_barang_masuk }}? Stok seluruh barang dalam transaksi ini akan disesuaikan.');">
                             @csrf
                             @method('DELETE')
 
                             <button type="submit"
                                 class="btn btn-outline btn-error btn-sm w-full">
+                                <svg xmlns="http://www.w3.org/2000/svg"
+                                    class="w-4 h-4" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M6 7h12m-10 0V5h8v2m-9 0 1 13h8l1-13M10 11v5m4-5v5" />
+                                </svg>
                                 Hapus
                             </button>
                         </form>
@@ -490,18 +517,37 @@
                                 </td>
 
                                 {{-- Aksi Desktop --}}
-                                <td class="w-28 align-top p-2">
+                                <td class="align-top p-2">
                                     <div class="flex flex-col gap-1.5">
+
+                                        {{-- Detail --}}
                                         <a href="{{ route('barang-masuk.show', $item->id_barang_masuk) }}"
-                                            class="btn btn-outline btn-primary btn-xs w-full">
+                                            class="flex items-center justify-center gap-1 rounded-lg border border-primary/30 bg-primary/5 px-1 py-1.5 text-xs font-medium text-primary hover:bg-primary hover:text-primary-content transition-all duration-200">
+                                            <svg xmlns="http://www.w3.org/2000/svg"
+                                                class="w-3.5 h-3.5 shrink-0" fill="none"
+                                                viewBox="0 0 24 24" stroke="currentColor"
+                                                stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M2.25 12s3.5-7 9.75-7 9.75 7 9.75 7-3.5 7-9.75 7-9.75-7-9.75-7Z" />
+                                                <circle cx="12" cy="12" r="3" />
+                                            </svg>
                                             Detail
                                         </a>
 
+                                        {{-- Edit --}}
                                         <a href="{{ route('barang-masuk.edit', $item->id_barang_masuk) }}"
-                                            class="btn btn-outline btn-info btn-xs w-full">
+                                            class="flex items-center justify-center gap-1 rounded-lg border border-info/30 bg-info/5 px-1 py-1.5 text-xs font-medium text-info hover:bg-info hover:text-info-content transition-all duration-200">
+                                            <svg xmlns="http://www.w3.org/2000/svg"
+                                                class="w-3.5 h-3.5 shrink-0" fill="none"
+                                                viewBox="0 0 24 24" stroke="currentColor"
+                                                stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="m16.862 4.487 2.651 2.651M8 16l8.5-8.5a2.121 2.121 0 0 1 3 3L11 19H8v-3Z" />
+                                            </svg>
                                             Edit
                                         </a>
 
+                                        {{-- Hapus --}}
                                         <form action="{{ route('barang-masuk.destroy', $item->id_barang_masuk) }}"
                                             method="POST"
                                             onsubmit="return confirm('Hapus transaksi {{ $item->id_barang_masuk }}? Stok seluruh barang dalam transaksi ini akan disesuaikan.');">
@@ -509,10 +555,18 @@
                                             @method('DELETE')
 
                                             <button type="submit"
-                                                class="btn btn-outline btn-error btn-xs w-full">
+                                                class="flex w-full items-center justify-center gap-1 rounded-lg border border-error/30 bg-error/5 px-1 py-1.5 text-xs font-medium text-error hover:bg-error hover:text-error-content transition-all duration-200">
+                                                <svg xmlns="http://www.w3.org/2000/svg"
+                                                    class="w-3.5 h-3.5 shrink-0" fill="none"
+                                                    viewBox="0 0 24 24" stroke="currentColor"
+                                                    stroke-width="2">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        d="M6 7h12m-10 0V5h8v2m-9 0 1 13h8l1-13M10 11v5m4-5v5" />
+                                                </svg>
                                                 Hapus
                                             </button>
                                         </form>
+
                                     </div>
                                 </td>
                             </tr>

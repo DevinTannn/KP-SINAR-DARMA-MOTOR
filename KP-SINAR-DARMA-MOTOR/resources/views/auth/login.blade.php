@@ -288,9 +288,10 @@
                 height: 40px !important;
             }
 
-            .mobile-logo-icon svg {
-                width: 21px;
-                height: 21px;
+            .mobile-logo-icon img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
             }
 
             .mobile-logo h1 {
@@ -577,14 +578,14 @@
                 </svg>
             </div>
 
-            <!-- Logo -->
+            <!-- Logo Desktop -->
             <div class="relative z-10 flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6"
-                        fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M5 17h14l-1.5-6h-11L5 17zM7 11l2-4h6l2 4M7 17a2 2 0 104 0m2 0a2 2 0 104 0" />
-                    </svg>
+                <div class="w-11 h-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0 overflow-hidden">
+                    <img
+                        src="{{ asset('logo.png') }}"
+                        alt="Logo Sinar Darma Motor"
+                        class="w-full h-full object-contain"
+                    >
                 </div>
 
                 <div>
@@ -682,12 +683,12 @@
 
             <!-- Logo Mobile -->
             <div class="mobile-logo flex lg:hidden items-center gap-3 mb-9">
-                <div class="mobile-logo-icon w-11 h-11 rounded-xl bg-blue-700 text-white flex items-center justify-center shadow-lg shadow-blue-200">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6"
-                        fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M5 17h14l-1.5-6h-11L5 17zM7 11l2-4h6l2 4M7 17a2 2 0 104 0m2 0a2 2 0 104 0" />
-                    </svg>
+                <div class="mobile-logo-icon w-11 h-11 rounded-xl bg-blue-700 text-white flex items-center justify-center shadow-lg shadow-blue-200 overflow-hidden">
+                    <img
+                        src="{{ asset('logo.png') }}"
+                        alt="Logo Sinar Darma Motor"
+                        class="w-full h-full object-contain"
+                    >
                 </div>
 
                 <div>

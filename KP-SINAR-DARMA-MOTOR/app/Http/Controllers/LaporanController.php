@@ -5,221 +5,323 @@ namespace App\Http\Controllers;
 use App\Models\Barang;
 use App\Models\BarangKeluar;
 use App\Models\BarangMasuk;
+use App\Models\Supplier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class LaporanController extends Controller
 {
+    /**
+     * Mengambil riwayat barang masuk.
+     */
+    private function getRiwayatMasuk($dari, $sampai, $idBarang = null)
+    {
+        $query = BarangMasuk::with([
+            'details.barang',
+            'supplier',
+            'pengguna',
+        ])
+            ->whereDate('tanggal', '>=', $dari)
+            ->whereDate('tanggal', '<=', $sampai);
+
+        if ($idBarang) {
+            $query->whereHas('details', function ($q) use ($idBarang) {
+                $q->where('id_barang', $idBarang);
+            });
+        }
+
+        $transaksi = $query
+            ->orderBy('tanggal')
+            ->orderBy('id_barang_masuk')
+            ->get();
+
+        return $transaksi->flatMap(function ($item) use ($idBarang) {
+            return $item->details
+                ->filter(function ($detail) use ($idBarang) {
+                    return !$idBarang || $detail->id_barang == $idBarang;
+                })
+                ->map(function ($detail) use ($item) {
+                    $detail->id_barang_masuk = $item->id_barang_masuk;
+                    $detail->tanggal = $item->tanggal;
+                    $detail->id_supplier = $item->id_supplier;
+                    $detail->id_pengguna = $item->id_pengguna;
+                    $detail->supplier = $item->supplier;
+                    $detail->pengguna = $item->pengguna;
+                    $detail->total_harga =
+                        $detail->jumlah * $detail->harga_satuan;
+
+                    return $detail;
+                });
+        })
+            ->sortBy(function ($detail) {
+                return strtolower($detail->barang->nama_barang ?? '');
+            })
+            ->values();
+    }
+
+    /**
+     * Mengambil riwayat barang keluar.
+     */
+    private function getRiwayatKeluar($dari, $sampai, $idBarang = null)
+    {
+        $query = BarangKeluar::with([
+            'details.barang',
+            'pengguna',
+        ])
+            ->whereDate('tanggal', '>=', $dari)
+            ->whereDate('tanggal', '<=', $sampai);
+
+        if ($idBarang) {
+            $query->whereHas('details', function ($q) use ($idBarang) {
+                $q->where('id_barang', $idBarang);
+            });
+        }
+
+        $transaksi = $query
+            ->orderBy('tanggal')
+            ->orderBy('id_barang_keluar')
+            ->get();
+
+        return $transaksi->flatMap(function ($item) use ($idBarang) {
+            return $item->details
+                ->filter(function ($detail) use ($idBarang) {
+                    return !$idBarang || $detail->id_barang == $idBarang;
+                })
+                ->map(function ($detail) use ($item) {
+                    $detail->id_barang_keluar = $item->id_barang_keluar;
+                    $detail->tanggal = $item->tanggal;
+                    $detail->keterangan = $item->keterangan;
+                    $detail->id_pengguna = $item->id_pengguna;
+                    $detail->pengguna = $item->pengguna;
+
+                    return $detail;
+                });
+        })
+            ->sortBy(function ($detail) {
+                return strtolower($detail->barang->nama_barang ?? '');
+            })
+            ->values();
+    }
+
+    /**
+     * Mengambil 10 barang terlaris.
+     */
+    private function getBarangTerlaris($dari, $sampai, $idBarang = null)
+    {
+        $query = DB::table('barang_keluar_detail as detail')
+            ->join(
+                'barang_keluar as transaksi',
+                'detail.id_barang_keluar',
+                '=',
+                'transaksi.id_barang_keluar'
+            )
+            ->select(
+                'detail.id_barang',
+                DB::raw('SUM(detail.jumlah) as total_keluar'),
+                DB::raw(
+                    'COUNT(DISTINCT transaksi.id_barang_keluar) as jumlah_transaksi'
+                )
+            )
+            ->whereDate('transaksi.tanggal', '>=', $dari)
+            ->whereDate('transaksi.tanggal', '<=', $sampai)
+            ->groupBy('detail.id_barang')
+            ->orderByDesc('total_keluar');
+
+        if ($idBarang) {
+            $query->where('detail.id_barang', $idBarang);
+        }
+
+        return $query
+            ->limit(10)
+            ->get()
+            ->map(function ($item) {
+                $item->barang = Barang::where(
+                    'id_barang',
+                    $item->id_barang
+                )->first();
+
+                return $item;
+            })
+            ->sortBy(function ($item) {
+                return strtolower($item->barang->nama_barang ?? '');
+            })
+            ->values();
+    }
+
+    /**
+     * Mengambil rekomendasi supplier termurah.
+     */
+    private function getRekomendasiSupplier($dari, $sampai, $idBarang = null)
+    {
+        $query = DB::table('barang_masuk_detail as detail')
+            ->join(
+                'barang_masuk as transaksi',
+                'detail.id_barang_masuk',
+                '=',
+                'transaksi.id_barang_masuk'
+            )
+            ->select(
+                'detail.id_barang',
+                'transaksi.id_supplier',
+                DB::raw('MIN(detail.harga_satuan) as harga_terendah'),
+                DB::raw('AVG(detail.harga_satuan) as rata_rata_harga'),
+                DB::raw('MAX(transaksi.tanggal) as terakhir_masuk')
+            )
+            ->whereDate('transaksi.tanggal', '>=', $dari)
+            ->whereDate('transaksi.tanggal', '<=', $sampai)
+            ->groupBy(
+                'detail.id_barang',
+                'transaksi.id_supplier'
+            )
+            ->orderBy('detail.id_barang')
+            ->orderBy('harga_terendah');
+
+        if ($idBarang) {
+            $query->where('detail.id_barang', $idBarang);
+        }
+
+        $hargaSupplier = $query->get();
+
+        return $hargaSupplier
+            ->groupBy('id_barang')
+            ->map(function ($items) {
+                return $items->sortBy('harga_terendah')->first();
+            })
+            ->values()
+            ->map(function ($item) {
+                $item->barang = Barang::where(
+                    'id_barang',
+                    $item->id_barang
+                )->first();
+
+                $item->supplier = Supplier::where(
+                    'id_supplier',
+                    $item->id_supplier
+                )->first();
+
+                return $item;
+            })
+            ->sortBy(function ($item) {
+                return strtolower($item->barang->nama_barang ?? '');
+            })
+            ->values();
+    }
+
+    /**
+     * Mengambil stok akhir barang.
+     */
+    private function getStokAkhir($idBarang = null)
+    {
+        return Barang::when($idBarang, function ($query) use ($idBarang) {
+            $query->where('id_barang', $idBarang);
+        })
+            ->orderBy('nama_barang')
+            ->get();
+    }
+
+    /**
+     * Menampilkan halaman laporan dan cetak.
+     */
     public function index(Request $request)
     {
-        $dari = $request->input(
-            'dari',
-            now()->startOfMonth()->toDateString()
-        );
+        $request->validate([
+            'bulan' => 'nullable|integer|min:1|max:12',
+            'tahun' => 'nullable|integer|min:2000|max:2100',
+            'id_barang' => 'nullable|string|exists:barang,id_barang',
+            'tampilan' => 'nullable|in:all,masuk,keluar,terlaris,supplier,stok',
+            'mode' => 'nullable|in:laporan,cetak',
+            'jenis' => 'nullable|in:semua,masuk,keluar,terlaris,supplier,stok',
+        ]);
 
-        $sampai = $request->input(
-            'sampai',
-            now()->toDateString()
-        );
+        $bulan = (int) $request->input('bulan', now()->month);
+        $tahun = (int) $request->input('tahun', now()->year);
+
+        $mode = $request->input('mode', 'laporan');
+        $tampilan = $request->input('tampilan', 'all');
+        $jenis = $request->input('jenis', 'semua');
+
+        $periode = Carbon::createFromDate($tahun, $bulan, 1);
+
+        $dari = $periode->copy()
+            ->startOfMonth()
+            ->toDateString();
+
+        $sampai = $periode->copy()
+            ->endOfMonth()
+            ->toDateString();
 
         $idBarang = $request->input('id_barang');
 
-        // 1. Riwayat Barang Masuk
-        $queryMasuk = BarangMasuk::with([
-            'barang',
-            'supplier',
-            'pengguna'
-        ])
-            ->whereDate('tanggal', '>=', $dari)
-            ->whereDate('tanggal', '<=', $sampai);
+        // Mengambil data laporan.
+        $riwayatMasuk = $this->getRiwayatMasuk(
+            $dari,
+            $sampai,
+            $idBarang
+        );
 
-        if ($idBarang) {
-            $queryMasuk->where('id_barang', $idBarang);
-        }
+        $riwayatKeluar = $this->getRiwayatKeluar(
+            $dari,
+            $sampai,
+            $idBarang
+        );
 
-        $riwayatMasuk = $queryMasuk
-            ->orderBy('tanggal', 'desc')
-            ->orderBy('id_barang_masuk', 'desc')
-            ->get();
+        $barangTerlaris = $this->getBarangTerlaris(
+            $dari,
+            $sampai,
+            $idBarang
+        );
 
-        // 2. Riwayat Barang Keluar
-        $queryKeluar = BarangKeluar::with([
-            'barang',
-            'pengguna'
-        ])
-            ->whereDate('tanggal', '>=', $dari)
-            ->whereDate('tanggal', '<=', $sampai);
+        $rekomendasiSupplier = $this->getRekomendasiSupplier(
+            $dari,
+            $sampai,
+            $idBarang
+        );
 
-        if ($idBarang) {
-            $queryKeluar->where('id_barang', $idBarang);
-        }
+        $stokAkhir = $this->getStokAkhir($idBarang);
 
-        $riwayatKeluar = $queryKeluar
-            ->orderBy('tanggal', 'desc')
-            ->orderBy('id_barang_keluar', 'desc')
-            ->get();
-
-        // 3. Barang Terlaris
-        $barangTerlaris = BarangKeluar::select(
-                'id_barang',
-                DB::raw('SUM(jumlah) as total_keluar'),
-                DB::raw('COUNT(*) as jumlah_transaksi')
-            )
-            ->with('barang')
-            ->whereDate('tanggal', '>=', $dari)
-            ->whereDate('tanggal', '<=', $sampai)
-            ->when($idBarang, function ($query) use ($idBarang) {
-                $query->where('id_barang', $idBarang);
-            })
-            ->groupBy('id_barang')
-            ->orderByDesc('total_keluar')
-            ->limit(10)
-            ->get();
-
-        // 4. Rekomendasi Supplier Termurah
-        // Menggunakan harga_satuan sesuai kolom database.
-        $hargaSupplier = BarangMasuk::select(
-                'id_barang',
-                'id_supplier',
-                DB::raw('MIN(harga_satuan) as harga_terendah'),
-                DB::raw('AVG(harga_satuan) as rata_rata_harga'),
-                DB::raw('MAX(tanggal) as terakhir_masuk')
-            )
-            ->with(['barang', 'supplier'])
-            ->when($idBarang, function ($query) use ($idBarang) {
-                $query->where('id_barang', $idBarang);
-            })
-            ->groupBy('id_barang', 'id_supplier')
-            ->orderBy('id_barang')
-            ->orderBy('harga_terendah')
-            ->get();
-
-        $rekomendasiSupplier = $hargaSupplier
-            ->groupBy('id_barang')
-            ->map(function ($items) {
-                return $items->sortBy('harga_terendah')->first();
-            })
-            ->values();
-
-        // 5. Stok Akhir Barang
-        $stokAkhir = Barang::when(
-                $idBarang,
-                function ($query) use ($idBarang) {
-                    $query->where('id_barang', $idBarang);
-                }
-            )
-            ->orderBy('id_barang')
-            ->get();
-
-        // 6. Semua Barang untuk Filter
         $semuaBarang = Barang::orderBy('nama_barang')->get();
 
-        // 7. Ringkasan Laporan
+        // Menghitung ringkasan.
+        $totalMasukUnit = $riwayatMasuk->sum('jumlah');
+
+        $totalMasukNilai = $riwayatMasuk->sum(function ($detail) {
+            return $detail->jumlah * $detail->harga_satuan;
+        });
+
+        $totalKeluarUnit = $riwayatKeluar->sum('jumlah');
+
         $ringkasan = [
-            'total_masuk_unit' => $riwayatMasuk->sum('jumlah'),
-
-            'total_masuk_nilai' => $riwayatMasuk->sum(function ($item) {
-                return $item->jumlah * $item->harga_satuan;
-            }),
-
-            'total_keluar_unit' => $riwayatKeluar->sum('jumlah'),
-
+            'total_masuk_unit' => $totalMasukUnit,
+            'total_masuk_nilai' => $totalMasukNilai,
+            'total_keluar_unit' => $totalKeluarUnit,
             'total_stok_akhir' => $stokAkhir->sum('stok'),
         ];
 
-        return view('laporan.index', compact(
+        // Semua data yang dibutuhkan halaman laporan dan cetak.
+        $data = compact(
+            'bulan',
+            'tahun',
             'dari',
             'sampai',
             'idBarang',
-            'riwayatMasuk',
-            'riwayatKeluar',
-            'barangTerlaris',
-            'rekomendasiSupplier',
-            'hargaSupplier',
-            'stokAkhir',
-            'semuaBarang',
-            'ringkasan'
-        ));
-    }
-
-    public function cetak(Request $request)
-    {
-        $dari = $request->input(
-            'dari',
-            now()->startOfMonth()->toDateString()
-        );
-
-        $sampai = $request->input(
-            'sampai',
-            now()->toDateString()
-        );
-
-        $jenis = $request->input('jenis', 'semua');
-
-        // 1. Riwayat Barang Masuk
-        $riwayatMasuk = BarangMasuk::with([
-            'barang',
-            'supplier',
-            'pengguna'
-        ])
-            ->whereDate('tanggal', '>=', $dari)
-            ->whereDate('tanggal', '<=', $sampai)
-            ->orderBy('tanggal', 'asc')
-            ->get();
-
-        // 2. Riwayat Barang Keluar
-        $riwayatKeluar = BarangKeluar::with([
-            'barang',
-            'pengguna'
-        ])
-            ->whereDate('tanggal', '>=', $dari)
-            ->whereDate('tanggal', '<=', $sampai)
-            ->orderBy('tanggal', 'asc')
-            ->get();
-
-        // 3. Barang Terlaris
-        $barangTerlaris = BarangKeluar::select(
-                'id_barang',
-                DB::raw('SUM(jumlah) as total_keluar'),
-                DB::raw('COUNT(*) as jumlah_transaksi')
-            )
-            ->with('barang')
-            ->whereDate('tanggal', '>=', $dari)
-            ->whereDate('tanggal', '<=', $sampai)
-            ->groupBy('id_barang')
-            ->orderByDesc('total_keluar')
-            ->get();
-
-        // 4. Rekomendasi Supplier Termurah
-        $rekomendasiSupplier = BarangMasuk::select(
-                'id_barang',
-                'id_supplier',
-                DB::raw('MIN(harga_satuan) as harga_terendah'),
-                DB::raw('AVG(harga_satuan) as rata_rata_harga')
-            )
-            ->with(['barang', 'supplier'])
-            ->groupBy('id_barang', 'id_supplier')
-            ->orderBy('id_barang')
-            ->orderBy('harga_terendah')
-            ->get()
-            ->groupBy('id_barang')
-            ->map(function ($items) {
-                return $items->sortBy('harga_terendah')->first();
-            })
-            ->values();
-
-        // 5. Stok Akhir
-        $stokAkhir = Barang::orderBy('id_barang')->get();
-
-        return view('laporan.cetak', compact(
-            'dari',
-            'sampai',
+            'mode',
+            'tampilan',
             'jenis',
             'riwayatMasuk',
             'riwayatKeluar',
             'barangTerlaris',
             'rekomendasiSupplier',
-            'stokAkhir'
-        ));
+            'stokAkhir',
+            'semuaBarang',
+            'ringkasan'
+        );
+
+        // Memisahkan halaman laporan dan halaman cetak.
+        if ($mode === 'cetak') {
+            return view('laporan.cetakindex', $data);
+        }
+
+        return view('laporan.index', $data);
     }
 }

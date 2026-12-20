@@ -40,11 +40,17 @@ class Pengguna extends Authenticatable
         ];
     }
 
+    /**
+     * Memeriksa role pengguna.
+     */
     public function hasRole(string $role): bool
     {
         return $this->role === $role;
     }
 
+    /**
+     * Relasi transaksi barang masuk.
+     */
     public function barangMasuks(): HasMany
     {
         return $this->hasMany(
@@ -54,6 +60,9 @@ class Pengguna extends Authenticatable
         );
     }
 
+    /**
+     * Relasi transaksi barang keluar.
+     */
     public function barangKeluars(): HasMany
     {
         return $this->hasMany(

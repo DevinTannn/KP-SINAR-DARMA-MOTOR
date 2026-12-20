@@ -7,32 +7,29 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Illuminate\Database\QueryException;
 
 class PenggunaController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Menampilkan daftar pengguna.
      */
     public function index(Request $request)
     {
-        $search = $request->input('search');
-        $role = $request->input('role');
+        $penggunas = Pengguna::query()
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $search = trim($request->search);
 
-        $query = Pengguna::query();
-
-        if ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('id_pengguna', 'like', "%{$search}%")
-                  ->orWhere('username', 'like', "%{$search}%")
-                  ->orWhere('nama_lengkap', 'like', "%{$search}%");
-            });
-        }
-
-        if ($role) {
-            $query->where('role', $role);
-        }
-
-        $penggunas = $query->orderBy('id_pengguna', 'asc')
+                $query->where(function ($q) use ($search) {
+                    $q->where('id_pengguna', 'like', "%{$search}%")
+                        ->orWhere('username', 'like', "%{$search}%")
+                        ->orWhere('nama_lengkap', 'like', "%{$search}%");
+                });
+            })
+            ->when($request->filled('role'), function ($query) use ($request) {
+                $query->where('role', $request->role);
+            })
+            ->orderBy('id_pengguna', 'asc')
             ->paginate(10)
             ->withQueryString();
 
@@ -40,57 +37,94 @@ class PenggunaController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Menampilkan form tambah pengguna.
      */
     public function create()
     {
-        $last = Pengguna::orderBy('id_pengguna', 'desc')->first();
-        $num = $last ? ((int) substr($last->id_pengguna, 2)) + 1 : 1;
+        $last = Pengguna::query()
+            ->where('id_pengguna', 'like', 'PG%')
+            ->orderByRaw('CAST(SUBSTRING(id_pengguna, 3) AS UNSIGNED) DESC')
+            ->first();
+
+        $num = $last
+            ? ((int) substr($last->id_pengguna, 2)) + 1
+            : 1;
+
         $nextId = 'PG' . str_pad($num, 3, '0', STR_PAD_LEFT);
 
         return view('pengguna.create', compact('nextId'));
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Menyimpan pengguna baru.
      */
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'id_pengguna'  => ['required', 'string', 'max:5', 'unique:pengguna,id_pengguna'],
-            'username'     => ['required', 'string', 'max:30', 'alpha_dash', 'unique:pengguna,username'],
-            'password'     => ['required', 'string', 'min:6', 'confirmed'],
-            'nama_lengkap' => ['required', 'string', 'max:50'],
-            'role'         => ['required', Rule::in(['Pemilik', 'Gudang'])],
-            'is_active'    => ['nullable', 'boolean'],
+            'id_pengguna' => [
+                'required',
+                'string',
+                'max:5',
+                'regex:/^PG[0-9]{3}$/',
+                'unique:pengguna,id_pengguna',
+            ],
+            'username' => [
+                'required',
+                'string',
+                'max:30',
+                'alpha_dash',
+                'unique:pengguna,username',
+            ],
+            'password' => [
+                'required',
+                'string',
+                'min:6',
+                'confirmed',
+            ],
+            'nama_lengkap' => [
+                'required',
+                'string',
+                'max:50',
+            ],
+            'role' => [
+                'required',
+                Rule::in(['Pemilik', 'Gudang']),
+            ],
+            'is_active' => [
+                'nullable',
+                'boolean',
+            ],
         ], [
-            'id_pengguna.required'  => 'ID pengguna wajib diisi.',
-            'id_pengguna.unique'    => 'ID pengguna sudah digunakan.',
-            'username.required'     => 'Username wajib diisi.',
-            'username.alpha_dash'   => 'Username hanya boleh berisi huruf, angka, tanda hubung (-), atau garis bawah (_).',
-            'username.unique'       => 'Username sudah digunakan.',
-            'password.required'     => 'Password wajib diisi.',
-            'password.min'          => 'Password minimal 6 karakter.',
-            'password.confirmed'    => 'Konfirmasi password tidak cocok.',
+            'id_pengguna.required' => 'ID pengguna wajib diisi.',
+            'id_pengguna.regex' => 'Format ID pengguna harus seperti PG001.',
+            'id_pengguna.unique' => 'ID pengguna sudah digunakan.',
+            'username.required' => 'Username wajib diisi.',
+            'username.alpha_dash' => 'Username hanya boleh berisi huruf, angka, tanda hubung (-), atau garis bawah (_).',
+            'username.unique' => 'Username sudah digunakan.',
+            'password.required' => 'Password wajib diisi.',
+            'password.min' => 'Password minimal 6 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
             'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
-            'role.required'         => 'Role wajib dipilih.',
+            'role.required' => 'Role wajib dipilih.',
+            'role.in' => 'Role yang dipilih tidak valid.',
         ]);
 
         Pengguna::create([
-            'id_pengguna'  => strtoupper($validated['id_pengguna']),
-            'username'     => $validated['username'],
-            'password'     => Hash::make($validated['password']),
+            'id_pengguna' => strtoupper($validated['id_pengguna']),
+            'username' => $validated['username'],
+            'password' => Hash::make($validated['password']),
             'nama_lengkap' => $validated['nama_lengkap'],
-            'role'         => $validated['role'],
-            'is_active'    => $request->boolean('is_active', true),
+            'role' => $validated['role'],
+            'is_active' => $request->boolean('is_active', true),
         ]);
 
-        return redirect()->route('pengguna.index')
+        return redirect()
+            ->route('pengguna.index')
             ->with('success', 'Akun pengguna berhasil ditambahkan.');
     }
 
     /**
-     * Display the specified resource.
+     * Menampilkan detail pengguna.
      */
     public function show(string $id)
     {
@@ -100,7 +134,7 @@ class PenggunaController extends Controller
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Menampilkan form edit pengguna.
      */
     public function edit(string $id)
     {
@@ -110,88 +144,134 @@ class PenggunaController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
+     * Memperbarui data pengguna.
      */
     public function update(Request $request, string $id)
     {
         $pengguna = Pengguna::findOrFail($id);
 
         $validated = $request->validate([
-            'username'     => [
+            'username' => [
                 'required',
                 'string',
                 'max:30',
                 'alpha_dash',
-                Rule::unique('pengguna', 'username')->ignore($pengguna->id_pengguna, 'id_pengguna'),
+                Rule::unique('pengguna', 'username')
+                    ->ignore($pengguna->id_pengguna, 'id_pengguna'),
             ],
-            'password'     => ['nullable', 'string', 'min:6', 'confirmed'],
-            'nama_lengkap' => ['required', 'string', 'max:50'],
-            'role'         => ['required', Rule::in(['Pemilik', 'Gudang'])],
-            'is_active'    => ['nullable', 'boolean'],
+            'password' => [
+                'nullable',
+                'string',
+                'min:6',
+                'confirmed',
+            ],
+            'nama_lengkap' => [
+                'required',
+                'string',
+                'max:50',
+            ],
+            'role' => [
+                'required',
+                Rule::in(['Pemilik', 'Gudang']),
+            ],
+            'is_active' => [
+                'nullable',
+                'boolean',
+            ],
         ], [
-            'username.required'     => 'Username wajib diisi.',
-            'username.unique'       => 'Username sudah digunakan.',
-            'password.min'          => 'Password baru minimal 6 karakter.',
-            'password.confirmed'    => 'Konfirmasi password baru tidak cocok.',
+            'username.required' => 'Username wajib diisi.',
+            'username.alpha_dash' => 'Username hanya boleh berisi huruf, angka, tanda hubung (-), atau garis bawah (_).',
+            'username.unique' => 'Username sudah digunakan.',
+            'password.min' => 'Password baru minimal 6 karakter.',
+            'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
             'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
-            'role.required'         => 'Role wajib dipilih.',
+            'role.required' => 'Role wajib dipilih.',
+            'role.in' => 'Role yang dipilih tidak valid.',
         ]);
 
+        $isActive = $request->boolean('is_active');
+
+        // Mencegah akun sendiri dinonaktifkan.
+        if (
+            $pengguna->id_pengguna === Auth::id()
+            && !$isActive
+        ) {
+            return back()
+                ->withInput()
+                ->with('error', 'Anda tidak dapat menonaktifkan akun yang sedang digunakan.');
+        }
+
         $data = [
-            'username'     => $validated['username'],
+            'username' => $validated['username'],
             'nama_lengkap' => $validated['nama_lengkap'],
-            'role'         => $validated['role'],
-            'is_active'    => $request->boolean('is_active', $pengguna->is_active),
+            'role' => $validated['role'],
+            'is_active' => $isActive,
         ];
 
+        // Password hanya diperbarui jika diisi.
         if (!empty($validated['password'])) {
             $data['password'] = Hash::make($validated['password']);
         }
 
         $pengguna->update($data);
 
-        return redirect()->route('pengguna.index')
+        return redirect()
+            ->route('pengguna.index')
             ->with('success', 'Data akun pengguna berhasil diperbarui.');
     }
 
     /**
-     * Toggle status aktif/nonaktif akun pengguna.
+     * Mengubah status aktif/nonaktif pengguna.
      */
     public function toggleStatus(string $id)
     {
         $pengguna = Pengguna::findOrFail($id);
 
         if ($pengguna->id_pengguna === Auth::id()) {
-            return back()->with('error', 'Anda tidak dapat menonaktifkan akun yang sedang digunakan.');
+            return back()->with(
+                'error',
+                'Anda tidak dapat menonaktifkan akun yang sedang digunakan.'
+            );
         }
 
         $pengguna->update([
             'is_active' => !$pengguna->is_active,
         ]);
 
-        return back()->with('success', 'Status akun pengguna berhasil diubah.');
+        $status = $pengguna->is_active ? 'diaktifkan' : 'dinonaktifkan';
+
+        return back()->with(
+            'success',
+            "Akun pengguna berhasil {$status}."
+        );
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Menghapus pengguna.
      */
     public function destroy(string $id)
     {
         $pengguna = Pengguna::findOrFail($id);
 
         if ($pengguna->id_pengguna === Auth::id()) {
-            return redirect()->route('pengguna.index')
+            return redirect()
+                ->route('pengguna.index')
                 ->with('error', 'Anda tidak dapat menghapus akun yang sedang login.');
         }
 
         try {
             $pengguna->delete();
 
-            return redirect()->route('pengguna.index')
+            return redirect()
+                ->route('pengguna.index')
                 ->with('success', 'Akun pengguna berhasil dihapus.');
-        } catch (\Illuminate\Database\QueryException $e) {
-            return redirect()->route('pengguna.index')
-                ->with('error', 'Akun tidak dapat dihapus karena sudah tercatat pada riwayat transaksi.');
+        } catch (QueryException $e) {
+            return redirect()
+                ->route('pengguna.index')
+                ->with(
+                    'error',
+                    'Akun tidak dapat dihapus karena sudah tercatat pada riwayat transaksi.'
+                );
         }
     }
 }

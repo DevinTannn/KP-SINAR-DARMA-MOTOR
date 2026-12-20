@@ -321,11 +321,13 @@
                 </span>
             </div>
 
-            {{-- Profil navbar --}}
+            {{-- PROFIL DAN LOGOUT NAVBAR --}}
             <div class="flex flex-none items-center gap-2">
 
+                {{-- Theme Switch --}}
                 <x-themeswap />
 
+                {{-- Profil pengguna --}}
                 <div class="flex items-center gap-2">
 
                     <div class="avatar placeholder">
@@ -347,6 +349,34 @@
                     </div>
 
                 </div>
+
+                {{-- Tombol Keluar Navbar --}}
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+
+                    <button
+                        type="submit"
+                        class="btn btn-outline btn-error btn-sm"
+                        title="Keluar dari sistem"
+                        onclick="return confirm('Apakah Anda yakin ingin keluar dari sistem?')"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            class="h-4 w-4"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            stroke-width="2">
+                            <path stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                        </svg>
+
+                        <span class="hidden sm:inline">
+                            Keluar
+                        </span>
+                    </button>
+                </form>
+
             </div>
         </header>
 
@@ -639,13 +669,14 @@
 
                 </div>
 
-                {{-- LOGOUT --}}
+                {{-- LOGOUT SIDEBAR --}}
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
 
                     <button
                         type="submit"
                         class="btn btn-outline btn-error btn-sm w-full"
+                        onclick="return confirm('Apakah Anda yakin ingin keluar dari sistem?')"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg"
                             class="h-4 w-4"

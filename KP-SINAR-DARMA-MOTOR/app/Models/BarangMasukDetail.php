@@ -12,6 +12,7 @@ class BarangMasukDetail extends Model
     protected $primaryKey = 'id_detail_masuk';
 
     protected $fillable = [
+        'id_detail_masuk',
         'id_barang_masuk',
         'id_barang',
         'jumlah',
