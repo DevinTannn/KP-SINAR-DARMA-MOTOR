@@ -28,6 +28,8 @@
         $bulan = (int) ($bulan ?? now()->month);
         $tahun = (int) ($tahun ?? now()->year);
 
+        $daftarTahun = $daftarTahun ?? range(2026, max(2026, now()->year));
+
         $parameterFilter = [
             'periode' => $periode,
             'bulan' => $bulan,
@@ -179,31 +181,6 @@
             background: color-mix(in srgb, var(--color-primary) 8%, transparent);
         }
 
-        .report-table {
-            width: 100%;
-            border-collapse: separate;
-            border-spacing: 0;
-            font-size: 13px;
-        }
-
-        .report-table thead th {
-            padding: 13px 14px;
-            background: color-mix(in srgb, var(--color-primary) 9%, var(--color-base-100));
-            color: var(--color-base-content);
-            font-weight: 700;
-            text-align: left;
-            white-space: nowrap;
-        }
-
-        .report-table tbody td {
-            padding: 13px 14px;
-            border-bottom: 1px solid color-mix(in srgb, currentColor 9%, transparent);
-        }
-
-        .report-table tbody tr:last-child td {
-            border-bottom: none;
-        }
-
         .print-section {
             margin-bottom: 25px;
         }
@@ -311,6 +288,7 @@
                 border: 1px solid #777;
                 padding: 5px 6px;
                 text-align: left;
+                color: #000 !important;
             }
 
             .print-table th {
@@ -333,6 +311,7 @@
                 text-align: right;
                 font-size: 10px;
                 break-inside: avoid;
+                color: #000;
             }
 
             .print-signature .signature-space {
@@ -382,7 +361,8 @@
                     <span>Laporan</span>
                 </a>
 
-                <button type="button" class="report-action report-action-primary">
+                <a href="{{ $urlMode('cetak') }}"
+                    class="report-action report-action-primary">
                     <svg viewBox="0 0 24 24">
                         <polyline points="6 9 6 2 18 2 18 9"></polyline>
                         <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
@@ -390,7 +370,7 @@
                         <path d="M18 12h.01"></path>
                     </svg>
                     <span>Cetak Laporan</span>
-                </button>
+                </a>
             </div>
         </div>
 
@@ -414,6 +394,7 @@
 
                             <select name="periode" id="periode"
                                 class="select select-bordered select-sm w-full">
+
                                 <option value="bulanan" @selected($periode === 'bulanan')>
                                     Bulanan
                                 </option>
@@ -433,11 +414,14 @@
 
                             <select name="tahun" id="tahun"
                                 class="select select-bordered select-sm w-full">
-                                @for ($i = now()->year; $i >= now()->year - 5; $i--)
-                                    <option value="{{ $i }}" @selected($tahun == $i)>
-                                        {{ $i }}
+
+                                @foreach ($daftarTahun as $tahunPilihan)
+                                    <option value="{{ $tahunPilihan }}"
+                                        @selected($tahun == $tahunPilihan)>
+                                        {{ $tahunPilihan }}
                                     </option>
-                                @endfor
+                                @endforeach
+
                             </select>
                         </div>
 
@@ -450,11 +434,14 @@
 
                             <select name="bulan" id="bulan"
                                 class="select select-bordered select-sm w-full">
+
                                 @foreach ($namaBulan as $angka => $nama)
-                                    <option value="{{ $angka }}" @selected($bulan == $angka)>
+                                    <option value="{{ $angka }}"
+                                        @selected($bulan == $angka)>
                                         {{ $nama }}
                                     </option>
                                 @endforeach
+
                             </select>
                         </div>
 
@@ -462,6 +449,7 @@
                         <div>
                             <button type="submit"
                                 class="btn btn-primary btn-sm w-full">
+
                                 <svg viewBox="0 0 24 24"
                                     class="w-4 h-4"
                                     fill="none"
@@ -469,10 +457,12 @@
                                     stroke-width="2"
                                     stroke-linecap="round"
                                     stroke-linejoin="round">
+
                                     <path d="M4 5h16"></path>
                                     <path d="M7 12h10"></path>
                                     <path d="M10 19h4"></path>
                                 </svg>
+
                                 Filter
                             </button>
                         </div>
@@ -500,60 +490,72 @@
 
             <a href="{{ $urlJenisCetak('semua') }}"
                 class="report-tab {{ $jenis === 'semua' ? 'active' : '' }}">
+
                 <svg viewBox="0 0 24 24">
                     <rect x="3" y="3" width="7" height="7" rx="1"></rect>
                     <rect x="14" y="3" width="7" height="7" rx="1"></rect>
                     <rect x="3" y="14" width="7" height="7" rx="1"></rect>
                     <rect x="14" y="14" width="7" height="7" rx="1"></rect>
                 </svg>
+
                 Seluruh Laporan
             </a>
 
             <a href="{{ $urlJenisCetak('masuk') }}"
                 class="report-tab {{ $jenis === 'masuk' ? 'active' : '' }}">
+
                 <svg viewBox="0 0 24 24">
                     <path d="M12 3v12"></path>
                     <path d="m7 10 5 5 5-5"></path>
                     <path d="M5 17v3h14v-3"></path>
                 </svg>
+
                 Barang Masuk
             </a>
 
             <a href="{{ $urlJenisCetak('keluar') }}"
                 class="report-tab {{ $jenis === 'keluar' ? 'active' : '' }}">
+
                 <svg viewBox="0 0 24 24">
                     <path d="M12 15V3"></path>
                     <path d="m7 8 5-5 5 5"></path>
                     <path d="M5 17v3h14v-3"></path>
                 </svg>
+
                 Barang Keluar
             </a>
 
             <a href="{{ $urlJenisCetak('terlaris') }}"
                 class="report-tab {{ $jenis === 'terlaris' ? 'active' : '' }}">
+
                 <svg viewBox="0 0 24 24">
                     <path d="M12 22c4.5 0 8-3.5 8-8 0-3-2-5-4-7-1 3-3 4-3 4 0-4-2-7-5-9 0 5-4 8-4 12 0 4.5 3.5 8 8 8Z"></path>
                 </svg>
+
                 Barang Terlaris
             </a>
 
             <a href="{{ $urlJenisCetak('supplier') }}"
                 class="report-tab {{ $jenis === 'supplier' ? 'active' : '' }}">
+
                 <svg viewBox="0 0 24 24">
                     <path d="M20 12V7H4v10h16v-5"></path>
                     <path d="M4 7l8-4 8 4"></path>
                     <path d="M12 13h.01"></path>
                 </svg>
+
                 Supplier Termurah
             </a>
 
             <a href="{{ $urlJenisCetak('stok') }}"
                 class="report-tab {{ $jenis === 'stok' ? 'active' : '' }}">
+
                 <svg viewBox="0 0 24 24">
                     <path d="m3 8 9-5 9 5-9 5-9-5Z"></path>
                     <path d="M3 8v9l9 5 9-5V8"></path>
                     <path d="M12 13v9"></path>
                 </svg>
+
                 Stok Akhir
             </a>
 
@@ -562,6 +564,7 @@
         {{-- RINGKASAN PERIODE --}}
         <div class="no-print report-card p-5">
             <div class="flex items-center gap-3">
+
                 <span class="report-icon">
                     <svg viewBox="0 0 24 24">
                         <rect x="3" y="4" width="18" height="18" rx="2"></rect>
@@ -570,15 +573,22 @@
                 </span>
 
                 <div>
-                    <p class="text-sm text-base-content/60">Periode laporan</p>
-                    <h2 class="font-bold">{{ $periodeLaporan }}</h2>
+                    <p class="text-sm text-base-content/60">
+                        Periode laporan
+                    </p>
+
+                    <h2 class="font-bold">
+                        {{ $periodeLaporan }}
+                    </h2>
                 </div>
+
             </div>
 
             <div class="divider my-3"></div>
 
             <p class="text-sm text-base-content/60">
                 Jenis laporan:
+
                 <span class="font-semibold text-base-content">
                     {{ $namaKategori[$jenis] ?? 'Seluruh Laporan' }}
                 </span>
@@ -598,12 +608,18 @@
 
                 <div class="kop-detail">
                     <p>
-                        <strong>Periode Laporan:</strong> {{ $periodeLaporan }}
+                        <strong>Periode Laporan:</strong>
+                        {{ $periodeLaporan }}
+
                         &nbsp;&nbsp;
+
                         <strong>Jenis Laporan:</strong>
                         {{ $namaKategori[$jenis] ?? 'Seluruh Laporan' }}
+
                         &nbsp;&nbsp;
-                        <strong>Tanggal Cetak:</strong> {{ $tanggalCetak }}
+
+                        <strong>Tanggal Cetak:</strong>
+                        {{ $tanggalCetak }}
                     </p>
                 </div>
             </div>
@@ -641,7 +657,9 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8">Tidak ada data barang masuk.</td>
+                                    <td colspan="8">
+                                        Tidak ada data barang masuk.
+                                    </td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -678,7 +696,9 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6">Tidak ada data barang keluar.</td>
+                                    <td colspan="6">
+                                        Tidak ada data barang keluar.
+                                    </td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -711,7 +731,9 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4">Tidak ada data barang terlaris.</td>
+                                    <td colspan="4">
+                                        Tidak ada data barang terlaris.
+                                    </td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -746,7 +768,9 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5">Tidak ada data supplier termurah.</td>
+                                    <td colspan="5">
+                                        Tidak ada data supplier termurah.
+                                    </td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -789,7 +813,9 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5">Tidak ada data stok barang.</td>
+                                    <td colspan="5">
+                                        Tidak ada data stok barang.
+                                    </td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -800,7 +826,9 @@
             {{-- TANDA TANGAN --}}
             <div class="print-signature">
                 <p>Palembang, {{ $tanggalCetak }}</p>
-                <p class="signature-space">( ........................................ )</p>
+                <p class="signature-space">
+                    ( ........................................ )
+                </p>
                 <p>Pemilik Usaha</p>
             </div>
 
@@ -828,14 +856,19 @@
                     yang dipilih.
                 </p>
 
-                <button type="button"
+                {{-- TOMBOL CETAK BAGIAN BAWAH --}}
+                <button
+                    type="button"
+                    onclick="window.print()"
                     class="report-action report-action-primary mt-4">
+
                     <svg viewBox="0 0 24 24">
                         <polyline points="6 9 6 2 18 2 18 9"></polyline>
                         <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
                         <rect x="6" y="14" width="12" height="8"></rect>
                         <path d="M18 12h.01"></path>
                     </svg>
+
                     Cetak Laporan
                 </button>
 

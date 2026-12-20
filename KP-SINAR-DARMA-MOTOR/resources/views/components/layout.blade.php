@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    {{-- Terapkan tema sebelum halaman ditampilkan --}}
+    {{-- TERAPKAN TEMA SEBELUM HALAMAN DITAMPILKAN --}}
     <script>
         (function () {
             let theme = 'light';
@@ -63,6 +63,36 @@
             color: var(--color-base-content, #ffffff);
         }
 
+        /* NAVBAR */
+        .app-navbar {
+            display: flex;
+            flex-wrap: nowrap;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .navbar-brand {
+            flex: 1 1 auto;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .navbar-brand span {
+            display: block;
+            width: 100%;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .navbar-actions {
+            display: flex;
+            flex: 0 0 auto;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+
         /* SIDEBAR MOBILE */
         @media (max-width: 1023px) {
             .drawer-side {
@@ -88,8 +118,9 @@
             }
 
             .drawer-side > aside {
-                width: 75vw;
-                max-width: 260px;
+                width: 80vw;
+                max-width: 280px;
+                min-width: 240px;
                 height: 100vh;
                 height: 100dvh;
                 display: flex;
@@ -118,6 +149,41 @@
             .drawer-toggle:checked ~ .drawer-content {
                 filter: blur(2px) brightness(0.75);
             }
+
+            .app-navbar {
+                padding-left: 6px;
+                padding-right: 8px;
+                gap: 0;
+            }
+
+            .navbar-brand {
+                padding-left: 6px;
+                padding-right: 4px;
+            }
+
+            .navbar-brand span {
+                font-size: 14px;
+            }
+
+            .navbar-actions {
+                gap: 4px;
+            }
+        }
+
+        /* LAYAR MOBILE SANGAT KECIL */
+        @media (max-width: 360px) {
+            .navbar-brand span {
+                font-size: 12px;
+            }
+
+            .navbar-actions {
+                gap: 2px;
+            }
+
+            .navbar-profile-avatar {
+                width: 32px !important;
+                height: 32px !important;
+            }
         }
 
         /* SIDEBAR DESKTOP */
@@ -145,9 +211,13 @@
                 min-width: 0;
                 min-height: 100vh;
             }
+
+            .navbar-brand span {
+                font-size: 18px;
+            }
         }
 
-        /* LOGO */
+        /* LOGO SIDEBAR */
         .sidebar-logo {
             width: 48px;
             height: 48px;
@@ -167,6 +237,52 @@
             width: 48px;
             height: 48px;
             object-fit: contain;
+        }
+
+        /* HEADER SIDEBAR */
+        .sidebar-header {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            min-width: 0;
+            padding: 12px 48px 12px 16px;
+            flex: none;
+            border-bottom: 1px solid var(--color-base-300);
+            background-color: var(--color-base-200);
+        }
+
+        .sidebar-header-text {
+            flex: 1 1 auto;
+            min-width: 0;
+            overflow: visible;
+        }
+
+        .sidebar-header-title {
+            display: block;
+            width: 100%;
+            white-space: nowrap;
+            overflow: visible;
+            text-overflow: clip;
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
+        .sidebar-header-subtitle {
+            margin-top: 3px;
+            font-size: 12px;
+            white-space: nowrap;
+            color: var(--color-base-content);
+            opacity: 0.6;
+        }
+
+        .sidebar-close-button {
+            position: absolute;
+            top: 50%;
+            right: 10px;
+            transform: translateY(-50%);
         }
 
         /* MENU SIDEBAR */
@@ -210,13 +326,64 @@
             user-select: none;
         }
 
+        /* MODAL LOGOUT RESPONSIVE */
+        #logout-modal {
+            z-index: 100;
+            padding: 16px;
+            place-items: center;
+        }
+
+        #logout-modal::backdrop {
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(3px);
+        }
+
+        #logout-modal .modal-box {
+            width: 100%;
+            max-width: 400px;
+            max-height: calc(100dvh - 32px);
+            overflow-y: auto;
+            border-radius: 20px;
+            padding: 24px;
+            margin: auto;
+            animation: logoutModalShow 200ms ease-out;
+        }
+
+        @keyframes logoutModalShow {
+            from {
+                opacity: 0;
+                transform: translateY(12px) scale(.96);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @media (max-width: 480px) {
+            #logout-modal {
+                padding: 16px;
+                place-items: center;
+            }
+
+            #logout-modal .modal-box {
+                width: 100%;
+                max-width: 360px;
+                padding: 22px 20px;
+                border-radius: 20px;
+            }
+        }
+
         /* REDUCED MOTION */
         @media (prefers-reduced-motion: reduce) {
             .drawer-side > aside,
             .drawer-side > .drawer-overlay,
             .drawer-content,
-            .sidebar-menu-link {
+            .sidebar-menu-link,
+            #logout-modal .modal-box {
                 transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
             }
         }
     </style>
@@ -286,14 +453,14 @@
     <div class="drawer-content flex min-h-screen min-w-0 flex-col">
 
         {{-- NAVBAR --}}
-        <header class="navbar sticky top-0 z-30 min-h-16 border-b border-base-300 bg-base-200 px-3 shadow-sm sm:px-5">
+        <header class="app-navbar navbar sticky top-0 z-30 min-h-16 border-b border-base-300 bg-base-200 shadow-sm">
 
             {{-- TOMBOL SIDEBAR MOBILE --}}
             <div class="flex-none lg:hidden">
                 <label
                     for="sidebar-drawer"
                     aria-label="Buka menu"
-                    class="btn btn-square btn-ghost"
+                    class="btn btn-square btn-ghost btn-sm sm:btn-md"
                 >
                     <svg xmlns="http://www.w3.org/2000/svg"
                         class="h-6 w-6"
@@ -309,22 +476,22 @@
             </div>
 
             {{-- NAMA APLIKASI --}}
-            <div class="flex-1 px-2">
-                <span class="text-base font-bold text-base-content sm:text-lg">
+            <div class="navbar-brand px-2">
+                <span class="font-bold text-base-content">
                     Sinar Darma Motor
                 </span>
             </div>
 
-            {{-- PROFIL DAN LOGOUT NAVBAR --}}
-            <div class="flex flex-none items-center gap-2">
+            {{-- PROFIL DAN TEMA NAVBAR --}}
+            <div class="navbar-actions">
 
                 <x-themeswap />
 
                 {{-- PROFIL PENGGUNA --}}
-                <div class="flex items-center gap-2">
+                <div class="flex flex-none items-center gap-2">
 
                     <div class="avatar placeholder">
-                        <div class="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-content">
+                        <div class="navbar-profile-avatar flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-content">
                             <span class="text-sm font-bold">
                                 {{ $inisial }}
                             </span>
@@ -343,36 +510,11 @@
 
                 </div>
 
-                {{-- LOGOUT NAVBAR --}}
-                <form action="{{ route('logout') }}" method="POST">
-                    @csrf
-
-                    <button
-                        type="submit"
-                        class="btn btn-outline btn-error btn-sm"
-                        title="Keluar dari sistem"
-                        onclick="return confirm('Apakah Anda yakin ingin keluar dari sistem?')"
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg"
-                            class="h-4 w-4"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            stroke-width="2">
-                            <path stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-                        </svg>
-
-                        <span class="hidden sm:inline">Keluar</span>
-                    </button>
-                </form>
-
             </div>
         </header>
 
         {{-- AREA HALAMAN --}}
-        <main class="w-full flex-1 bg-base-100 p-3 sm:p-5 lg:p-6">
+        <main class="w-full min-w-0 flex-1 bg-base-100 p-3 sm:p-5 lg:p-6">
             {{ $slot }}
         </main>
 
@@ -397,7 +539,7 @@
         <aside class="border-r border-base-300 bg-base-200">
 
             {{-- HEADER LOGO --}}
-            <div class="flex flex-none items-center gap-3 border-b border-base-300 bg-base-200 px-4 py-3">
+            <div class="sidebar-header">
 
                 <div class="sidebar-logo p-1 shadow-sm">
                     <img
@@ -411,12 +553,12 @@
                     >
                 </div>
 
-                <div class="min-w-0 flex-1">
-                    <h1 class="truncate text-sm font-bold text-base-content">
+                <div class="sidebar-header-text">
+                    <h1 class="sidebar-header-title text-base-content">
                         Sinar Darma Motor
                     </h1>
 
-                    <p class="text-xs text-base-content/60">
+                    <p class="sidebar-header-subtitle">
                         Sistem Informasi
                     </p>
                 </div>
@@ -425,7 +567,7 @@
                 <label
                     for="sidebar-drawer"
                     aria-label="Tutup sidebar"
-                    class="btn btn-circle btn-ghost btn-sm flex-none lg:hidden"
+                    class="sidebar-close-button btn btn-circle btn-ghost btn-sm flex-none lg:hidden"
                 >
                     <svg xmlns="http://www.w3.org/2000/svg"
                         class="h-5 w-5"
@@ -683,28 +825,25 @@
 
                 </div>
 
-                {{-- LOGOUT SIDEBAR --}}
-                <form action="{{ route('logout') }}" method="POST">
-                    @csrf
+                {{-- TOMBOL LOGOUT --}}
+                <button
+                    type="button"
+                    onclick="document.getElementById('logout-modal').showModal()"
+                    class="btn btn-outline btn-error btn-sm w-full"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2">
+                        <path stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                    </svg>
 
-                    <button
-                        type="submit"
-                        class="btn btn-outline btn-error btn-sm w-full"
-                        onclick="return confirm('Apakah Anda yakin ingin keluar dari sistem?')"
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg"
-                            class="h-4 w-4"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            stroke-width="2">
-                            <path stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-                        </svg>
-                        Keluar
-                    </button>
-                </form>
+                    Keluar
+                </button>
 
             </div>
 
@@ -712,6 +851,84 @@
     </div>
 
 </div>
+
+{{-- MODAL KONFIRMASI LOGOUT --}}
+<dialog id="logout-modal" class="modal modal-middle">
+
+    <div class="modal-box max-w-sm rounded-2xl p-6">
+
+        {{-- IKON LOGOUT --}}
+        <div class="mb-4 flex justify-center">
+            <div class="flex h-16 w-16 items-center justify-center rounded-full bg-error/10 text-error">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    class="h-8 w-8"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.8">
+                    <path stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                </svg>
+
+            </div>
+        </div>
+
+        {{-- JUDUL DAN DESKRIPSI --}}
+        <div class="text-center">
+
+            <h3 class="text-lg font-bold text-base-content">
+                Konfirmasi Keluar
+            </h3>
+
+            <p class="mt-2 text-sm leading-relaxed text-base-content/60">
+                Apakah Anda yakin ingin keluar dari sistem Sinar Darma Motor?
+            </p>
+
+        </div>
+
+        {{-- TOMBOL KONFIRMASI --}}
+        <div class="mt-6 flex gap-3">
+
+            {{-- BATAL --}}
+            <form method="dialog" class="flex-1">
+                <button
+                    type="submit"
+                    class="btn btn-outline w-full rounded-xl"
+                >
+                    Batal
+                </button>
+            </form>
+
+            {{-- YA, KELUAR --}}
+            <form
+                action="{{ route('logout') }}"
+                method="POST"
+                class="flex-1"
+            >
+                @csrf
+
+                <button
+                    type="submit"
+                    class="btn btn-error w-full rounded-xl text-white"
+                >
+                    Ya, Keluar
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+
+    {{-- BACKDROP MODAL --}}
+    <form method="dialog" class="modal-backdrop">
+        <button type="submit" aria-label="Tutup modal">
+            Tutup
+        </button>
+    </form>
+
+</dialog>
 
 {{-- GESTURE SWIPE UNTUK MENUTUP SIDEBAR --}}
 <script>

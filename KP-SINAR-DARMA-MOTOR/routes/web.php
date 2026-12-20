@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -34,12 +35,13 @@ Route::post('/logout', [AuthController::class, 'logout'])
 
 /*
 |--------------------------------------------------------------------------
-| Route Dashboard
+| Route Dashboard dan Aplikasi
 |--------------------------------------------------------------------------
 */
 
 Route::middleware('auth')->group(function () {
 
+    // Dashboard
     Route::get('/', [DashboardController::class, 'index'])
         ->name('dashboard');
 
@@ -49,30 +51,84 @@ Route::middleware('auth')->group(function () {
 
     /*
     |--------------------------------------------------------------------------
-    | Hak Akses Gudang
+    | Hak Akses Khusus Gudang (CRUD)
     |--------------------------------------------------------------------------
+    |
+    | Route CRUD didaftarkan terlebih dahulu agar URL create
+    | tidak terbaca sebagai parameter pada route detail.
+    |
     */
 
     Route::middleware('role:Gudang')->group(function () {
 
         // Kelola Barang
-        Route::resource('barang', BarangController::class);
+        Route::resource('barang', BarangController::class)
+            ->except(['index', 'show']);
 
         // Kelola Supplier
-        Route::resource('supplier', SupplierController::class);
+        Route::resource('supplier', SupplierController::class)
+            ->except(['index', 'show']);
 
         // Kelola Barang Masuk
-        Route::resource('barang-masuk', BarangMasukController::class);
+        Route::resource('barang-masuk', BarangMasukController::class)
+            ->except(['index', 'show']);
 
         // Kelola Barang Keluar
-        Route::resource('barang-keluar', BarangKeluarController::class);
+        Route::resource('barang-keluar', BarangKeluarController::class)
+            ->except(['index', 'show']);
 
     });
 
 
     /*
     |--------------------------------------------------------------------------
-    | Hak Akses Pemilik
+    | Hak Akses Gudang dan Pemilik (Melihat Data)
+    |--------------------------------------------------------------------------
+    */
+
+    Route::middleware('role:Gudang,Pemilik')->group(function () {
+
+        // Data Barang
+        Route::get('/barang', [BarangController::class, 'index'])
+            ->name('barang.index');
+
+        Route::get('/barang/{barang}', [BarangController::class, 'show'])
+            ->where('barang', '[^/]+')
+            ->name('barang.show');
+
+
+        // Data Supplier
+        Route::get('/supplier', [SupplierController::class, 'index'])
+            ->name('supplier.index');
+
+        Route::get('/supplier/{supplier}', [SupplierController::class, 'show'])
+            ->where('supplier', '[^/]+')
+            ->name('supplier.show');
+
+
+        // Riwayat Barang Masuk
+        Route::get('/barang-masuk', [BarangMasukController::class, 'index'])
+            ->name('barang-masuk.index');
+
+        Route::get('/barang-masuk/{barang_masuk}', [BarangMasukController::class, 'show'])
+            ->where('barang_masuk', '[^/]+')
+            ->name('barang-masuk.show');
+
+
+        // Riwayat Barang Keluar
+        Route::get('/barang-keluar', [BarangKeluarController::class, 'index'])
+            ->name('barang-keluar.index');
+
+        Route::get('/barang-keluar/{barang_keluar}', [BarangKeluarController::class, 'show'])
+            ->where('barang_keluar', '[^/]+')
+            ->name('barang-keluar.show');
+
+    });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Hak Akses Khusus Pemilik
     |--------------------------------------------------------------------------
     */
 
@@ -83,17 +139,19 @@ Route::middleware('auth')->group(function () {
 
         // Aktif / Nonaktif Akun
         Route::patch(
-            'pengguna/{pengguna}/toggle-status',
+            '/pengguna/{pengguna}/toggle-status',
             [PenggunaController::class, 'toggleStatus']
         )->name('pengguna.toggle-status');
 
-        // Kelola Laporan
+
+        // Laporan
         Route::get('/laporan', [LaporanController::class, 'index'])
             ->name('laporan.index');
 
         // Cetak Laporan
         Route::get('/laporan/cetak', [LaporanController::class, 'cetak'])
             ->name('laporan.cetak');
+
 
         // Log Aktivitas
         Route::get('/log-aktivitas', [LogAktivitasController::class, 'index'])

@@ -13,6 +13,11 @@ use Carbon\Carbon;
 class LaporanController extends Controller
 {
     /**
+     * Tahun awal penggunaan aplikasi.
+     */
+    private const TAHUN_AWAL = 2026;
+
+    /**
      * Mengambil riwayat barang masuk.
      */
     private function getRiwayatMasuk($dari, $sampai, $idBarang = null)
@@ -225,9 +230,19 @@ class LaporanController extends Controller
      */
     public function index(Request $request)
     {
+        $tahunSekarang = now()->year;
+
+        // Membuat daftar tahun mulai 2026 sampai tahun sekarang.
+        $daftarTahun = range(self::TAHUN_AWAL, max(self::TAHUN_AWAL, $tahunSekarang));
+
         $request->validate([
             'bulan' => 'nullable|integer|min:1|max:12',
-            'tahun' => 'nullable|integer|min:2000|max:2100',
+            'tahun' => [
+                'nullable',
+                'integer',
+                'min:' . self::TAHUN_AWAL,
+                'max:' . max(self::TAHUN_AWAL, $tahunSekarang),
+            ],
             'id_barang' => 'nullable|string|exists:barang,id_barang',
             'tampilan' => 'nullable|in:all,masuk,keluar,terlaris,supplier,stok',
             'mode' => 'nullable|in:laporan,cetak',
@@ -235,7 +250,7 @@ class LaporanController extends Controller
         ]);
 
         $bulan = (int) $request->input('bulan', now()->month);
-        $tahun = (int) $request->input('tahun', now()->year);
+        $tahun = (int) $request->input('tahun', $tahunSekarang);
 
         $mode = $request->input('mode', 'laporan');
         $tampilan = $request->input('tampilan', 'all');
@@ -302,6 +317,7 @@ class LaporanController extends Controller
         $data = compact(
             'bulan',
             'tahun',
+            'daftarTahun',
             'dari',
             'sampai',
             'idBarang',

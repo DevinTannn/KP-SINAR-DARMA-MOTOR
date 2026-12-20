@@ -49,22 +49,14 @@
     @endphp
 
     <style>
-        /* =========================================
-           KARTU LAPORAN
-        ========================================= */
-
         .report-card {
             background: var(--color-base-100, #ffffff);
             color: var(--color-base-content, #1f2937);
             border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-            border-radius: 18px;
+            border-radius: 16px;
             overflow: hidden;
             box-shadow: 0 3px 12px rgba(0, 0, 0, 0.035);
         }
-
-        /* =========================================
-           IKON
-        ========================================= */
 
         .report-icon {
             display: inline-flex;
@@ -89,10 +81,6 @@
             stroke-linecap: round;
             stroke-linejoin: round;
         }
-
-        /* =========================================
-           TOMBOL HEADER
-        ========================================= */
 
         .report-action {
             display: inline-flex;
@@ -123,7 +111,6 @@
             background: var(--color-primary);
             color: var(--color-primary-content, #ffffff);
             border: 1px solid var(--color-primary);
-            box-shadow: 0 4px 10px color-mix(in srgb, var(--color-primary) 20%, transparent);
         }
 
         .report-action-primary:hover {
@@ -135,19 +122,13 @@
             background: var(--color-base-100, #ffffff);
             color: var(--color-base-content, #1f2937);
             border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
         }
 
         .report-action-secondary:hover {
             background: color-mix(in srgb, var(--color-primary) 10%, transparent);
             color: var(--color-primary);
             border-color: var(--color-primary);
-            transform: translateY(-2px);
         }
-
-        /* =========================================
-           NAVIGASI KATEGORI
-        ========================================= */
 
         .report-tab {
             display: inline-flex;
@@ -174,6 +155,7 @@
             fill: none;
             stroke-linecap: round;
             stroke-linejoin: round;
+            flex-shrink: 0;
         }
 
         .report-tab:hover {
@@ -187,10 +169,6 @@
             background: var(--color-primary);
             border-color: var(--color-primary);
         }
-
-        /* =========================================
-           TOMBOL CETAK
-        ========================================= */
 
         .report-print-button {
             display: inline-flex;
@@ -223,19 +201,11 @@
             stroke-linejoin: round;
         }
 
-        /* =========================================
-           PEMBUNGKUS TABEL
-        ========================================= */
-
         .report-table-wrapper {
             width: 100%;
             padding: 0 16px 16px;
             overflow-x: auto;
         }
-
-        /* =========================================
-           TABEL DAN GARIS PEMISAH KOLOM
-        ========================================= */
 
         .report-table {
             width: 100%;
@@ -288,10 +258,6 @@
             padding: 24px 14px;
         }
 
-        /* =========================================
-           LOGO HEADER
-        ========================================= */
-
         .report-logo {
             width: 48px;
             height: 48px;
@@ -299,38 +265,91 @@
             flex-shrink: 0;
         }
 
-        /* =========================================
-           RESPONSIVE
-        ========================================= */
+        /* MOBILE CARD */
+        .report-mobile-list {
+            display: none;
+        }
+
+        .report-mobile-card {
+            padding: 15px;
+            border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+        }
+
+        .report-mobile-card:last-child {
+            border-bottom: none;
+        }
+
+        .report-mobile-label {
+            font-size: 11px;
+            color: color-mix(in srgb, currentColor 60%, transparent);
+            margin-bottom: 4px;
+        }
+
+        .report-mobile-value {
+            font-size: 13px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+            color: var(--color-base-content);
+        }
+
+        .report-mobile-highlight {
+            background: var(--color-base-200);
+            border-radius: 10px;
+            padding: 11px;
+        }
 
         @media (max-width: 640px) {
-            .report-action {
-                flex: 1;
-                padding: 10px 13px;
+            .report-table-wrapper {
+                display: none;
             }
 
-            .report-table {
+            .report-mobile-list {
+                display: block;
+            }
+
+            .report-card {
+                border-radius: 14px;
+            }
+
+            .report-section-heading {
+                padding: 15px !important;
+            }
+
+            .report-action {
+                flex: 1;
+                padding: 10px 12px;
                 font-size: 12px;
             }
 
-            .report-table thead th,
-            .report-table tbody td {
-                padding: 10px;
+            .report-tab {
+                flex: 1 1 calc(50% - 8px);
+                min-width: 0;
+                padding: 10px 8px;
+                font-size: 11px;
+                gap: 6px;
             }
 
-            .report-table-wrapper {
-                padding: 0 10px 12px;
+            .report-icon {
+                width: 40px;
+                height: 40px;
+                min-width: 40px;
+                min-height: 40px;
+            }
+
+            .report-icon svg {
+                width: 20px;
+                height: 20px;
             }
 
             .report-logo {
                 width: 42px;
                 height: 42px;
             }
-        }
 
-        /* =========================================
-           CETAK
-        ========================================= */
+            .report-mobile-card {
+                padding: 14px;
+            }
+        }
 
         @media print {
             .no-print {
@@ -343,8 +362,13 @@
             }
 
             .report-table-wrapper {
+                display: block !important;
                 padding: 0 !important;
                 overflow: visible !important;
+            }
+
+            .report-mobile-list {
+                display: none !important;
             }
 
             .report-table {
@@ -366,15 +390,12 @@
         }
     </style>
 
-    <div class="space-y-6">
+    <div class="space-y-5 sm:space-y-6">
 
         {{-- HEADER --}}
-        <div class="no-print flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-
+        <div class="no-print flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
-                <div class="flex items-center gap-3 mb-3">
-
-                    {{-- LOGO SINAR DARMA MOTOR --}}
+                <div class="mb-3 flex items-center gap-3">
                     <img
                         src="{{ asset('logo.png') }}"
                         alt="Logo Sinar Darma Motor"
@@ -392,52 +413,42 @@
                     </div>
                 </div>
 
-                <h1 class="text-2xl font-bold text-base-content">
+                <h1 class="text-xl font-bold text-base-content sm:text-2xl">
                     Laporan & Analisis Inventori
                 </h1>
 
-                <p class="text-sm text-base-content/60 mt-1">
+                <p class="mt-1 text-xs text-base-content/60 sm:text-sm">
                     Pantau aktivitas barang masuk, barang keluar, dan persediaan.
                 </p>
             </div>
 
-            {{-- TOMBOL HEADER --}}
-            <div class="flex flex-wrap items-center gap-3">
-
-                <a href="{{ $urlMode('laporan') }}"
-                    class="report-action report-action-primary">
-
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ $urlMode('laporan') }}" class="report-action report-action-primary">
                     <svg viewBox="0 0 24 24">
                         <rect x="3" y="3" width="7" height="7" rx="1"></rect>
                         <rect x="14" y="3" width="7" height="7" rx="1"></rect>
                         <rect x="3" y="14" width="7" height="7" rx="1"></rect>
                         <rect x="14" y="14" width="7" height="7" rx="1"></rect>
                     </svg>
-
                     <span>Laporan</span>
                 </a>
 
-                <a href="{{ $urlMode('cetak') }}"
-                    class="report-action report-action-secondary">
-
+                <a href="{{ $urlMode('cetak') }}" class="report-action report-action-secondary">
                     <svg viewBox="0 0 24 24">
                         <polyline points="6 9 6 2 18 2 18 9"></polyline>
                         <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
                         <rect x="6" y="14" width="12" height="8"></rect>
                         <path d="M18 12h.01"></path>
                     </svg>
-
                     <span>Cetak Laporan</span>
                 </a>
-
             </div>
         </div>
 
         {{-- FILTER --}}
         <div class="report-card no-print">
-            <div class="p-5">
-
-                <div class="flex items-center gap-2 mb-4">
+            <div class="p-4 sm:p-5">
+                <div class="mb-4 flex items-center gap-2">
                     <div class="report-icon" style="width:36px;height:36px;min-width:36px;min-height:36px;">
                         <svg viewBox="0 0 24 24" style="width:19px;height:19px;">
                             <path d="M4 5h16"></path>
@@ -447,14 +458,11 @@
                             <path d="m18 5-5 7"></path>
                         </svg>
                     </div>
-
-                    <h2 class="font-bold text-base-content">
-                        Filter Laporan
-                    </h2>
+                    <h2 class="font-bold text-base-content">Filter Laporan</h2>
                 </div>
 
                 <form action="{{ route('laporan.index') }}" method="GET"
-                    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
 
                     <input type="hidden" name="mode" value="laporan">
                     <input type="hidden" name="tampilan" value="{{ $tampilan }}">
@@ -463,7 +471,6 @@
                         <label class="label">
                             <span class="label-text font-medium">Bulan</span>
                         </label>
-
                         <select name="bulan" class="select select-bordered w-full">
                             @foreach ($namaBulan as $angka => $nama)
                                 <option value="{{ $angka }}" @selected($bulan == $angka)>
@@ -477,9 +484,8 @@
                         <label class="label">
                             <span class="label-text font-medium">Tahun</span>
                         </label>
-
                         <select name="tahun" class="select select-bordered w-full">
-                            @for ($i = now()->year; $i >= now()->year - 5; $i--)
+                            @for ($i = 2026; $i <= now()->year; $i++)
                                 <option value="{{ $i }}" @selected($tahun == $i)>
                                     {{ $i }}
                                 </option>
@@ -491,10 +497,8 @@
                         <label class="label">
                             <span class="label-text font-medium">Barang</span>
                         </label>
-
                         <select name="id_barang" class="select select-bordered w-full">
                             <option value="">Semua Barang</option>
-
                             @foreach ($semuaBarang as $barang)
                                 <option value="{{ $barang->id_barang }}"
                                     @selected($idBarang == $barang->id_barang)>
@@ -530,7 +534,6 @@
 
         {{-- NAVIGASI KATEGORI --}}
         <div class="no-print flex flex-wrap gap-2">
-
             <a href="{{ $urlTampilan('all') }}"
                 class="report-tab {{ $tampilan === 'all' ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24">
@@ -575,7 +578,7 @@
             <a href="{{ $urlTampilan('terlaris') }}"
                 class="report-tab {{ $tampilan === 'terlaris' ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24">
-                    <path d="M12 22c4.5 0 8-3.5 8-8 0-3-2-5-4-7-1 3-3 4-3 4 0-4-2-7-5-9 0 5-4 8-4 12 0 4.5 3.5 8 8 8Z"></path>
+                    <path d="M12 22c4.5 0 8-3.5 8-8-3-3-4-4-4-7-1 3-3 4-3 4 0-4-2-7-5-9 0 5-4 8-4 12 0 4.5 3.5 8 8 8Z"></path>
                 </svg>
                 Barang Terlaris
             </a>
@@ -589,16 +592,14 @@
                 </svg>
                 Stok Akhir
             </a>
-
         </div>
 
         {{-- RINGKASAN --}}
         @if ($tampilan === 'all')
-            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
 
-                {{-- BARANG MASUK --}}
-                <div class="report-card p-5">
-                    <div class="flex items-center justify-between">
+                <div class="report-card p-4 sm:p-5">
+                    <div class="flex items-center justify-between gap-2">
                         <div class="report-icon">
                             <svg viewBox="0 0 24 24">
                                 <path d="M12 3v12"></path>
@@ -608,17 +609,15 @@
                         </div>
                         <span class="text-xs text-base-content/50">Barang Masuk</span>
                     </div>
-
-                    <p class="text-sm text-base-content/60 mt-4">Total Barang Masuk</p>
-                    <h2 class="text-3xl font-bold mt-1">
+                    <p class="mt-4 text-xs text-base-content/60 sm:text-sm">Total Barang Masuk</p>
+                    <h2 class="mt-1 text-2xl font-bold sm:text-3xl">
                         {{ number_format($ringkasan['total_masuk_unit']) }}
                     </h2>
-                    <p class="text-xs text-base-content/50 mt-1">Unit barang</p>
+                    <p class="mt-1 text-xs text-base-content/50">Unit barang</p>
                 </div>
 
-                {{-- PEMBELIAN --}}
-                <div class="report-card p-5">
-                    <div class="flex items-center justify-between">
+                <div class="report-card p-4 sm:p-5">
+                    <div class="flex items-center justify-between gap-2">
                         <div class="report-icon">
                             <svg viewBox="0 0 24 24">
                                 <rect x="3" y="5" width="18" height="14" rx="2"></rect>
@@ -628,17 +627,15 @@
                         </div>
                         <span class="text-xs text-base-content/50">Pembelian</span>
                     </div>
-
-                    <p class="text-sm text-base-content/60 mt-4">Total Pembelian</p>
-                    <h2 class="text-3xl font-bold mt-1">
+                    <p class="mt-4 text-xs text-base-content/60 sm:text-sm">Total Pembelian</p>
+                    <h2 class="mt-1 text-xl font-bold sm:text-3xl">
                         Rp {{ number_format($ringkasan['total_masuk_nilai'], 0, ',', '.') }}
                     </h2>
-                    <p class="text-xs text-base-content/50 mt-1">Nilai pembelian</p>
+                    <p class="mt-1 text-xs text-base-content/50">Nilai pembelian</p>
                 </div>
 
-                {{-- BARANG KELUAR --}}
-                <div class="report-card p-5">
-                    <div class="flex items-center justify-between">
+                <div class="report-card p-4 sm:p-5">
+                    <div class="flex items-center justify-between gap-2">
                         <div class="report-icon">
                             <svg viewBox="0 0 24 24">
                                 <path d="M12 15V3"></path>
@@ -648,17 +645,15 @@
                         </div>
                         <span class="text-xs text-base-content/50">Barang Keluar</span>
                     </div>
-
-                    <p class="text-sm text-base-content/60 mt-4">Total Barang Keluar</p>
-                    <h2 class="text-3xl font-bold mt-1">
+                    <p class="mt-4 text-xs text-base-content/60 sm:text-sm">Total Barang Keluar</p>
+                    <h2 class="mt-1 text-2xl font-bold sm:text-3xl">
                         {{ number_format($ringkasan['total_keluar_unit']) }}
                     </h2>
-                    <p class="text-xs text-base-content/50 mt-1">Unit barang</p>
+                    <p class="mt-1 text-xs text-base-content/50">Unit barang</p>
                 </div>
 
-                {{-- PERSEDIAAN --}}
-                <div class="report-card p-5">
-                    <div class="flex items-center justify-between">
+                <div class="report-card p-4 sm:p-5">
+                    <div class="flex items-center justify-between gap-2">
                         <div class="report-icon">
                             <svg viewBox="0 0 24 24">
                                 <path d="m3 8 9-5 9 5-9 5-9-5Z"></path>
@@ -668,12 +663,11 @@
                         </div>
                         <span class="text-xs text-base-content/50">Persediaan</span>
                     </div>
-
-                    <p class="text-sm text-base-content/60 mt-4">Total Stok Akhir</p>
-                    <h2 class="text-3xl font-bold mt-1">
+                    <p class="mt-4 text-xs text-base-content/60 sm:text-sm">Total Stok Akhir</p>
+                    <h2 class="mt-1 text-2xl font-bold sm:text-3xl">
                         {{ number_format($ringkasan['total_stok_akhir']) }}
                     </h2>
-                    <p class="text-xs text-base-content/50 mt-1">Unit barang</p>
+                    <p class="mt-1 text-xs text-base-content/50">Unit barang</p>
                 </div>
 
             </div>
@@ -681,19 +675,19 @@
 
         {{-- BARANG TERLARIS --}}
         @if (in_array($tampilan, ['all', 'terlaris']))
-            <div class="report-card overflow-hidden">
+            <div class="report-card">
 
-                <div class="p-5 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+                <div class="report-section-heading flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <div class="flex items-center gap-3">
                             <div class="report-icon">
                                 <svg viewBox="0 0 24 24">
-                                    <path d="M12 22c4.5 0 8-3.5 8-8 0-3-2-5-4-7-1 3-3 4-3 4 0-4-2-7-5-9 0 5-4 8-4 12 0 4.5 3.5 8 8 8Z"></path>
+                                    <path d="M12 22c4.5 0 8-3.5 8-8-3-3-4-4-4-7-1 3-3 4-3 4 0-4-2-7-5-9 0 5-4 8-4 12 0 4.5 3.5 8 8 8Z"></path>
                                 </svg>
                             </div>
-                            <h2 class="font-bold text-lg">Barang Terlaris</h2>
+                            <h2 class="text-lg font-bold">Barang Terlaris</h2>
                         </div>
-                        <p class="text-sm text-base-content/60 mt-2">
+                        <p class="mt-2 text-xs text-base-content/60 sm:text-sm">
                             10 barang dengan jumlah keluar terbanyak.
                         </p>
                     </div>
@@ -708,6 +702,7 @@
                     </a>
                 </div>
 
+                {{-- DESKTOP --}}
                 <div class="report-table-wrapper">
                     <table class="report-table">
                         <thead>
@@ -722,15 +717,13 @@
                             @forelse ($barangTerlaris as $item)
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
-                                    <td class="font-semibold">
-                                        {{ $item->barang->nama_barang ?? '-' }}
-                                    </td>
+                                    <td class="font-semibold">{{ $item->barang->nama_barang ?? '-' }}</td>
                                     <td>{{ number_format($item->total_keluar) }} unit</td>
                                     <td>{{ number_format($item->jumlah_transaksi) }} transaksi</td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="text-center text-base-content/50 py-8">
+                                    <td colspan="4" class="text-center text-base-content/50">
                                         Belum ada data barang terlaris.
                                     </td>
                                 </tr>
@@ -738,14 +731,54 @@
                         </tbody>
                     </table>
                 </div>
+
+                {{-- MOBILE --}}
+                <div class="report-mobile-list">
+                    @forelse ($barangTerlaris as $item)
+                        <div class="report-mobile-card">
+                            <div class="mb-3 flex items-start gap-3">
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-sm font-bold text-primary">
+                                    {{ $loop->iteration }}
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-base-content">
+                                        {{ $item->barang->nama_barang ?? '-' }}
+                                    </p>
+                                    <p class="mt-1 text-xs text-base-content/50">
+                                        Barang terlaris
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="report-mobile-highlight">
+                                    <p class="report-mobile-label">Total Keluar</p>
+                                    <p class="report-mobile-value">
+                                        {{ number_format($item->total_keluar) }} Unit
+                                    </p>
+                                </div>
+                                <div class="report-mobile-highlight">
+                                    <p class="report-mobile-label">Jumlah Transaksi</p>
+                                    <p class="report-mobile-value">
+                                        {{ number_format($item->jumlah_transaksi) }} Transaksi
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="p-6 text-center text-sm text-base-content/50">
+                            Belum ada data barang terlaris.
+                        </div>
+                    @endforelse
+                </div>
             </div>
         @endif
 
         {{-- SUPPLIER TERMURAH --}}
         @if (in_array($tampilan, ['all', 'supplier']))
-            <div class="report-card overflow-hidden">
+            <div class="report-card">
 
-                <div class="p-5 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+                <div class="report-section-heading flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <div class="flex items-center gap-3">
                             <div class="report-icon">
@@ -755,9 +788,9 @@
                                     <path d="M12 13h.01"></path>
                                 </svg>
                             </div>
-                            <h2 class="font-bold text-lg">Supplier Termurah</h2>
+                            <h2 class="text-lg font-bold">Supplier Termurah</h2>
                         </div>
-                        <p class="text-sm text-base-content/60 mt-2">
+                        <p class="mt-2 text-xs text-base-content/60 sm:text-sm">
                             Supplier dengan harga pembelian terendah untuk setiap barang.
                         </p>
                     </div>
@@ -772,6 +805,7 @@
                     </a>
                 </div>
 
+                {{-- DESKTOP --}}
                 <div class="report-table-wrapper">
                     <table class="report-table">
                         <thead>
@@ -787,9 +821,7 @@
                             @forelse ($rekomendasiSupplier as $item)
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
-                                    <td class="font-semibold">
-                                        {{ $item->barang->nama_barang ?? '-' }}
-                                    </td>
+                                    <td class="font-semibold">{{ $item->barang->nama_barang ?? '-' }}</td>
                                     <td>{{ $item->supplier->nama_supplier ?? '-' }}</td>
                                     <td class="font-semibold text-primary">
                                         Rp {{ number_format($item->harga_terendah, 0, ',', '.') }}
@@ -800,7 +832,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="text-center text-base-content/50 py-8">
+                                    <td colspan="5" class="text-center text-base-content/50">
                                         Belum ada data supplier termurah.
                                     </td>
                                 </tr>
@@ -808,14 +840,49 @@
                         </tbody>
                     </table>
                 </div>
+
+                {{-- MOBILE --}}
+                <div class="report-mobile-list">
+                    @forelse ($rekomendasiSupplier as $item)
+                        <div class="report-mobile-card">
+                            <div class="mb-3">
+                                <p class="text-sm font-bold text-base-content">
+                                    {{ $item->barang->nama_barang ?? '-' }}
+                                </p>
+                                <p class="mt-1 text-xs text-base-content/50">
+                                    {{ $item->supplier->nama_supplier ?? '-' }}
+                                </p>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="report-mobile-highlight">
+                                    <p class="report-mobile-label">Harga Terendah</p>
+                                    <p class="text-sm font-bold text-primary">
+                                        Rp {{ number_format($item->harga_terendah, 0, ',', '.') }}
+                                    </p>
+                                </div>
+                                <div class="report-mobile-highlight">
+                                    <p class="report-mobile-label">Rata-rata Harga</p>
+                                    <p class="report-mobile-value">
+                                        Rp {{ number_format($item->rata_rata_harga, 0, ',', '.') }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="p-6 text-center text-sm text-base-content/50">
+                            Belum ada data supplier termurah.
+                        </div>
+                    @endforelse
+                </div>
             </div>
         @endif
 
         {{-- RIWAYAT BARANG MASUK --}}
         @if (in_array($tampilan, ['all', 'masuk']))
-            <div class="report-card overflow-hidden">
+            <div class="report-card">
 
-                <div class="p-5 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+                <div class="report-section-heading flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <div class="flex items-center gap-3">
                             <div class="report-icon">
@@ -825,9 +892,9 @@
                                     <path d="M5 17v3h14v-3"></path>
                                 </svg>
                             </div>
-                            <h2 class="font-bold text-lg">Riwayat Barang Masuk</h2>
+                            <h2 class="text-lg font-bold">Riwayat Barang Masuk</h2>
                         </div>
-                        <p class="text-sm text-base-content/60 mt-2">
+                        <p class="mt-2 text-xs text-base-content/60 sm:text-sm">
                             Riwayat barang yang diterima berdasarkan periode terpilih.
                         </p>
                     </div>
@@ -842,6 +909,7 @@
                     </a>
                 </div>
 
+                {{-- DESKTOP --}}
                 <div class="report-table-wrapper">
                     <table class="report-table">
                         <thead>
@@ -862,21 +930,17 @@
                                     <td>{{ $loop->iteration }}</td>
                                     <td>{{ $detail->id_barang_masuk }}</td>
                                     <td>{{ \Carbon\Carbon::parse($detail->tanggal)->format('d/m/Y') }}</td>
-                                    <td class="font-semibold">
-                                        {{ $detail->barang->nama_barang ?? '-' }}
-                                    </td>
+                                    <td class="font-semibold">{{ $detail->barang->nama_barang ?? '-' }}</td>
                                     <td>{{ $detail->supplier->nama_supplier ?? '-' }}</td>
                                     <td>{{ number_format($detail->jumlah) }} unit</td>
-                                    <td>
-                                        Rp {{ number_format($detail->harga_satuan, 0, ',', '.') }}
-                                    </td>
+                                    <td>Rp {{ number_format($detail->harga_satuan, 0, ',', '.') }}</td>
                                     <td class="font-semibold">
                                         Rp {{ number_format($detail->total_harga, 0, ',', '.') }}
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8" class="text-center text-base-content/50 py-8">
+                                    <td colspan="8" class="text-center text-base-content/50">
                                         Tidak ada data barang masuk pada periode ini.
                                     </td>
                                 </tr>
@@ -884,14 +948,76 @@
                         </tbody>
                     </table>
                 </div>
+
+                {{-- MOBILE --}}
+                <div class="report-mobile-list">
+                    @forelse ($riwayatMasuk as $detail)
+                        <div class="report-mobile-card">
+                            <div class="mb-3 flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-base-content">
+                                        {{ $detail->barang->nama_barang ?? '-' }}
+                                    </p>
+                                    <p class="mt-1 break-all text-xs text-base-content/50">
+                                        {{ $detail->id_barang_masuk }}
+                                    </p>
+                                </div>
+                                <span class="badge badge-success badge-outline shrink-0 text-xs">
+                                    Masuk
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <p class="report-mobile-label">Tanggal</p>
+                                    <p class="report-mobile-value">
+                                        {{ \Carbon\Carbon::parse($detail->tanggal)->format('d/m/Y') }}
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <p class="report-mobile-label">Jumlah</p>
+                                    <p class="report-mobile-value">
+                                        {{ number_format($detail->jumlah) }} Unit
+                                    </p>
+                                </div>
+
+                                <div class="col-span-2">
+                                    <p class="report-mobile-label">Supplier</p>
+                                    <p class="report-mobile-value">
+                                        {{ $detail->supplier->nama_supplier ?? '-' }}
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <p class="report-mobile-label">Harga Satuan</p>
+                                    <p class="report-mobile-value">
+                                        Rp {{ number_format($detail->harga_satuan, 0, ',', '.') }}
+                                    </p>
+                                </div>
+
+                                <div class="report-mobile-highlight">
+                                    <p class="report-mobile-label">Total Harga</p>
+                                    <p class="text-sm font-bold text-primary">
+                                        Rp {{ number_format($detail->total_harga, 0, ',', '.') }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="p-6 text-center text-sm text-base-content/50">
+                            Tidak ada data barang masuk pada periode ini.
+                        </div>
+                    @endforelse
+                </div>
             </div>
         @endif
 
         {{-- RIWAYAT BARANG KELUAR --}}
         @if (in_array($tampilan, ['all', 'keluar']))
-            <div class="report-card overflow-hidden">
+            <div class="report-card">
 
-                <div class="p-5 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+                <div class="report-section-heading flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <div class="flex items-center gap-3">
                             <div class="report-icon">
@@ -901,9 +1027,9 @@
                                     <path d="M5 17v3h14v-3"></path>
                                 </svg>
                             </div>
-                            <h2 class="font-bold text-lg">Riwayat Barang Keluar</h2>
+                            <h2 class="text-lg font-bold">Riwayat Barang Keluar</h2>
                         </div>
-                        <p class="text-sm text-base-content/60 mt-2">
+                        <p class="mt-2 text-xs text-base-content/60 sm:text-sm">
                             Riwayat barang yang keluar berdasarkan periode terpilih.
                         </p>
                     </div>
@@ -918,6 +1044,7 @@
                     </a>
                 </div>
 
+                {{-- DESKTOP --}}
                 <div class="report-table-wrapper">
                     <table class="report-table">
                         <thead>
@@ -936,15 +1063,13 @@
                                     <td>{{ $loop->iteration }}</td>
                                     <td>{{ $detail->id_barang_keluar }}</td>
                                     <td>{{ \Carbon\Carbon::parse($detail->tanggal)->format('d/m/Y') }}</td>
-                                    <td class="font-semibold">
-                                        {{ $detail->barang->nama_barang ?? '-' }}
-                                    </td>
+                                    <td class="font-semibold">{{ $detail->barang->nama_barang ?? '-' }}</td>
                                     <td>{{ number_format($detail->jumlah) }} unit</td>
                                     <td>{{ $detail->keterangan ?? '-' }}</td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="text-center text-base-content/50 py-8">
+                                    <td colspan="6" class="text-center text-base-content/50">
                                         Tidak ada data barang keluar pada periode ini.
                                     </td>
                                 </tr>
@@ -952,14 +1077,62 @@
                         </tbody>
                     </table>
                 </div>
+
+                {{-- MOBILE --}}
+                <div class="report-mobile-list">
+                    @forelse ($riwayatKeluar as $detail)
+                        <div class="report-mobile-card">
+                            <div class="mb-3 flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-base-content">
+                                        {{ $detail->barang->nama_barang ?? '-' }}
+                                    </p>
+                                    <p class="mt-1 break-all text-xs text-base-content/50">
+                                        {{ $detail->id_barang_keluar }}
+                                    </p>
+                                </div>
+                                <span class="badge badge-warning badge-outline shrink-0 text-xs">
+                                    Keluar
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <p class="report-mobile-label">Tanggal</p>
+                                    <p class="report-mobile-value">
+                                        {{ \Carbon\Carbon::parse($detail->tanggal)->format('d/m/Y') }}
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <p class="report-mobile-label">Jumlah</p>
+                                    <p class="report-mobile-value">
+                                        {{ number_format($detail->jumlah) }} Unit
+                                    </p>
+                                </div>
+
+                                <div class="col-span-2 report-mobile-highlight">
+                                    <p class="report-mobile-label">Keterangan</p>
+                                    <p class="report-mobile-value">
+                                        {{ $detail->keterangan ?? '-' }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="p-6 text-center text-sm text-base-content/50">
+                            Tidak ada data barang keluar pada periode ini.
+                        </div>
+                    @endforelse
+                </div>
             </div>
         @endif
 
         {{-- STOK AKHIR --}}
         @if (in_array($tampilan, ['all', 'stok']))
-            <div class="report-card overflow-hidden">
+            <div class="report-card">
 
-                <div class="p-5 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+                <div class="report-section-heading flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <div class="flex items-center gap-3">
                             <div class="report-icon">
@@ -969,9 +1142,9 @@
                                     <path d="M12 13v9"></path>
                                 </svg>
                             </div>
-                            <h2 class="font-bold text-lg">Stok Akhir</h2>
+                            <h2 class="text-lg font-bold">Stok Akhir</h2>
                         </div>
-                        <p class="text-sm text-base-content/60 mt-2">
+                        <p class="mt-2 text-xs text-base-content/60 sm:text-sm">
                             Informasi persediaan barang saat ini.
                         </p>
                     </div>
@@ -986,6 +1159,7 @@
                     </a>
                 </div>
 
+                {{-- DESKTOP --}}
                 <div class="report-table-wrapper">
                     <table class="report-table">
                         <thead>
@@ -1002,35 +1176,64 @@
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
                                     <td>{{ $barang->id_barang }}</td>
-                                    <td class="font-semibold">
-                                        {{ $barang->nama_barang }}
-                                    </td>
+                                    <td class="font-semibold">{{ $barang->nama_barang }}</td>
                                     <td>{{ number_format($barang->stok) }} unit</td>
                                     <td>
                                         @if ($barang->stok <= 0)
-                                            <span class="badge badge-error badge-sm">
-                                                Habis
-                                            </span>
+                                            <span class="badge badge-error badge-sm">Habis</span>
                                         @elseif ($barang->stok <= 5)
-                                            <span class="badge badge-warning badge-sm">
-                                                Menipis
-                                            </span>
+                                            <span class="badge badge-warning badge-sm">Menipis</span>
                                         @else
-                                            <span class="badge badge-success badge-sm">
-                                                Tersedia
-                                            </span>
+                                            <span class="badge badge-success badge-sm">Tersedia</span>
                                         @endif
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="text-center text-base-content/50 py-8">
+                                    <td colspan="5" class="text-center text-base-content/50">
                                         Belum ada data stok barang.
                                     </td>
                                 </tr>
                             @endforelse
                         </tbody>
                     </table>
+                </div>
+
+                {{-- MOBILE --}}
+                <div class="report-mobile-list">
+                    @forelse ($stokAkhir as $barang)
+                        <div class="report-mobile-card">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-base-content">
+                                        {{ $barang->nama_barang }}
+                                    </p>
+                                    <p class="mt-1 text-xs text-base-content/50">
+                                        {{ $barang->id_barang }}
+                                    </p>
+                                </div>
+
+                                @if ($barang->stok <= 0)
+                                    <span class="badge badge-error badge-sm shrink-0">Habis</span>
+                                @elseif ($barang->stok <= 5)
+                                    <span class="badge badge-warning badge-sm shrink-0">Menipis</span>
+                                @else
+                                    <span class="badge badge-success badge-sm shrink-0">Tersedia</span>
+                                @endif
+                            </div>
+
+                            <div class="mt-3 rounded-lg bg-base-200 p-3">
+                                <p class="report-mobile-label">Stok Akhir</p>
+                                <p class="text-lg font-bold text-base-content">
+                                    {{ number_format($barang->stok) }} Unit
+                                </p>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="p-6 text-center text-sm text-base-content/50">
+                            Belum ada data stok barang.
+                        </div>
+                    @endforelse
                 </div>
             </div>
         @endif
