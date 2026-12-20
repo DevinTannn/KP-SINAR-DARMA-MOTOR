@@ -71,4 +71,16 @@ class Pengguna extends Authenticatable
             'id_pengguna'
         );
     }
+
+    /**
+     * Relasi log aktivitas pengguna.
+     */
+    public function logAktivitas(): HasMany
+    {
+        return $this->hasMany(
+            LogAktivitas::class,
+            'id_pengguna',
+            'id_pengguna'
+        );
+    }
 }

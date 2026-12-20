@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Barang;
 use App\Models\BarangKeluar;
+use App\Models\LogAktivitas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -70,7 +71,6 @@ class BarangKeluarController extends Controller
      */
     public function store(Request $request)
     {
-        // Menyamakan format ID menjadi huruf kapital.
         if ($request->filled('id_barang_keluar')) {
             $request->merge([
                 'id_barang_keluar' => strtoupper(
@@ -137,7 +137,6 @@ class BarangKeluarController extends Controller
 
         DB::transaction(function () use ($validated) {
 
-            // Mengambil barang dan mengunci data stok.
             $idBarangs = collect($validated['items'])
                 ->pluck('id_barang')
                 ->unique()
@@ -150,7 +149,7 @@ class BarangKeluarController extends Controller
                 ->get()
                 ->keyBy('id_barang');
 
-            // Memeriksa ketersediaan stok.
+            // Memastikan barang tersedia dan stok mencukupi.
             foreach ($validated['items'] as $item) {
                 $barang = $barangs->get($item['id_barang']);
 
@@ -167,11 +166,9 @@ class BarangKeluarController extends Controller
                 }
             }
 
-            // Membuat ID transaksi otomatis jika tidak diisi.
             $idTransaksi = $validated['id_barang_keluar']
                 ?? $this->generateTransactionId();
 
-            // Menyimpan data utama transaksi.
             $transaksi = BarangKeluar::create([
                 'id_barang_keluar' => $idTransaksi,
                 'id_pengguna' => Auth::id(),
@@ -189,6 +186,21 @@ class BarangKeluarController extends Controller
                 $barangs->get($item['id_barang'])
                     ->decrement('stok', $item['jumlah']);
             }
+
+            // Mengambil data transaksi beserta detail barang.
+            $dataBaru = $transaksi->fresh()->load([
+                'details.barang',
+                'pengguna'
+            ])->toArray();
+
+            // Mencatat aktivitas Create.
+            LogAktivitas::catat(
+                'Create',
+                'Barang Keluar',
+                'Mencatat transaksi barang keluar ' . $transaksi->id_barang_keluar,
+                null,
+                $dataBaru
+            );
         });
 
         return redirect()
@@ -279,7 +291,6 @@ class BarangKeluarController extends Controller
 
         DB::transaction(function () use ($validated, $id) {
 
-            // Mengunci transaksi yang akan diperbarui.
             $transaksi = BarangKeluar::where(
                 'id_barang_keluar',
                 $id
@@ -287,9 +298,14 @@ class BarangKeluarController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
+            // Mengambil data transaksi sebelum diperbarui.
+            $dataLama = $transaksi->load([
+                'details.barang',
+                'pengguna'
+            ])->toArray();
+
             $transaksi->load('details');
 
-            // Mengambil seluruh ID barang lama dan barang baru.
             $idBarangs = $transaksi->details
                 ->pluck('id_barang')
                 ->merge(
@@ -299,14 +315,13 @@ class BarangKeluarController extends Controller
                 ->sort()
                 ->values();
 
-            // Mengunci seluruh stok barang terkait.
             $barangs = Barang::whereIn('id_barang', $idBarangs)
                 ->orderBy('id_barang')
                 ->lockForUpdate()
                 ->get()
                 ->keyBy('id_barang');
 
-            // Mengembalikan stok dari transaksi sebelumnya.
+            // Mengembalikan stok dari detail transaksi lama.
             foreach ($transaksi->details as $detail) {
                 $barangLama = $barangs->get($detail->id_barang);
 
@@ -319,7 +334,7 @@ class BarangKeluarController extends Controller
                 $barangLama->increment('stok', $detail->jumlah);
             }
 
-            // Memeriksa stok untuk transaksi yang baru.
+            // Memeriksa stok untuk detail transaksi baru.
             foreach ($validated['items'] as $item) {
                 $barangBaru = $barangs->get($item['id_barang']);
 
@@ -336,7 +351,7 @@ class BarangKeluarController extends Controller
                 }
             }
 
-            // Menghapus detail transaksi sebelumnya.
+            // Menghapus detail lama.
             $transaksi->details()->delete();
 
             // Menyimpan detail baru dan mengurangi stok.
@@ -350,11 +365,25 @@ class BarangKeluarController extends Controller
                     ->decrement('stok', $item['jumlah']);
             }
 
-            // Memperbarui informasi transaksi.
             $transaksi->update([
                 'tanggal' => $validated['tanggal'],
                 'keterangan' => $validated['keterangan'] ?? null,
             ]);
+
+            // Mengambil data transaksi setelah diperbarui.
+            $dataBaru = $transaksi->fresh()->load([
+                'details.barang',
+                'pengguna'
+            ])->toArray();
+
+            // Mencatat aktivitas Update.
+            LogAktivitas::catat(
+                'Update',
+                'Barang Keluar',
+                'Memperbarui transaksi barang keluar ' . $transaksi->id_barang_keluar,
+                $dataLama,
+                $dataBaru
+            );
         });
 
         return redirect()
@@ -369,7 +398,6 @@ class BarangKeluarController extends Controller
     {
         DB::transaction(function () use ($id) {
 
-            // Mengunci transaksi yang akan dihapus.
             $transaksi = BarangKeluar::where(
                 'id_barang_keluar',
                 $id
@@ -377,23 +405,27 @@ class BarangKeluarController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
+            // Mengambil data transaksi sebelum dihapus.
+            $dataLama = $transaksi->load([
+                'details.barang',
+                'pengguna'
+            ])->toArray();
+
             $transaksi->load('details');
 
-            // Mengambil seluruh barang dalam transaksi.
             $idBarangs = $transaksi->details
                 ->pluck('id_barang')
                 ->unique()
                 ->sort()
                 ->values();
 
-            // Mengunci stok barang.
             $barangs = Barang::whereIn('id_barang', $idBarangs)
                 ->orderBy('id_barang')
                 ->lockForUpdate()
                 ->get()
                 ->keyBy('id_barang');
 
-            // Mengembalikan stok seluruh barang.
+            // Mengembalikan stok barang.
             foreach ($transaksi->details as $detail) {
                 $barang = $barangs->get($detail->id_barang);
 
@@ -402,9 +434,16 @@ class BarangKeluarController extends Controller
                 }
             }
 
-            // Menghapus transaksi.
-            // Detail akan ikut terhapus melalui ON DELETE CASCADE.
             $transaksi->delete();
+
+            // Mencatat aktivitas Delete.
+            LogAktivitas::catat(
+                'Delete',
+                'Barang Keluar',
+                'Menghapus transaksi barang keluar ' . $transaksi->id_barang_keluar,
+                $dataLama,
+                null
+            );
         });
 
         return redirect()
@@ -417,7 +456,6 @@ class BarangKeluarController extends Controller
      */
     private function generateTransactionId(): string
     {
-        // Mengambil nomor terbesar berdasarkan angka setelah BK.
         $last = BarangKeluar::where('id_barang_keluar', 'like', 'BK%')
             ->orderByRaw('CAST(SUBSTRING(id_barang_keluar, 3) AS UNSIGNED) DESC')
             ->lockForUpdate()

@@ -89,7 +89,7 @@
                         name="search"
                         value="{{ request('search') }}"
                         placeholder="Cari supplier..."
-                        class="input input-bordered w-full pl-10 pr-10 rounded-xl text-sm focus:outline-none focus:border-pink-500"
+                        class="input input-bordered w-full pl-10 pr-10 rounded-xl text-sm focus:outline-none focus:border-primary"
                     />
 
                     @if (request('search'))
@@ -109,8 +109,7 @@
 
                 {{-- Tombol Cari --}}
                 <button type="submit"
-                    class="btn bg-pink-500 hover:bg-pink-600 text-white border-pink-500 btn-sm sm:btn-md px-3 sm:px-4 shrink-0">
-
+                    class="btn btn-primary btn-sm sm:btn-md px-3 sm:px-4 shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg"
                         class="w-4 h-4" fill="none"
                         viewBox="0 0 24 24" stroke="currentColor"
@@ -119,7 +118,6 @@
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="m21 21-4.35-4.35" />
                     </svg>
-
                     Cari
                 </button>
 
@@ -204,7 +202,6 @@
 
                         <a href="{{ route('supplier.edit', $supplier->id_supplier) }}"
                             class="btn btn-outline btn-info btn-sm w-full rounded-xl">
-
                             <svg xmlns="http://www.w3.org/2000/svg"
                                 class="w-4 h-4" fill="none"
                                 viewBox="0 0 24 24" stroke="currentColor"
@@ -212,36 +209,80 @@
                                 <path stroke-linecap="round" stroke-linejoin="round"
                                     d="m16.862 4.487 1.687-1.688a2.12 2.12 0 013 3l-12.75 12.75a4.5 4.5 0 01-1.897 1.13L3 20.25l.571-3.902a4.5 4.5 0 011.13-1.897l12.161-9.964z" />
                             </svg>
-
                             Edit
                         </a>
 
-                        <form
-                            action="{{ route('supplier.destroy', $supplier->id_supplier) }}"
-                            method="POST"
-                            class="w-full"
-                            onsubmit="return confirm('Hapus supplier {{ $supplier->nama_supplier }}?');"
-                        >
-                            @csrf
-                            @method('DELETE')
-
-                            <button type="submit"
-                                class="btn btn-outline btn-error btn-sm w-full rounded-xl">
-
-                                <svg xmlns="http://www.w3.org/2000/svg"
-                                    class="w-4 h-4" fill="none"
-                                    viewBox="0 0 24 24" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M6 7h12m-10 0V5a1 1 0 011-1h4a1 1 0 011 1v2m2 0v12a2 2 0 01-2 2H8a2 2 0 01-2-2V7zM10 11v6m4-6v6" />
-                                </svg>
-
-                                Hapus
-                            </button>
-                        </form>
+                        <button type="button"
+                            onclick="document.getElementById('modal-hapus-mobile-{{ $supplier->id_supplier }}').showModal()"
+                            class="btn btn-outline btn-error btn-sm w-full rounded-xl">
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                class="w-4 h-4" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor"
+                                stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M6 7h12m-10 0V5a1 1 0 011-1h4a1 1 0 011 1v2m2 0v12a2 2 0 01-2 2H8a2 2 0 01-2-2V7zM10 11v6m4-6v6" />
+                            </svg>
+                            Hapus
+                        </button>
 
                     </div>
                 </div>
+
+                {{-- Modal Hapus Mobile --}}
+                <dialog id="modal-hapus-mobile-{{ $supplier->id_supplier }}" class="modal">
+                    <div class="modal-box w-11/12 max-w-[320px] rounded-2xl p-5 text-center">
+
+                        <div class="w-12 h-12 mx-auto rounded-full bg-error/10 text-error flex items-center justify-center mb-3">
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                class="w-6 h-6" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor"
+                                stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M12 9v3m0 4h.01M10.29 3.86l-8.1 14.02A2 2 0 003.92 21h16.16a2 2 0 001.73-3.12l-8.1-14.02a2 2 0 00-3.46-1.73l-8.1 14.02z" />
+                            </svg>
+                        </div>
+
+                        <h3 class="font-bold text-base">
+                            Hapus Supplier?
+                        </h3>
+
+                        <p class="text-sm text-base-content/60 mt-2">
+                            Apakah Anda yakin ingin menghapus supplier
+                            <span class="font-semibold text-base-content">
+                                {{ $supplier->nama_supplier }}
+                            </span>?
+                        </p>
+
+                        <p class="text-xs text-base-content/50 mt-2">
+                            Data supplier yang dihapus tidak dapat dikembalikan.
+                        </p>
+
+                        <div class="grid grid-cols-2 gap-2 mt-4">
+                            <form method="dialog">
+                                <button type="submit"
+                                    class="btn btn-outline btn-primary btn-sm w-full">
+                                    Kembali
+                                </button>
+                            </form>
+
+                            <form action="{{ route('supplier.destroy', $supplier->id_supplier) }}"
+                                method="POST">
+                                @csrf
+                                @method('DELETE')
+
+                                <button type="submit"
+                                    class="btn btn-error btn-sm w-full">
+                                    Hapus
+                                </button>
+                            </form>
+                        </div>
+
+                    </div>
+
+                    <form method="dialog" class="modal-backdrop">
+                        <button>close</button>
+                    </form>
+                </dialog>
 
             @empty
                 <div class="bg-base-100 border-2 border-base-300 rounded-2xl p-8 text-center">
@@ -320,7 +361,6 @@
 
                                         <a href="{{ route('supplier.edit', $supplier->id_supplier) }}"
                                             class="btn btn-outline btn-info btn-xs gap-1 rounded-lg">
-
                                             <svg xmlns="http://www.w3.org/2000/svg"
                                                 class="w-3.5 h-3.5" fill="none"
                                                 viewBox="0 0 24 24" stroke="currentColor"
@@ -328,37 +368,82 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round"
                                                     d="m16.862 4.487 1.687-1.688a2.12 2.12 0 013 3l-12.75 12.75a4.5 4.5 0 01-1.897 1.13L3 20.25l.571-3.902a4.5 4.5 0 011.13-1.897l12.161-9.964z" />
                                             </svg>
-
                                             Edit
                                         </a>
 
-                                        <form
-                                            action="{{ route('supplier.destroy', $supplier->id_supplier) }}"
-                                            method="POST"
-                                            onsubmit="return confirm('Hapus supplier {{ $supplier->nama_supplier }}?');"
-                                        >
-                                            @csrf
-                                            @method('DELETE')
-
-                                            <button type="submit"
-                                                class="btn btn-outline btn-error btn-xs gap-1 rounded-lg">
-
-                                                <svg xmlns="http://www.w3.org/2000/svg"
-                                                    class="w-3.5 h-3.5" fill="none"
-                                                    viewBox="0 0 24 24" stroke="currentColor"
-                                                    stroke-width="2">
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        d="M6 7h12m-10 0V5a1 1 0 011-1h4a1 1 0 011 1v2m2 0v12a2 2 0 01-2-2H8a2 2 0 01-2-2V7zM10 11v6m4-6v6" />
-                                                </svg>
-
-                                                Hapus
-                                            </button>
-                                        </form>
+                                        <button type="button"
+                                            onclick="document.getElementById('modal-hapus-desktop-{{ $supplier->id_supplier }}').showModal()"
+                                            class="btn btn-outline btn-error btn-xs gap-1 rounded-lg">
+                                            <svg xmlns="http://www.w3.org/2000/svg"
+                                                class="w-3.5 h-3.5" fill="none"
+                                                viewBox="0 0 24 24" stroke="currentColor"
+                                                stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M6 7h12m-10 0V5a1 1 0 011-1h4a1 1 0 011 1v2m2 0v12a2 2 0 01-2 2H8a2 2 0 01-2-2V7zM10 11v6m4-6v6" />
+                                            </svg>
+                                            Hapus
+                                        </button>
 
                                     </div>
                                 </td>
 
                             </tr>
+
+                            {{-- Modal Hapus Desktop --}}
+                            <dialog id="modal-hapus-desktop-{{ $supplier->id_supplier }}" class="modal">
+                                <div class="modal-box w-11/12 max-w-[360px] rounded-2xl p-6 text-center">
+
+                                    <div class="w-12 h-12 mx-auto rounded-full bg-error/10 text-error flex items-center justify-center mb-3">
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                            class="w-6 h-6" fill="none"
+                                            viewBox="0 0 24 24" stroke="currentColor"
+                                            stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="M12 9v3m0 4h.01M10.29 3.86l-8.1 14.02A2 2 0 003.92 21h16.16a2 2 0 001.73-3.12l-8.1-14.02a2 2 0 00-3.46-1.73l-8.1 14.02z" />
+                                        </svg>
+                                    </div>
+
+                                    <h3 class="font-bold text-lg">
+                                        Hapus Supplier?
+                                    </h3>
+
+                                    <p class="text-sm text-base-content/60 mt-2">
+                                        Apakah Anda yakin ingin menghapus supplier
+                                        <span class="font-semibold text-base-content">
+                                            {{ $supplier->nama_supplier }}
+                                        </span>?
+                                    </p>
+
+                                    <p class="text-xs text-base-content/50 mt-2">
+                                        Data supplier yang dihapus tidak dapat dikembalikan.
+                                    </p>
+
+                                    <div class="flex items-center justify-end gap-2 mt-5">
+                                        <form method="dialog">
+                                            <button type="submit"
+                                                class="btn btn-outline btn-primary btn-sm px-4">
+                                                Kembali
+                                            </button>
+                                        </form>
+
+                                        <form action="{{ route('supplier.destroy', $supplier->id_supplier) }}"
+                                            method="POST">
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit"
+                                                class="btn btn-error btn-sm px-4">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    </div>
+
+                                </div>
+
+                                <form method="dialog" class="modal-backdrop">
+                                    <button>close</button>
+                                </form>
+                            </dialog>
 
                         @empty
                             <tr>
@@ -379,10 +464,67 @@
             </div>
         </div>
 
-        {{-- Pagination --}}
+        {{-- Pagination Manual --}}
         @if ($suppliers->hasPages())
             <div class="bg-base-100 border-2 border-base-300 rounded-xl p-3 sm:p-4">
-                {{ $suppliers->links() }}
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+
+                    <p class="text-xs sm:text-sm text-base-content/60 text-center sm:text-left">
+                        Menampilkan
+                        <span class="font-semibold text-base-content">
+                            {{ $suppliers->firstItem() ?? 0 }}
+                        </span>
+                        sampai
+                        <span class="font-semibold text-base-content">
+                            {{ $suppliers->lastItem() ?? 0 }}
+                        </span>
+                        dari
+                        <span class="font-semibold text-base-content">
+                            {{ $suppliers->total() }}
+                        </span>
+                        supplier
+                    </p>
+
+                    <div class="flex items-center justify-center gap-1">
+
+                        {{-- Tombol Sebelumnya --}}
+                        @if ($suppliers->onFirstPage())
+                            <button type="button"
+                                class="btn btn-outline btn-sm btn-disabled"
+                                disabled>
+                                &laquo;
+                            </button>
+                        @else
+                            <a href="{{ $suppliers->previousPageUrl() }}"
+                                class="btn btn-outline btn-primary btn-sm">
+                                &laquo;
+                            </a>
+                        @endif
+
+                        {{-- Nomor Halaman --}}
+                        @foreach ($suppliers->getUrlRange(1, $suppliers->lastPage()) as $page => $url)
+                            <a href="{{ $url }}"
+                                class="btn btn-sm {{ $suppliers->currentPage() == $page ? 'btn-primary' : 'btn-outline btn-primary' }}">
+                                {{ $page }}
+                            </a>
+                        @endforeach
+
+                        {{-- Tombol Selanjutnya --}}
+                        @if ($suppliers->hasMorePages())
+                            <a href="{{ $suppliers->nextPageUrl() }}"
+                                class="btn btn-outline btn-primary btn-sm">
+                                &raquo;
+                            </a>
+                        @else
+                            <button type="button"
+                                class="btn btn-outline btn-sm btn-disabled"
+                                disabled>
+                                &raquo;
+                            </button>
+                        @endif
+
+                    </div>
+                </div>
             </div>
         @endif
 

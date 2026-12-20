@@ -44,15 +44,17 @@
 
         {{-- Header --}}
         <div class="flex items-center justify-between gap-3">
-            <div>
-                <h1 class="text-xl sm:text-2xl font-bold">Edit Barang Masuk</h1>
+            <div class="min-w-0">
+                <h1 class="text-xl sm:text-2xl font-bold tracking-tight">
+                    Edit Barang Masuk
+                </h1>
                 <p class="text-sm text-base-content/60 mt-1">
                     {{ $barangMasuk->id_barang_masuk }}
                 </p>
             </div>
 
             <a href="{{ route('barang-masuk.index') }}"
-                class="btn btn-ghost btn-sm gap-2">
+                class="btn btn-outline btn-primary btn-sm gap-2 shrink-0">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4"
                     fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -64,7 +66,7 @@
 
         {{-- Error Validasi --}}
         @if ($errors->any())
-            <div role="alert" class="alert alert-error text-sm">
+            <div role="alert" class="alert alert-error rounded-xl text-sm">
                 <div>
                     <p class="font-semibold">Periksa kembali data yang dimasukkan.</p>
                     <ul class="list-disc list-inside mt-1">
@@ -81,7 +83,7 @@
             action="{{ route('barang-masuk.update', $barangMasuk->id_barang_masuk) }}"
             method="POST"
             id="formBarangMasuk"
-            class="bg-base-100 border border-base-300 rounded-2xl shadow-sm overflow-hidden"
+            class="bg-base-100 border-2 border-base-300 rounded-2xl shadow-sm overflow-hidden"
         >
             @csrf
             @method('PUT')
@@ -153,7 +155,7 @@
                 </div>
             </div>
 
-            <div class="border-t border-base-300"></div>
+            <div class="border-t-2 border-base-300"></div>
 
             {{-- Detail Barang --}}
             <div class="p-4 sm:p-5 space-y-4">
@@ -169,7 +171,7 @@
                     <button
                         type="button"
                         id="tambahBarang"
-                        class="btn btn-primary btn-sm gap-1"
+                        class="btn btn-primary btn-sm gap-1 shrink-0"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4"
                             fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -189,7 +191,7 @@
                             $selectedMerek = $selectedBarang?->merek ?? '';
                         @endphp
 
-                        <div class="item-row border border-base-300 rounded-xl p-3 space-y-3">
+                        <div class="item-row border-2 border-base-300 rounded-xl p-3 space-y-3">
 
                             <div class="flex items-center justify-between">
                                 <span class="badge badge-primary badge-outline nomor-item">
@@ -198,7 +200,7 @@
 
                                 <button
                                     type="button"
-                                    class="btn btn-ghost btn-xs text-error hapus-barang"
+                                    class="btn btn-outline btn-error btn-xs hapus-barang"
                                     {{ count($oldItems) <= 1 ? 'disabled' : '' }}
                                 >
                                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4"
@@ -349,13 +351,15 @@
             </div>
 
             {{-- Footer --}}
-            <div class="border-t border-base-300 bg-base-200/40 p-4 sm:px-5 flex flex-col-reverse sm:flex-row sm:justify-between gap-2">
+            <div class="border-t-2 border-base-300 bg-base-200/40 p-4 sm:px-5 flex flex-col-reverse sm:flex-row sm:justify-between gap-2">
 
-                <a href="{{ route('barang-masuk.index') }}" class="btn btn-ghost btn-sm sm:btn-md">
+                <a href="{{ route('barang-masuk.index') }}"
+                    class="btn btn-outline btn-neutral btn-sm sm:btn-md">
                     Batal
                 </a>
 
-                <button type="submit" id="tombolSimpan" class="btn btn-primary btn-sm sm:btn-md gap-2">
+                <button type="submit" id="tombolSimpan"
+                    class="btn btn-primary btn-sm sm:btn-md gap-2">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4"
                         fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -370,14 +374,15 @@
 
     {{-- Template Barang Baru --}}
     <template id="templateBarang">
-        <div class="item-row border border-base-300 rounded-xl p-3 space-y-3">
+        <div class="item-row border-2 border-base-300 rounded-xl p-3 space-y-3">
 
             <div class="flex items-center justify-between">
                 <span class="badge badge-primary badge-outline nomor-item">
                     Barang
                 </span>
 
-                <button type="button" class="btn btn-ghost btn-xs text-error hapus-barang">
+                <button type="button"
+                    class="btn btn-outline btn-error btn-xs hapus-barang">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4"
                         fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -500,7 +505,6 @@
 
             const daftarDataBarang = @json($barangData);
 
-            // Menghindari penggunaan index yang sama ketika menambah barang.
             let nextIndex = Math.max(
                 -1,
                 ...Array.from(
@@ -526,7 +530,6 @@
                 select.appendChild(option);
             }
 
-            // Mengisi pilihan merek berdasarkan kategori.
             function isiMerek(row, kategori, merekTerpilih = '') {
                 const selectMerek = row.querySelector('.pilih-merek');
                 const selectBarang = row.querySelector('.pilih-barang');
@@ -559,7 +562,6 @@
                 }
             }
 
-            // Mengisi pilihan nama barang berdasarkan kategori dan merek.
             function isiNamaBarang(row, barangTerpilih = '') {
                 const kategori = row.querySelector('.pilih-kategori').value;
                 const merek = row.querySelector('.pilih-merek').value;
@@ -598,7 +600,6 @@
                 perbaruiStok(row);
             }
 
-            // Menampilkan stok barang.
             function perbaruiStok(row) {
                 const selectBarang = row.querySelector('.pilih-barang');
                 const infoStok = row.querySelector('.info-stok');
@@ -619,7 +620,6 @@
                 infoStok.classList.add('text-primary');
             }
 
-            // Menghitung subtotal dan total transaksi.
             function hitungTotal() {
                 let total = 0;
 
@@ -643,7 +643,6 @@
                 totalTransaksi.textContent = formatRupiah(total);
             }
 
-            // Memperbarui nomor barang.
             function perbaruiNomor() {
                 const rows = daftarBarang.querySelectorAll('.item-row');
 
@@ -656,7 +655,6 @@
                 });
             }
 
-            // Mencegah barang yang sama dipilih dua kali.
             function perbaruiPilihanBarang() {
                 const rows = Array.from(
                     daftarBarang.querySelectorAll('.item-row')
@@ -679,7 +677,6 @@
                 });
             }
 
-            // Memasang event pada setiap baris.
             function pasangEvent(row) {
                 const kategori = row.querySelector('.pilih-kategori');
                 const merek = row.querySelector('.pilih-merek');
@@ -701,11 +698,8 @@
                 });
             }
 
-            // Memuat kembali data lama saat halaman edit dibuka.
             function inisialisasiRow(row) {
                 const selectBarang = row.querySelector('.pilih-barang');
-
-                // Ambil ID barang dari data yang sebelumnya tersimpan.
                 const barangLama = selectBarang.dataset.selected || '';
 
                 if (barangLama) {
@@ -714,14 +708,10 @@
                     );
 
                     if (data) {
-                        // Pilih kategori lama.
                         row.querySelector('.pilih-kategori').value =
                             data.kategori;
 
-                        // Isi dan pilih merek lama.
                         isiMerek(row, data.kategori, data.merek);
-
-                        // Isi dan pilih nama barang lama.
                         isiNamaBarang(row, data.id);
 
                         selectBarang.value = data.id;
@@ -732,7 +722,6 @@
                 perbaruiStok(row);
             }
 
-            // Menambahkan baris barang baru.
             function tambahBarang() {
                 const html = templateBarang.innerHTML.replace(
                     /INDEX/g,
@@ -756,7 +745,6 @@
 
             tombolTambah.addEventListener('click', tambahBarang);
 
-            // Menghapus baris barang.
             daftarBarang.addEventListener('click', function (event) {
                 const tombolHapus = event.target.closest('.hapus-barang');
 
@@ -773,7 +761,6 @@
                 hitungTotal();
             });
 
-            // Menghitung ulang ketika jumlah atau harga berubah.
             daftarBarang.addEventListener('input', function (event) {
                 if (
                     event.target.classList.contains('jumlah-barang') ||
@@ -783,7 +770,6 @@
                 }
             });
 
-            // Validasi sebelum menyimpan.
             form.addEventListener('submit', function (event) {
                 const rows = daftarBarang.querySelectorAll('.item-row');
                 const barangDipilih = [];
@@ -872,7 +858,6 @@
                 `;
             });
 
-            // Inisialisasi semua barang lama.
             daftarBarang.querySelectorAll('.item-row').forEach(row => {
                 inisialisasiRow(row);
             });

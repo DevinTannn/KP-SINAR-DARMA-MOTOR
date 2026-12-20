@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Supplier;
+use App\Models\LogAktivitas;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class SupplierController extends Controller
 {
@@ -59,12 +61,22 @@ class SupplierController extends Controller
             'nama_supplier.max'      => 'Nama supplier maksimal 50 karakter.',
         ]);
 
-        Supplier::create([
-            'id_supplier'   => strtoupper($validated['id_supplier']),
-            'nama_supplier' => $validated['nama_supplier'],
-            'nomor_telepon' => $validated['no_telp'] ?? null,
-            'alamat'        => $validated['alamat'] ?? null,
-        ]);
+        DB::transaction(function () use ($validated) {
+            $supplier = Supplier::create([
+                'id_supplier'   => strtoupper($validated['id_supplier']),
+                'nama_supplier' => $validated['nama_supplier'],
+                'nomor_telepon' => $validated['no_telp'] ?? null,
+                'alamat'        => $validated['alamat'] ?? null,
+            ]);
+
+            LogAktivitas::catat(
+                'Create',
+                'Supplier',
+                'Menambahkan supplier ' . $supplier->nama_supplier,
+                null,
+                $supplier->toArray()
+            );
+        });
 
         return redirect()->route('supplier.index')
             ->with('success', 'Data supplier berhasil ditambahkan.');
@@ -98,11 +110,21 @@ class SupplierController extends Controller
             'nama_supplier.max'      => 'Nama supplier maksimal 50 karakter.',
         ]);
 
+        $dataLama = $supplier->toArray();
+
         $supplier->update([
             'nama_supplier' => $validated['nama_supplier'],
             'nomor_telepon' => $validated['no_telp'] ?? null,
             'alamat'        => $validated['alamat'] ?? null,
         ]);
+
+        LogAktivitas::catat(
+            'Update',
+            'Supplier',
+            'Memperbarui data supplier ' . $supplier->nama_supplier,
+            $dataLama,
+            $supplier->fresh()->toArray()
+        );
 
         return redirect()->route('supplier.index')
             ->with('success', 'Data supplier berhasil diperbarui.');
@@ -113,7 +135,19 @@ class SupplierController extends Controller
         $supplier = Supplier::findOrFail($id);
 
         try {
-            $supplier->delete();
+            DB::transaction(function () use ($supplier) {
+                $dataLama = $supplier->toArray();
+
+                $supplier->delete();
+
+                LogAktivitas::catat(
+                    'Delete',
+                    'Supplier',
+                    'Menghapus supplier ' . $dataLama['nama_supplier'],
+                    $dataLama,
+                    null
+                );
+            });
 
             return redirect()->route('supplier.index')
                 ->with('success', 'Data supplier berhasil dihapus.');

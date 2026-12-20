@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Barang;
+use App\Models\LogAktivitas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -18,8 +19,8 @@ class BarangController extends Controller
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('id_barang', 'like', "%{$search}%")
-                  ->orWhere('nama_barang', 'like', "%{$search}%")
-                  ->orWhere('merek', 'like', "%{$search}%");
+                    ->orWhere('nama_barang', 'like', "%{$search}%")
+                    ->orWhere('merek', 'like', "%{$search}%");
             });
         }
 
@@ -77,13 +78,21 @@ class BarangController extends Controller
         DB::transaction(function () use ($validated) {
             $nextId = $this->generateIdBarang();
 
-            Barang::create([
+            $barang = Barang::create([
                 'id_barang'   => $nextId,
                 'nama_barang' => $validated['nama_barang'],
                 'merek'       => $validated['merek'],
                 'kategori'    => $validated['kategori'],
                 'stok'        => $validated['stok'],
             ]);
+
+            LogAktivitas::catat(
+                'Create',
+                'Barang',
+                'Menambahkan barang ' . $barang->nama_barang,
+                null,
+                $barang->toArray()
+            );
         });
 
         return redirect()->route('barang.index')
@@ -110,7 +119,17 @@ class BarangController extends Controller
             'stok.min'             => 'Stok tidak boleh kurang dari 0.',
         ]);
 
+        $dataLama = $barang->getOriginal();
+
         $barang->update($validated);
+
+        LogAktivitas::catat(
+            'Update',
+            'Barang',
+            'Memperbarui data barang ' . $barang->nama_barang,
+            $dataLama,
+            $barang->fresh()->toArray()
+        );
 
         return redirect()->route('barang.index')
             ->with('success', 'Data barang berhasil diperbarui.');
@@ -120,7 +139,17 @@ class BarangController extends Controller
     {
         try {
             DB::transaction(function () use ($barang) {
+                $dataLama = $barang->toArray();
+
                 $barang->delete();
+
+                LogAktivitas::catat(
+                    'Delete',
+                    'Barang',
+                    'Menghapus barang ' . $dataLama['nama_barang'],
+                    $dataLama,
+                    null
+                );
             });
 
             return redirect()->route('barang.index')

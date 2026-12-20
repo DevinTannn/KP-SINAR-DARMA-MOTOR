@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -10,6 +9,7 @@ use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\BarangMasukController;
 use App\Http\Controllers\BarangKeluarController;
 use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\LogAktivitasController;
 
 /*
 |--------------------------------------------------------------------------
@@ -18,7 +18,6 @@ use App\Http\Controllers\LaporanController;
 */
 
 // Login
-
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])
         ->name('login');
@@ -95,6 +94,13 @@ Route::middleware('auth')->group(function () {
         // Cetak Laporan
         Route::get('/laporan/cetak', [LaporanController::class, 'cetak'])
             ->name('laporan.cetak');
+
+        // Log Aktivitas
+        Route::get('/log-aktivitas', [LogAktivitasController::class, 'index'])
+            ->name('log-aktivitas.index');
+
+        Route::get('/log-aktivitas/{id}', [LogAktivitasController::class, 'show'])
+            ->name('log-aktivitas.show');
 
     });
 

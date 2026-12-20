@@ -66,7 +66,7 @@
                             name="search"
                             value="{{ request('search') }}"
                             placeholder="Cari barang..."
-                            class="input input-bordered w-full pl-10 pr-10 rounded-xl text-sm focus:outline-none focus:border-pink-500"
+                            class="input input-bordered w-full pl-10 pr-10 rounded-xl text-sm focus:outline-none focus:border-primary"
                         />
 
                         @if (request('search'))
@@ -82,7 +82,7 @@
 
                     {{-- Tombol Cari --}}
                     <button type="submit" name="aksi" value="cari"
-                        class="btn bg-pink-500 hover:bg-pink-600 text-white border-pink-500 btn-sm px-4 shrink-0">
+                        class="btn btn-primary btn-sm px-4 shrink-0">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <circle cx="11" cy="11" r="8" />
                             <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35" />
@@ -109,7 +109,7 @@
 
                     {{-- Tombol Filter --}}
                     <button type="submit" name="aksi" value="filter"
-                        class="btn bg-pink-500 hover:bg-pink-600 text-white border-pink-500 btn-sm px-4 shrink-0">
+                        class="btn btn-primary btn-sm px-4 shrink-0">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h18M6 12h12m-9 8h6" />
                         </svg>
@@ -135,7 +135,7 @@
                                 name="search"
                                 value="{{ request('search') }}"
                                 placeholder="Cari barang..."
-                                class="input input-bordered input-sm w-full pl-9 pr-9 rounded-xl text-xs focus:outline-none focus:border-pink-500"
+                                class="input input-bordered input-sm w-full pl-9 pr-9 rounded-xl text-xs focus:outline-none focus:border-primary"
                             />
 
                             @if (request('search'))
@@ -150,7 +150,7 @@
                         </div>
 
                         <button type="submit" name="aksi" value="cari"
-                            class="btn bg-pink-500 hover:bg-pink-600 text-white border-pink-500 btn-sm px-3 shrink-0">
+                            class="btn btn-primary btn-sm px-3 shrink-0">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <circle cx="11" cy="11" r="8" />
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35" />
@@ -181,7 +181,7 @@
                         @endif
 
                         <button type="submit" name="aksi" value="filter"
-                            class="btn bg-pink-500 hover:bg-pink-600 text-white border-pink-500 btn-sm px-3 shrink-0">
+                            class="btn btn-primary btn-sm px-3 shrink-0">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h18M6 12h12m-9 8h6" />
                             </svg>
@@ -264,21 +264,72 @@
                             Edit
                         </a>
 
-                        <form action="{{ route('barang.destroy', $item->id_barang) }}"
-                            method="POST" class="w-full"
-                            onsubmit="return confirm('Hapus barang {{ $item->nama_barang }}?');">
-                            @csrf
-                            @method('DELETE')
-
-                            <button type="submit" class="btn btn-outline btn-error btn-sm w-full">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12m-10 0V5a1 1 0 011-1h4a1 1 0 011 1v2m2 0v12a2 2 0 01-2 2H8a2 2 0 01-2-2V7zM10 11v6m4-6v6" />
-                                </svg>
-                                Hapus
-                            </button>
-                        </form>
+                        <button type="button"
+                            onclick="document.getElementById('modal-hapus-mobile-{{ $item->id_barang }}').showModal()"
+                            class="btn btn-outline btn-error btn-sm w-full">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12m-10 0V5a1 1 0 011-1h4a1 1 0 011 1v2m2 0v12a2 2 0 01-2 2H8a2 2 0 01-2-2V7zM10 11v6m4-6v6" />
+                            </svg>
+                            Hapus
+                        </button>
                     </div>
                 </div>
+
+                {{-- Modal Hapus Mobile --}}
+                <dialog id="modal-hapus-mobile-{{ $item->id_barang }}" class="modal">
+                    <div class="modal-box w-11/12 max-w-[320px] rounded-2xl p-5 text-center">
+
+                        <div class="w-12 h-12 mx-auto rounded-full bg-error/10 text-error flex items-center justify-center mb-3">
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                class="w-6 h-6" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor"
+                                stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M12 9v3m0 4h.01M10.29 3.86l-8.1 14.02A2 2 0 003.92 21h16.16a2 2 0 001.73-3.12l-8.1-14.02a2 2 0 00-3.46-1.73l-8.1 14.02z" />
+                            </svg>
+                        </div>
+
+                        <h3 class="font-bold text-base">
+                            Hapus Barang?
+                        </h3>
+
+                        <p class="text-sm text-base-content/60 mt-2">
+                            Apakah Anda yakin ingin menghapus barang
+                            <span class="font-semibold text-base-content">
+                                {{ $item->nama_barang }}
+                            </span>?
+                        </p>
+
+                        <p class="text-xs text-base-content/50 mt-2">
+                            Data barang yang dihapus tidak dapat dikembalikan.
+                        </p>
+
+                        <div class="grid grid-cols-2 gap-2 mt-4">
+                            <form method="dialog">
+                                <button type="submit"
+                                    class="btn btn-outline btn-primary btn-sm w-full">
+                                    Kembali
+                                </button>
+                            </form>
+
+                            <form action="{{ route('barang.destroy', $item->id_barang) }}"
+                                method="POST">
+                                @csrf
+                                @method('DELETE')
+
+                                <button type="submit"
+                                    class="btn btn-error btn-sm w-full">
+                                    Hapus
+                                </button>
+                            </form>
+                        </div>
+
+                    </div>
+
+                    <form method="dialog" class="modal-backdrop">
+                        <button>close</button>
+                    </form>
+                </dialog>
 
             @empty
                 <div class="bg-base-100 border-2 border-base-300 rounded-2xl p-8 text-center">
@@ -361,22 +412,73 @@
                                             Edit
                                         </a>
 
+                                        <button type="button"
+                                            onclick="document.getElementById('modal-hapus-desktop-{{ $item->id_barang }}').showModal()"
+                                            class="btn btn-outline btn-error btn-xs gap-1">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12m-10 0V5a1 1 0 011-1h4a1 1 0 011 1v2m2 0v12a2 2 0 01-2 2H8a2 2 0 01-2-2V7zM10 11v6m4-6v6" />
+                                            </svg>
+                                            Hapus
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            {{-- Modal Hapus Desktop --}}
+                            <dialog id="modal-hapus-desktop-{{ $item->id_barang }}" class="modal">
+                                <div class="modal-box w-11/12 max-w-[360px] rounded-2xl p-6 text-center">
+
+                                    <div class="w-12 h-12 mx-auto rounded-full bg-error/10 text-error flex items-center justify-center mb-3">
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                            class="w-6 h-6" fill="none"
+                                            viewBox="0 0 24 24" stroke="currentColor"
+                                            stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="M12 9v3m0 4h.01M10.29 3.86l-8.1 14.02A2 2 0 003.92 21h16.16a2 2 0 001.73-3.12l-8.1-14.02a2 2 0 00-3.46-1.73l-8.1 14.02z" />
+                                        </svg>
+                                    </div>
+
+                                    <h3 class="font-bold text-lg">
+                                        Hapus Barang?
+                                    </h3>
+
+                                    <p class="text-sm text-base-content/60 mt-2">
+                                        Apakah Anda yakin ingin menghapus barang
+                                        <span class="font-semibold text-base-content">
+                                            {{ $item->nama_barang }}
+                                        </span>?
+                                    </p>
+
+                                    <p class="text-xs text-base-content/50 mt-2">
+                                        Data barang yang dihapus tidak dapat dikembalikan.
+                                    </p>
+
+                                    <div class="flex items-center justify-end gap-2 mt-5">
+                                        <form method="dialog">
+                                            <button type="submit"
+                                                class="btn btn-outline btn-primary btn-sm px-4">
+                                                Kembali
+                                            </button>
+                                        </form>
+
                                         <form action="{{ route('barang.destroy', $item->id_barang) }}"
-                                            method="POST"
-                                            onsubmit="return confirm('Hapus barang {{ $item->nama_barang }}?');">
+                                            method="POST">
                                             @csrf
                                             @method('DELETE')
 
-                                            <button type="submit" class="btn btn-outline btn-error btn-xs gap-1">
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12m-10 0V5a1 1 0 011-1h4a1 1 0 011 1v2m2 0v12a2 2 0 01-2 2H8a2 2 0 01-2-2V7zM10 11v6m4-6v6" />
-                                                </svg>
+                                            <button type="submit"
+                                                class="btn btn-error btn-sm px-4">
                                                 Hapus
                                             </button>
                                         </form>
                                     </div>
-                                </td>
-                            </tr>
+
+                                </div>
+
+                                <form method="dialog" class="modal-backdrop">
+                                    <button>close</button>
+                                </form>
+                            </dialog>
 
                         @empty
                             <tr>
@@ -393,10 +495,69 @@
             </div>
         </div>
 
-        {{-- Pagination --}}
+        {{-- Pagination Manual --}}
         @if ($barangs->hasPages())
             <div class="bg-base-100 border-2 border-base-300 rounded-xl p-3 sm:p-4">
-                {{ $barangs->links() }}
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+
+                    {{-- Informasi Jumlah Data --}}
+                    <p class="text-xs sm:text-sm text-base-content/60 text-center sm:text-left">
+                        Menampilkan
+                        <span class="font-semibold text-base-content">
+                            {{ $barangs->firstItem() ?? 0 }}
+                        </span>
+                        sampai
+                        <span class="font-semibold text-base-content">
+                            {{ $barangs->lastItem() ?? 0 }}
+                        </span>
+                        dari
+                        <span class="font-semibold text-base-content">
+                            {{ $barangs->total() }}
+                        </span>
+                        barang
+                    </p>
+
+                    {{-- Tombol Halaman --}}
+                    <div class="flex items-center justify-center gap-1">
+
+                        {{-- Sebelumnya --}}
+                        @if ($barangs->onFirstPage())
+                            <button type="button"
+                                class="btn btn-outline btn-sm btn-disabled"
+                                disabled>
+                                &laquo;
+                            </button>
+                        @else
+                            <a href="{{ $barangs->previousPageUrl() }}"
+                                class="btn btn-outline btn-primary btn-sm">
+                                &laquo;
+                            </a>
+                        @endif
+
+                        {{-- Nomor Halaman --}}
+                        @foreach ($barangs->getUrlRange(1, $barangs->lastPage()) as $page => $url)
+                            <a href="{{ $url }}"
+                                class="btn btn-sm {{ $barangs->currentPage() == $page ? 'btn-primary' : 'btn-outline btn-primary' }}">
+                                {{ $page }}
+                            </a>
+                        @endforeach
+
+                        {{-- Selanjutnya --}}
+                        @if ($barangs->hasMorePages())
+                            <a href="{{ $barangs->nextPageUrl() }}"
+                                class="btn btn-outline btn-primary btn-sm">
+                                &raquo;
+                            </a>
+                        @else
+                            <button type="button"
+                                class="btn btn-outline btn-sm btn-disabled"
+                                disabled>
+                                &raquo;
+                            </button>
+                        @endif
+
+                    </div>
+                </div>
             </div>
         @endif
 

@@ -25,10 +25,8 @@
 
     <title>{{ $title ?? 'Sinar Darma Motor' }}</title>
 
-    {{-- Favicon --}}
     <link rel="icon" type="image/png" href="{{ asset('logo.png') }}">
 
-    {{-- Prioritaskan pemuatan logo --}}
     <link
         rel="preload"
         as="image"
@@ -39,9 +37,6 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
-        /* =====================================
-           BACKGROUND AWAL
-        ===================================== */
         html {
             min-height: 100%;
             background-color: #ffffff;
@@ -68,9 +63,7 @@
             color: var(--color-base-content, #ffffff);
         }
 
-        /* =====================================
-           SIDEBAR MOBILE
-        ===================================== */
+        /* SIDEBAR MOBILE */
         @media (max-width: 1023px) {
             .drawer-side {
                 visibility: visible !important;
@@ -127,9 +120,7 @@
             }
         }
 
-        /* =====================================
-           SIDEBAR DESKTOP
-        ===================================== */
+        /* SIDEBAR DESKTOP */
         @media (min-width: 1024px) {
             .drawer-side {
                 position: sticky;
@@ -156,9 +147,7 @@
             }
         }
 
-        /* =====================================
-           LOGO
-        ===================================== */
+        /* LOGO */
         .sidebar-logo {
             width: 48px;
             height: 48px;
@@ -180,9 +169,7 @@
             object-fit: contain;
         }
 
-        /* =====================================
-           MENU SIDEBAR
-        ===================================== */
+        /* MENU SIDEBAR */
         .sidebar-menu-link {
             display: flex;
             align-items: center;
@@ -217,16 +204,13 @@
             color: var(--color-primary);
         }
 
-        /* Judul kelompok menu hanya teks */
         .menu .menu-title {
             cursor: default;
             pointer-events: none;
             user-select: none;
         }
 
-        /* =====================================
-           REDUCED MOTION
-        ===================================== */
+        /* REDUCED MOTION */
         @media (prefers-reduced-motion: reduce) {
             .drawer-side > aside,
             .drawer-side > .drawer-overlay,
@@ -243,9 +227,19 @@
 @php
     $user = auth()->user();
 
-    $namaPengguna = $user->nama_pengguna ?? $user->name ?? 'Pengguna';
+    $namaPengguna = $user->nama_lengkap ?? 'Pengguna';
 
-    $inisial = strtoupper(substr($namaPengguna, 0, 1));
+    $namaBagian = preg_split('/\s+/', trim($namaPengguna));
+
+    $inisial = '';
+
+    foreach (array_slice($namaBagian, 0, 2) as $bagian) {
+        $inisial .= mb_substr($bagian, 0, 1);
+    }
+
+    $inisial = mb_strtoupper($inisial);
+
+    $rolePengguna = $user->role ?? '-';
 @endphp
 
 <div class="drawer lg:drawer-open">
@@ -257,7 +251,7 @@
         class="drawer-toggle"
     >
 
-    {{-- Pulihkan status sidebar --}}
+    {{-- PULIHKAN STATUS SIDEBAR --}}
     <script>
         (function () {
             const drawer = document.getElementById('sidebar-drawer');
@@ -294,7 +288,7 @@
         {{-- NAVBAR --}}
         <header class="navbar sticky top-0 z-30 min-h-16 border-b border-base-300 bg-base-200 px-3 shadow-sm sm:px-5">
 
-            {{-- Tombol sidebar mobile --}}
+            {{-- TOMBOL SIDEBAR MOBILE --}}
             <div class="flex-none lg:hidden">
                 <label
                     for="sidebar-drawer"
@@ -314,7 +308,7 @@
                 </label>
             </div>
 
-            {{-- Nama aplikasi --}}
+            {{-- NAMA APLIKASI --}}
             <div class="flex-1 px-2">
                 <span class="text-base font-bold text-base-content sm:text-lg">
                     Sinar Darma Motor
@@ -324,10 +318,9 @@
             {{-- PROFIL DAN LOGOUT NAVBAR --}}
             <div class="flex flex-none items-center gap-2">
 
-                {{-- Theme Switch --}}
                 <x-themeswap />
 
-                {{-- Profil pengguna --}}
+                {{-- PROFIL PENGGUNA --}}
                 <div class="flex items-center gap-2">
 
                     <div class="avatar placeholder">
@@ -344,13 +337,13 @@
                         </p>
 
                         <p class="text-xs text-base-content/60">
-                            {{ $user->role ?? '-' }}
+                            {{ $rolePengguna }}
                         </p>
                     </div>
 
                 </div>
 
-                {{-- Tombol Keluar Navbar --}}
+                {{-- LOGOUT NAVBAR --}}
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
 
@@ -371,9 +364,7 @@
                                 d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                         </svg>
 
-                        <span class="hidden sm:inline">
-                            Keluar
-                        </span>
+                        <span class="hidden sm:inline">Keluar</span>
                     </button>
                 </form>
 
@@ -430,7 +421,7 @@
                     </p>
                 </div>
 
-                {{-- Tombol tutup mobile --}}
+                {{-- TOMBOL TUTUP MOBILE --}}
                 <label
                     for="sidebar-drawer"
                     aria-label="Tutup sidebar"
@@ -640,6 +631,29 @@
                         </a>
                     </li>
 
+                    {{-- LOG AKTIVITAS --}}
+                    <li>
+                        <a
+                            href="{{ route('log-aktivitas.index') }}"
+                            @class([
+                                'sidebar-menu-link',
+                                'active' => request()->routeIs('log-aktivitas.*'),
+                            ])
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                class="h-5 w-5"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                stroke-width="1.8">
+                                <path stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            Log Aktivitas
+                        </a>
+                    </li>
+
                 @endif
 
             </ul>
@@ -663,7 +677,7 @@
                         </p>
 
                         <p class="text-xs text-base-content/60">
-                            {{ $user->role ?? '-' }}
+                            {{ $rolePengguna }}
                         </p>
                     </div>
 

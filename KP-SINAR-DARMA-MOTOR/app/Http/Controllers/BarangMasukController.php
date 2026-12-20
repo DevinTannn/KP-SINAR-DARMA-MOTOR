@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Barang;
 use App\Models\BarangMasuk;
 use App\Models\Supplier;
+use App\Models\LogAktivitas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -37,6 +38,7 @@ class BarangMasukController extends Controller
             'pengguna'
         ]);
 
+        // Pencarian transaksi, supplier, dan barang.
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('id_barang_masuk', 'like', "%{$search}%")
@@ -52,10 +54,12 @@ class BarangMasukController extends Controller
             });
         }
 
+        // Filter berdasarkan tanggal.
         if ($tanggal) {
             $query->whereDate('tanggal', $tanggal);
         }
 
+        // Pagination 10 transaksi per halaman.
         $barangMasuks = $query
             ->orderBy('tanggal', 'desc')
             ->orderBy('id_barang_masuk', 'desc')
@@ -186,8 +190,25 @@ class BarangMasukController extends Controller
                     'harga_satuan' => $item['harga_satuan'],
                 ]);
 
+                // Menambah stok barang.
                 $barang->increment('stok', $item['jumlah']);
             }
+
+            // Mengambil data transaksi beserta detailnya.
+            $dataBaru = $barangMasuk->fresh()->load([
+                'details.barang',
+                'supplier',
+                'pengguna'
+            ])->toArray();
+
+            // Mencatat aktivitas Create.
+            LogAktivitas::catat(
+                'Create',
+                'Barang Masuk',
+                'Mencatat transaksi barang masuk ' . $barangMasuk->id_barang_masuk,
+                null,
+                $dataBaru
+            );
         });
 
         return redirect()
@@ -303,6 +324,13 @@ class BarangMasukController extends Controller
                     ->lockForUpdate()
                     ->firstOrFail();
 
+                // Mengambil data transaksi sebelum diperbarui.
+                $dataLama = $transaksi->load([
+                    'details.barang',
+                    'supplier',
+                    'pengguna'
+                ])->toArray();
+
                 $detailLama = $transaksi->details()->get();
 
                 $idBarangs = $detailLama->pluck('id_barang')
@@ -363,6 +391,22 @@ class BarangMasukController extends Controller
                     'id_supplier' => $validated['id_supplier'],
                     'tanggal' => $validated['tanggal'],
                 ]);
+
+                // Mengambil data transaksi setelah diperbarui.
+                $dataBaru = $transaksi->fresh()->load([
+                    'details.barang',
+                    'supplier',
+                    'pengguna'
+                ])->toArray();
+
+                // Mencatat aktivitas Update.
+                LogAktivitas::catat(
+                    'Update',
+                    'Barang Masuk',
+                    'Memperbarui transaksi barang masuk ' . $transaksi->id_barang_masuk,
+                    $dataLama,
+                    $dataBaru
+                );
             });
 
         } catch (RuntimeException $e) {
@@ -388,6 +432,13 @@ class BarangMasukController extends Controller
                 $transaksi = BarangMasuk::where('id_barang_masuk', $id)
                     ->lockForUpdate()
                     ->firstOrFail();
+
+                // Mengambil data transaksi sebelum dihapus.
+                $dataLama = $transaksi->load([
+                    'details.barang',
+                    'supplier',
+                    'pengguna'
+                ])->toArray();
 
                 $detailBarang = $transaksi->details()->get();
 
@@ -429,6 +480,15 @@ class BarangMasukController extends Controller
                 }
 
                 $transaksi->delete();
+
+                // Mencatat aktivitas Delete.
+                LogAktivitas::catat(
+                    'Delete',
+                    'Barang Masuk',
+                    'Menghapus transaksi barang masuk ' . $transaksi->id_barang_masuk,
+                    $dataLama,
+                    null
+                );
             });
 
         } catch (RuntimeException $e) {

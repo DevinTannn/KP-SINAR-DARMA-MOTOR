@@ -24,36 +24,46 @@
         $barangById = $barangs->keyBy('id_barang');
     @endphp
 
-    <div class="max-w-5xl mx-auto p-3 sm:p-5 lg:p-6 space-y-4">
+    <div class="p-4 sm:p-6 space-y-6">
 
         <!-- Header -->
-        <div class="flex items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-base-100 p-5 sm:p-6 rounded-2xl border-2 border-base-300 shadow-sm">
             <div>
-                <h1 class="text-xl sm:text-2xl font-bold">
+                <div class="flex items-center gap-2 mb-2">
+                    <a href="{{ route('barang-masuk.index') }}"
+                        class="text-sm text-base-content/60 hover:text-primary transition-colors">
+                        Barang Masuk
+                    </a>
+                    <span class="text-base-content/40">/</span>
+                    <span class="text-sm font-medium">Tambah Transaksi</span>
+                </div>
+
+                <h1 class="text-2xl font-bold">
                     Tambah Barang Masuk
                 </h1>
-                <p class="text-xs sm:text-sm text-base-content/60 mt-1">
+
+                <p class="text-sm text-base-content/70 mt-1">
                     Catat penerimaan barang dari supplier.
                 </p>
             </div>
 
             <a href="{{ route('barang-masuk.index') }}"
-                class="btn btn-outline btn-primary btn-sm sm:btn-md shrink-0 gap-2">
+                class="btn btn-outline btn-neutral btn-sm sm:btn-md shrink-0 gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4"
                     fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M10 19l-7-7m0 0 7-7m-7 7h18" />
                 </svg>
-                <span class="hidden sm:inline">Kembali</span>
+                Kembali
             </a>
         </div>
 
         <!-- Error Validasi -->
         @if ($errors->any())
-            <div role="alert" class="alert alert-error text-sm">
+            <div role="alert" class="alert alert-error rounded-xl shadow-sm">
                 <div>
                     <p class="font-semibold">Periksa kembali data berikut:</p>
-                    <ul class="list-disc list-inside mt-1">
+                    <ul class="list-disc list-inside mt-1 text-sm">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
@@ -65,13 +75,23 @@
         <form action="{{ route('barang-masuk.store') }}"
             method="POST"
             id="formBarangMasuk"
-            class="space-y-4">
+            class="space-y-6">
 
             @csrf
 
             <!-- Informasi Utama -->
-            <div class="bg-base-100 border border-base-300 rounded-xl p-4 sm:p-5">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+            <div class="bg-base-100 border-2 border-base-300 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+
+                <div>
+                    <h2 class="font-bold text-lg">
+                        Informasi Transaksi
+                    </h2>
+                    <p class="text-sm text-base-content/60 mt-1">
+                        Lengkapi informasi penerimaan barang.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
 
                     <!-- Kode Transaksi -->
                     <div class="form-control">
@@ -85,7 +105,7 @@
                             type="text"
                             id="id_barang_masuk"
                             value="{{ $nextId }}"
-                            class="input input-bordered input-sm sm:input-md w-full bg-base-200 font-mono font-semibold"
+                            class="input input-bordered w-full bg-base-200 font-mono font-semibold"
                             readonly
                         />
                     </div>
@@ -104,7 +124,7 @@
                             name="tanggal"
                             value="{{ old('tanggal', date('Y-m-d')) }}"
                             max="{{ date('Y-m-d') }}"
-                            class="input input-bordered input-sm sm:input-md w-full @error('tanggal') input-error @enderror"
+                            class="input input-bordered w-full @error('tanggal') input-error @enderror"
                             required
                         />
 
@@ -124,7 +144,7 @@
                         <select
                             id="id_supplier"
                             name="id_supplier"
-                            class="select select-bordered select-sm sm:select-md w-full @error('id_supplier') select-error @enderror"
+                            class="select select-bordered w-full @error('id_supplier') select-error @enderror"
                             required
                         >
                             <option value="">Pilih supplier</option>
@@ -148,31 +168,33 @@
             </div>
 
             <!-- Daftar Barang -->
-            <div class="bg-base-100 border border-base-300 rounded-xl overflow-hidden">
+            <div class="bg-base-100 border-2 border-base-300 rounded-2xl shadow-sm overflow-hidden">
 
-                <div class="p-4 sm:p-5 flex items-center justify-between gap-3 border-b border-base-300">
+                <!-- Header Daftar Barang -->
+                <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-base-300">
                     <div>
-                        <h2 class="font-bold text-base">
+                        <h2 class="font-bold text-lg">
                             Daftar Barang
                         </h2>
-                        <p class="text-xs text-base-content/60 mt-1">
+                        <p class="text-sm text-base-content/60 mt-1">
                             <span id="jumlahItem">{{ count($oldItems) }}</span> barang ditambahkan
                         </p>
                     </div>
 
                     <button type="button"
                         id="tambahBarang"
-                        class="btn btn-primary btn-sm gap-1">
+                        class="btn btn-primary btn-sm sm:btn-md gap-2">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4"
                             fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M12 4v16m8-8H4" />
                         </svg>
-                        Tambah
+                        Tambah Barang
                     </button>
                 </div>
 
-                <div class="p-3 sm:p-5 space-y-3" id="daftarBarang">
+                <!-- Isi Daftar Barang -->
+                <div class="p-4 sm:p-6 space-y-4" id="daftarBarang">
 
                     @foreach ($oldItems as $index => $item)
                         @php
@@ -181,16 +203,21 @@
                             $selectedMerek = $selectedBarang?->merek ?? '';
                         @endphp
 
-                        <div class="item-row border border-base-300 rounded-lg p-3 sm:p-4 space-y-3">
+                        <div class="item-row border-2 border-base-300 rounded-xl p-4 sm:p-5 space-y-4">
 
                             <div class="flex items-center justify-between gap-3">
-                                <span class="text-sm font-semibold">
-                                    Barang <span class="nomor-item">{{ $loop->iteration }}</span>
-                                </span>
+                                <div class="flex items-center gap-2">
+                                    <span class="badge badge-primary badge-outline">
+                                        {{ $loop->iteration }}
+                                    </span>
+                                    <span class="font-semibold text-sm">
+                                        Barang <span class="nomor-item">{{ $loop->iteration }}</span>
+                                    </span>
+                                </div>
 
                                 <button type="button"
-                                    class="btn btn-ghost btn-xs text-error hapus-barang {{ count($oldItems) <= 1 ? 'hidden' : '' }}">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4"
+                                    class="btn btn-outline btn-error btn-xs hapus-barang {{ count($oldItems) <= 1 ? 'hidden' : '' }}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5"
                                         fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round"
                                             d="M6 18L18 6M6 6l12 12" />
@@ -202,12 +229,12 @@
                             <!-- Kategori -->
                             <div class="form-control">
                                 <label class="label py-1">
-                                    <span class="label-text text-sm font-medium">
+                                    <span class="label-text font-semibold text-sm">
                                         Kategori Barang
                                     </span>
                                 </label>
 
-                                <select class="select select-bordered select-sm sm:select-md w-full pilih-kategori"
+                                <select class="select select-bordered w-full pilih-kategori"
                                     required>
                                     <option value="">Pilih kategori</option>
 
@@ -225,13 +252,13 @@
                             <!-- Merek -->
                             <div class="form-control">
                                 <label class="label py-1">
-                                    <span class="label-text text-sm font-medium">
+                                    <span class="label-text font-semibold text-sm">
                                         Merek Barang
                                     </span>
                                 </label>
 
                                 <select
-                                    class="select select-bordered select-sm sm:select-md w-full pilih-merek"
+                                    class="select select-bordered w-full pilih-merek"
                                     required
                                     @disabled(!$selectedKategori)
                                 >
@@ -242,14 +269,14 @@
                             <!-- Nama Barang -->
                             <div class="form-control">
                                 <label class="label py-1">
-                                    <span class="label-text text-sm font-medium">
+                                    <span class="label-text font-semibold text-sm">
                                         Nama Barang
                                     </span>
                                 </label>
 
                                 <select
                                     name="items[{{ $index }}][id_barang]"
-                                    class="select select-bordered select-sm sm:select-md w-full pilih-barang"
+                                    class="select select-bordered w-full pilih-barang"
                                     required
                                     @disabled(!$selectedMerek)
                                 >
@@ -262,11 +289,11 @@
                             </div>
 
                             <!-- Jumlah dan Harga -->
-                            <div class="grid grid-cols-2 gap-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
                                 <div class="form-control">
                                     <label class="label py-1">
-                                        <span class="label-text text-sm font-medium">
+                                        <span class="label-text font-semibold text-sm">
                                             Jumlah Masuk
                                         </span>
                                     </label>
@@ -278,7 +305,7 @@
                                             value="{{ $item['jumlah'] ?? 1 }}"
                                             min="1"
                                             step="1"
-                                            class="input input-bordered input-sm sm:input-md w-full pr-14 jumlah-barang"
+                                            class="input input-bordered w-full pr-14 jumlah-barang"
                                             placeholder="Jumlah"
                                             required
                                         />
@@ -291,7 +318,7 @@
 
                                 <div class="form-control">
                                     <label class="label py-1">
-                                        <span class="label-text text-sm font-medium">
+                                        <span class="label-text font-semibold text-sm">
                                             Harga Satuan
                                         </span>
                                     </label>
@@ -307,7 +334,7 @@
                                             value="{{ $item['harga_satuan'] ?? '' }}"
                                             min="0.01"
                                             step="any"
-                                            class="input input-bordered input-sm sm:input-md w-full pl-9 harga-barang"
+                                            class="input input-bordered w-full pl-9 harga-barang"
                                             placeholder="Harga satuan"
                                             required
                                         />
@@ -317,12 +344,12 @@
                             </div>
 
                             <!-- Subtotal -->
-                            <div class="flex justify-between items-center border-t border-base-300 pt-2">
-                                <span class="text-xs text-base-content/60">
-                                    Subtotal
+                            <div class="flex justify-between items-center border-t border-base-300 pt-3">
+                                <span class="text-sm text-base-content/60">
+                                    Subtotal Barang
                                 </span>
 
-                                <span class="text-sm font-bold subtotal-barang">
+                                <span class="text-base font-bold subtotal-barang">
                                     Rp0
                                 </span>
                             </div>
@@ -333,14 +360,19 @@
                 </div>
 
                 <!-- Total -->
-                <div class="border-t border-base-300 bg-base-200/40 p-4 sm:p-5">
+                <div class="border-t border-primary/20 bg-primary/5 p-5 sm:p-6">
                     <div class="flex justify-between items-center gap-3">
-                        <span class="font-semibold text-sm">
-                            Total Transaksi
-                        </span>
+                        <div>
+                            <p class="font-semibold text-sm">
+                                Total Transaksi
+                            </p>
+                            <p class="text-xs text-base-content/60 mt-1">
+                                Total seluruh barang yang diterima
+                            </p>
+                        </div>
 
                         <span id="totalTransaksi"
-                            class="text-lg sm:text-xl font-bold text-primary">
+                            class="text-xl sm:text-2xl font-bold text-primary whitespace-nowrap">
                             Rp0
                         </span>
                     </div>
@@ -349,10 +381,10 @@
             </div>
 
             <!-- Tombol Aksi -->
-            <div class="flex flex-col-reverse sm:flex-row sm:justify-between gap-2 pb-2">
+            <div class="flex flex-col-reverse sm:flex-row sm:justify-between gap-3 pb-2">
 
                 <a href="{{ route('barang-masuk.index') }}"
-                    class="btn btn-outline btn-error btn-sm sm:btn-md">
+                    class="btn btn-outline btn-neutral btn-sm sm:btn-md">
                     Batal
                 </a>
 
@@ -373,16 +405,19 @@
 
     <!-- Template Barang Baru -->
     <template id="templateBarang">
-        <div class="item-row border border-base-300 rounded-lg p-3 sm:p-4 space-y-3">
+        <div class="item-row border-2 border-base-300 rounded-xl p-4 sm:p-5 space-y-4">
 
             <div class="flex items-center justify-between gap-3">
-                <span class="text-sm font-semibold">
-                    Barang <span class="nomor-item">1</span>
-                </span>
+                <div class="flex items-center gap-2">
+                    <span class="badge badge-primary badge-outline nomor-badge">1</span>
+                    <span class="font-semibold text-sm">
+                        Barang <span class="nomor-item">1</span>
+                    </span>
+                </div>
 
                 <button type="button"
-                    class="btn btn-ghost btn-xs text-error hapus-barang">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4"
+                    class="btn btn-outline btn-error btn-xs hapus-barang">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5"
                         fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="M6 18L18 6M6 6l12 12" />
@@ -394,10 +429,10 @@
             <!-- Kategori -->
             <div class="form-control">
                 <label class="label py-1">
-                    <span class="label-text text-sm font-medium">Kategori Barang</span>
+                    <span class="label-text font-semibold text-sm">Kategori Barang</span>
                 </label>
 
-                <select class="select select-bordered select-sm sm:select-md w-full pilih-kategori" required>
+                <select class="select select-bordered w-full pilih-kategori" required>
                     <option value="">Pilih kategori</option>
 
                     @foreach ($kategoriList as $kategori)
@@ -409,10 +444,10 @@
             <!-- Merek -->
             <div class="form-control">
                 <label class="label py-1">
-                    <span class="label-text text-sm font-medium">Merek Barang</span>
+                    <span class="label-text font-semibold text-sm">Merek Barang</span>
                 </label>
 
-                <select class="select select-bordered select-sm sm:select-md w-full pilih-merek"
+                <select class="select select-bordered w-full pilih-merek"
                     required disabled>
                     <option value="">Pilih merek</option>
                 </select>
@@ -421,11 +456,11 @@
             <!-- Nama Barang -->
             <div class="form-control">
                 <label class="label py-1">
-                    <span class="label-text text-sm font-medium">Nama Barang</span>
+                    <span class="label-text font-semibold text-sm">Nama Barang</span>
                 </label>
 
                 <select
-                    class="select select-bordered select-sm sm:select-md w-full pilih-barang"
+                    class="select select-bordered w-full pilih-barang"
                     required
                     disabled>
                     <option value="">Pilih nama barang</option>
@@ -437,11 +472,11 @@
             </div>
 
             <!-- Jumlah dan Harga -->
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
                 <div class="form-control">
                     <label class="label py-1">
-                        <span class="label-text text-sm font-medium">Jumlah Masuk</span>
+                        <span class="label-text font-semibold text-sm">Jumlah Masuk</span>
                     </label>
 
                     <div class="relative">
@@ -451,7 +486,7 @@
                             value="1"
                             min="1"
                             step="1"
-                            class="input input-bordered input-sm sm:input-md w-full pr-14 jumlah-barang"
+                            class="input input-bordered w-full pr-14 jumlah-barang"
                             placeholder="Jumlah"
                             required
                         />
@@ -464,7 +499,7 @@
 
                 <div class="form-control">
                     <label class="label py-1">
-                        <span class="label-text text-sm font-medium">Harga Satuan</span>
+                        <span class="label-text font-semibold text-sm">Harga Satuan</span>
                     </label>
 
                     <div class="relative">
@@ -477,7 +512,7 @@
                             name="items[INDEX][harga_satuan]"
                             min="0.01"
                             step="any"
-                            class="input input-bordered input-sm sm:input-md w-full pl-9 harga-barang"
+                            class="input input-bordered w-full pl-9 harga-barang"
                             placeholder="Harga satuan"
                             required
                         />
@@ -487,9 +522,9 @@
             </div>
 
             <!-- Subtotal -->
-            <div class="flex justify-between items-center border-t border-base-300 pt-2">
-                <span class="text-xs text-base-content/60">Subtotal</span>
-                <span class="text-sm font-bold subtotal-barang">Rp0</span>
+            <div class="flex justify-between items-center border-t border-base-300 pt-3">
+                <span class="text-sm text-base-content/60">Subtotal Barang</span>
+                <span class="text-base font-bold subtotal-barang">Rp0</span>
             </div>
 
         </div>
@@ -634,6 +669,11 @@
                 rows.forEach((row, index) => {
                     row.querySelector('.nomor-item').textContent = index + 1;
 
+                    const nomorBadge = row.querySelector('.nomor-badge');
+                    if (nomorBadge) {
+                        nomorBadge.textContent = index + 1;
+                    }
+
                     const tombolHapus = row.querySelector('.hapus-barang');
                     tombolHapus.classList.toggle('hidden', rows.length <= 1);
                 });
@@ -689,7 +729,6 @@
                 const barangLama = selectBarang.value;
 
                 const kategori = row.querySelector('.pilih-kategori');
-                const merek = row.querySelector('.pilih-merek');
 
                 if (barangLama) {
                     const data = daftarDataBarang.find(item =>
