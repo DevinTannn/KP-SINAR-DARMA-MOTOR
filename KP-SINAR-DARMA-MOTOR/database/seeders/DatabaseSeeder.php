@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Pengguna;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -15,7 +14,7 @@ class DatabaseSeeder extends Seeder
             [
                 'nama_lengkap' => 'Admin Gudang',
                 'username'     => 'gudang',
-                'password'     => Hash::make('password123'),
+                'password'     => 'password123',
                 'role'         => 'Gudang',
                 'is_active'    => true,
             ]
@@ -24,9 +23,9 @@ class DatabaseSeeder extends Seeder
         Pengguna::updateOrCreate(
             ['id_pengguna' => 'USR02'],
             [
-                'nama_lengkap' => 'Pemilik Toko',
+                'nama_lengkap' => 'Hendra Wijaya',
                 'username'     => 'pemilik',
-                'password'     => Hash::make('password123'),
+                'password'     => 'password123',
                 'role'         => 'Pemilik',
                 'is_active'    => true,
             ]

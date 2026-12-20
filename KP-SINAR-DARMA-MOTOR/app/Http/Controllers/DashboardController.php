@@ -13,20 +13,27 @@ class DashboardController extends Controller
     {
         $search = $request->input('search');
 
-        $totalBarang    = Barang::count();
-        $totalStok      = Barang::sum('stok');
-        $masukBulanIni  = BarangMasuk::whereMonth('tanggal', now()->month)
+        $totalBarang = Barang::count();
+
+        $totalStok = Barang::sum('stok');
+
+        // Menghitung jumlah transaksi barang masuk bulan ini
+        $masukBulanIni = BarangMasuk::whereMonth('tanggal', now()->month)
             ->whereYear('tanggal', now()->year)
-            ->sum('jumlah');
+            ->count();
+
+        // Menghitung jumlah transaksi barang keluar bulan ini
         $keluarBulanIni = BarangKeluar::whereMonth('tanggal', now()->month)
             ->whereYear('tanggal', now()->year)
-            ->sum('jumlah');
+            ->count();
 
         $daftarBarang = Barang::when($search, function ($query, $search) {
-                $query->where('id_barang', 'like', "%{$search}%")
-                    ->orWhere('nama_barang', 'like', "%{$search}%")
-                    ->orWhere('merek', 'like', "%{$search}%")
-                    ->orWhere('kategori', 'like', "%{$search}%");
+                $query->where(function ($q) use ($search) {
+                    $q->where('id_barang', 'like', "%{$search}%")
+                        ->orWhere('nama_barang', 'like', "%{$search}%")
+                        ->orWhere('merek', 'like', "%{$search}%")
+                        ->orWhere('kategori', 'like', "%{$search}%");
+                });
             })
             ->orderBy('stok', 'asc')
             ->limit(15)

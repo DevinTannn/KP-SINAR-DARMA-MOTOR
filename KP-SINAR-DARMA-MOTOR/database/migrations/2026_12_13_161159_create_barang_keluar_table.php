@@ -10,18 +10,10 @@ return new class extends Migration
     {
         Schema::create('barang_keluar', function (Blueprint $table) {
             $table->char('id_barang_keluar', 5)->primary();
-            $table->char('id_barang', 5);
             $table->char('id_pengguna', 5)->nullable();
-            $table->integer('jumlah');
             $table->date('tanggal');
             $table->string('keterangan', 255)->nullable();
             $table->timestamps();
-
-            $table->foreign('id_barang')
-                ->references('id_barang')
-                ->on('barang')
-                ->restrictOnDelete()
-                ->cascadeOnUpdate();
 
             $table->foreign('id_pengguna')
                 ->references('id_pengguna')

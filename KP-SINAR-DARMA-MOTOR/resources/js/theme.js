@@ -1,27 +1,40 @@
-// Ambil tema dari localStorage
-const savedTheme = localStorage.getItem('theme') || 'light';
+const themeKey = 'sinar-darma-theme';
 
-// Terapkan tema ke seluruh halaman
-document.documentElement.setAttribute('data-theme', savedTheme);
+function applyTheme(theme) {
+    const selectedTheme = theme === 'dark' ? 'dark' : 'light';
+    const html = document.documentElement;
 
-// Fungsi mengganti tema
-function toggleTheme() {
-    const currentTheme = document.documentElement.getAttribute('data-theme');
-
-    const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-
-    document.documentElement.setAttribute('data-theme', newTheme);
-
-    localStorage.setItem('theme', newTheme);
+    html.setAttribute('data-theme', selectedTheme);
+    html.style.colorScheme = selectedTheme;
 }
 
-// Jalankan event setelah DOM siap
-document.addEventListener('DOMContentLoaded', () => {
-    const themeToggle = document.querySelectorAll('.theme-toggle');
+function toggleTheme() {
+    const currentTheme =
+        document.documentElement.getAttribute('data-theme') || 'light';
 
-    themeToggle.forEach(toggle => {
-        toggle.checked = savedTheme === 'dark';
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
 
-        toggle.addEventListener('change', toggleTheme);
-    });
-});
+    try {
+        localStorage.setItem(themeKey, newTheme);
+    } catch (error) {
+        console.error('Gagal menyimpan tema:', error);
+    }
+
+    applyTheme(newTheme);
+}
+
+// Pastikan tema sesuai dengan penyimpanan browser
+(function initializeTheme() {
+    let savedTheme = 'light';
+
+    try {
+        savedTheme = localStorage.getItem(themeKey) || 'light';
+    } catch (error) {
+        console.error('Gagal membaca tema:', error);
+    }
+
+    applyTheme(savedTheme);
+})();
+
+window.applyTheme = applyTheme;
+window.toggleTheme = toggleTheme;

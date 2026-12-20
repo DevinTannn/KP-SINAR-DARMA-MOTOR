@@ -26,21 +26,23 @@
                 @csrf
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Kode Supplier -->
                     <div class="form-control">
                         <label class="label" for="id_supplier">
-                            <span class="label-text font-medium">Kode Supplier (Maks. 5 Karakter)</span>
+                            <span class="label-text font-medium">Kode Supplier</span>
                         </label>
                         <input
                             type="text"
                             id="id_supplier"
                             name="id_supplier"
                             value="{{ old('id_supplier', $nextId) }}"
-                            maxlength="5"
+                            maxlength="6"
                             class="input input-bordered font-mono uppercase @error('id_supplier') input-error @enderror"
                             required
                         />
                     </div>
 
+                    <!-- Nomor Telepon -->
                     <div class="form-control">
                         <label class="label" for="no_telp">
                             <span class="label-text font-medium">No. Telepon</span>
@@ -57,6 +59,7 @@
                     </div>
                 </div>
 
+                <!-- Nama Supplier -->
                 <div class="form-control">
                     <label class="label" for="nama_supplier">
                         <span class="label-text font-medium">Nama Supplier</span>
@@ -73,6 +76,7 @@
                     />
                 </div>
 
+                <!-- Alamat -->
                 <div class="form-control">
                     <label class="label" for="alamat">
                         <span class="label-text font-medium">Alamat</span>
@@ -87,9 +91,12 @@
                     >{{ old('alamat') }}</textarea>
                 </div>
 
+                <!-- Tombol -->
                 <div class="flex justify-end gap-2 pt-4">
                     <a href="{{ route('supplier.index') }}" class="btn btn-ghost">Batal</a>
-                    <button type="submit" class="btn btn-primary">Simpan Supplier</button>
+                    <button type="submit" class="btn btn-primary">
+                        Simpan Supplier
+                    </button>
                 </div>
             </form>
         </div>

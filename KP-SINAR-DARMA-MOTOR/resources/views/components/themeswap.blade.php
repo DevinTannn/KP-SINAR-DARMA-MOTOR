@@ -1,37 +1,79 @@
-<div class="dropdown dropdown-end">
-    <div tabindex="0" role="button" class="btn btn-sm btn-ghost gap-1.5" aria-label="Ganti Tema">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 stroke-current" fill="none" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
-        </svg>
-        <span class="hidden md:inline">Tema</span>
-    </div>
+<button
+    type="button"
+    onclick="window.toggleTheme()"
+    class="btn btn-ghost btn-circle relative overflow-hidden"
+    aria-label="Ganti tema"
+    title="Ganti tema"
+>
+    <svg
+        id="theme-sun-icon"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="theme-icon theme-sun"
+    >
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2"/>
+        <path d="M12 20v2"/>
+        <path d="m4.93 4.93 1.42 1.42"/>
+        <path d="m17.65 17.65 1.42 1.42"/>
+        <path d="M2 12h2"/>
+        <path d="M20 12h2"/>
+        <path d="m6.35 17.65-1.42 1.42"/>
+        <path d="m19.07 4.93-1.42 1.42"/>
+    </svg>
 
-    <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-40 w-44 p-2 shadow-md border border-base-300">
-        <li class="menu-title text-xs">Pilih Tema</li>
-        <li>
-            <label class="label cursor-pointer justify-start gap-2 py-1.5">
-                <input type="radio" name="theme-dropdown" class="radio radio-xs theme-controller" value="light" />
-                <span class="label-text text-sm">Light</span>
-            </label>
-        </li>
-        <li>
-            <label class="label cursor-pointer justify-start gap-2 py-1.5">
-                <input type="radio" name="theme-dropdown" class="radio radio-xs theme-controller" value="dark" />
-                <span class="label-text text-sm">Dark</span>
-            </label>
-        </li>
-        <li>
-            <label class="label cursor-pointer justify-start gap-2 py-1.5">
-                <input type="radio" name="theme-dropdown" class="radio radio-xs theme-controller" value="corporate" />
-                <span class="label-text text-sm">Corporate</span>
-            </label>
-        </li>
-        <li>
-            <label class="label cursor-pointer justify-start gap-2 py-1.5">
-                <input type="radio" name="theme-dropdown" class="radio radio-xs theme-controller" value="business" />
-                <span class="label-text text-sm">Business</span>
-            </label>
-        </li>
-    </ul>
-</div>
+    <svg
+        id="theme-moon-icon"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="theme-icon theme-moon"
+    >
+        <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6.5 6.5 0 0 0 8.268 8.268c.344-.215.825-.003.803.401"/>
+    </svg>
+</button>
+
+<style>
+    .theme-icon {
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        transition: opacity 300ms ease, transform 300ms ease;
+        pointer-events: none;
+    }
+
+    .theme-sun {
+        opacity: 1;
+        transform: rotate(0deg) scale(1);
+    }
+
+    .theme-moon {
+        opacity: 0;
+        transform: rotate(-90deg) scale(0.5);
+    }
+
+    html[data-theme="dark"] .theme-sun {
+        opacity: 0;
+        transform: rotate(90deg) scale(0.5);
+    }
+
+    html[data-theme="dark"] .theme-moon {
+        opacity: 1;
+        transform: rotate(0deg) scale(1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .theme-icon {
+            transition: none;
+        }
+    }
+</style>

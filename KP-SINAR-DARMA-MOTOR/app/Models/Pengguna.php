@@ -11,8 +11,11 @@ class Pengguna extends Authenticatable
     use Notifiable;
 
     protected $table = 'pengguna';
+
     protected $primaryKey = 'id_pengguna';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
 
     protected $fillable = [
@@ -32,7 +35,7 @@ class Pengguna extends Authenticatable
     protected function casts(): array
     {
         return [
-            'password'  => 'hashed',
+            'password' => 'hashed',
             'is_active' => 'boolean',
         ];
     }
@@ -44,11 +47,19 @@ class Pengguna extends Authenticatable
 
     public function barangMasuks(): HasMany
     {
-        return $this->hasMany(BarangMasuk::class, 'id_pengguna', 'id_pengguna');
+        return $this->hasMany(
+            BarangMasuk::class,
+            'id_pengguna',
+            'id_pengguna'
+        );
     }
 
     public function barangKeluars(): HasMany
     {
-        return $this->hasMany(BarangKeluar::class, 'id_pengguna', 'id_pengguna');
+        return $this->hasMany(
+            BarangKeluar::class,
+            'id_pengguna',
+            'id_pengguna'
+        );
     }
 }

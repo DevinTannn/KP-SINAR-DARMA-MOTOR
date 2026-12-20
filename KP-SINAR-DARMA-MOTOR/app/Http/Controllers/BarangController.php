@@ -27,38 +27,67 @@ class BarangController extends Controller
             $query->where('kategori', $kategori);
         }
 
-        $barangs = $query->orderBy('id_barang', 'asc')->paginate(10)->withQueryString();
-        $kategoris = Barang::select('kategori')->distinct()->whereNotNull('kategori')->pluck('kategori');
+        $barangs = $query->orderBy('id_barang', 'asc')
+            ->paginate(10)
+            ->withQueryString();
+
+        $kategoris = Barang::select('kategori')
+            ->distinct()
+            ->whereNotNull('kategori')
+            ->pluck('kategori');
 
         return view('barang.index', compact('barangs', 'kategoris'));
     }
 
     public function create()
     {
-        $last = Barang::orderBy('id_barang', 'desc')->first();
-        $num = $last ? ((int) substr($last->id_barang, 2)) + 1 : 1;
-        $nextId = 'BR' . str_pad($num, 3, '0', STR_PAD_LEFT);
+        $nextId = $this->generateIdBarang();
 
         return view('barang.create', compact('nextId'));
+    }
+
+    private function generateIdBarang()
+    {
+        $last = Barang::where('id_barang', 'like', 'BR%')
+            ->orderByRaw('CAST(SUBSTRING(id_barang, 3) AS UNSIGNED) DESC')
+            ->first();
+
+        $num = $last
+            ? ((int) substr($last->id_barang, 2)) + 1
+            : 1;
+
+        return 'BR' . str_pad($num, 4, '0', STR_PAD_LEFT);
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'id_barang'   => ['required', 'string', 'max:5', 'unique:barang,id_barang'],
             'nama_barang' => ['required', 'string', 'max:50'],
             'merek'       => ['required', 'string', 'max:50'],
             'kategori'    => ['required', 'string', 'max:50'],
             'stok'        => ['required', 'integer', 'min:0'],
         ], [
-            'id_barang.required' => 'Kode barang wajib diisi.',
-            'id_barang.unique'   => 'Kode barang sudah digunakan.',
-            'stok.min'           => 'Stok awal tidak boleh kurang dari 0.',
+            'nama_barang.required' => 'Nama barang wajib diisi.',
+            'merek.required'       => 'Merek barang wajib diisi.',
+            'kategori.required'    => 'Kategori barang wajib diisi.',
+            'stok.required'        => 'Stok barang wajib diisi.',
+            'stok.min'             => 'Stok awal tidak boleh kurang dari 0.',
         ]);
 
-        Barang::create($validated);
+        DB::transaction(function () use ($validated) {
+            $nextId = $this->generateIdBarang();
 
-        return redirect()->route('barang.index')->with('success', 'Data barang berhasil ditambahkan.');
+            Barang::create([
+                'id_barang'   => $nextId,
+                'nama_barang' => $validated['nama_barang'],
+                'merek'       => $validated['merek'],
+                'kategori'    => $validated['kategori'],
+                'stok'        => $validated['stok'],
+            ]);
+        });
+
+        return redirect()->route('barang.index')
+            ->with('success', 'Data barang berhasil ditambahkan.');
     }
 
     public function edit(Barang $barang)
@@ -75,12 +104,16 @@ class BarangController extends Controller
             'stok'        => ['required', 'integer', 'min:0'],
         ], [
             'nama_barang.required' => 'Nama barang wajib diisi.',
+            'merek.required'       => 'Merek barang wajib diisi.',
+            'kategori.required'    => 'Kategori barang wajib diisi.',
+            'stok.required'        => 'Stok barang wajib diisi.',
             'stok.min'             => 'Stok tidak boleh kurang dari 0.',
         ]);
 
         $barang->update($validated);
 
-        return redirect()->route('barang.index')->with('success', 'Data barang berhasil diperbarui.');
+        return redirect()->route('barang.index')
+            ->with('success', 'Data barang berhasil diperbarui.');
     }
 
     public function destroy(Barang $barang)
@@ -90,7 +123,8 @@ class BarangController extends Controller
                 $barang->delete();
             });
 
-            return redirect()->route('barang.index')->with('success', 'Data barang berhasil dihapus.');
+            return redirect()->route('barang.index')
+                ->with('success', 'Data barang berhasil dihapus.');
         } catch (\Illuminate\Database\QueryException $e) {
             return redirect()->route('barang.index')->with(
                 'error',

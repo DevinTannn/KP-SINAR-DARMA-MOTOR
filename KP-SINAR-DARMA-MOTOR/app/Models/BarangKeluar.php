@@ -4,38 +4,46 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class BarangKeluar extends Model
 {
     protected $table = 'barang_keluar';
+
     protected $primaryKey = 'id_barang_keluar';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
 
     protected $fillable = [
         'id_barang_keluar',
-        'id_barang',
         'id_pengguna',
-        'jumlah',
         'tanggal',
         'keterangan',
     ];
 
-    protected function casts(): array
+    protected $casts = [
+        'tanggal' => 'date',
+    ];
+
+    // Relasi ke detail barang keluar.
+    public function details(): HasMany
     {
-        return [
-            'jumlah'  => 'integer',
-            'tanggal' => 'date',
-        ];
+        return $this->hasMany(
+            BarangKeluarDetail::class,
+            'id_barang_keluar',
+            'id_barang_keluar'
+        );
     }
 
-    public function barang(): BelongsTo
-    {
-        return $this->belongsTo(Barang::class, 'id_barang', 'id_barang');
-    }
-
+    // Relasi ke pengguna yang mencatat transaksi.
     public function pengguna(): BelongsTo
     {
-        return $this->belongsTo(Pengguna::class, 'id_pengguna', 'id_pengguna');
+        return $this->belongsTo(
+            Pengguna::class,
+            'id_pengguna',
+            'id_pengguna'
+        );
     }
 }

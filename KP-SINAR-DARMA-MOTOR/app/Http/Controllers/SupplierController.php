@@ -7,9 +7,6 @@ use Illuminate\Http\Request;
 
 class SupplierController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index(Request $request)
     {
         $search = $request->input('search');
@@ -19,9 +16,9 @@ class SupplierController extends Controller
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('id_supplier', 'like', "%{$search}%")
-                  ->orWhere('nama_supplier', 'like', "%{$search}%")
-                  ->orWhere('no_telp', 'like', "%{$search}%")
-                  ->orWhere('alamat', 'like', "%{$search}%");
+                    ->orWhere('nama_supplier', 'like', "%{$search}%")
+                    ->orWhere('nomor_telepon', 'like', "%{$search}%")
+                    ->orWhere('alamat', 'like', "%{$search}%");
             });
         }
 
@@ -32,31 +29,31 @@ class SupplierController extends Controller
         return view('supplier.index', compact('suppliers'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        $last = Supplier::orderBy('id_supplier', 'desc')->first();
-        $num = $last ? ((int) substr($last->id_supplier, 2)) + 1 : 1;
-        $nextId = 'SP' . str_pad($num, 3, '0', STR_PAD_LEFT);
+        $last = Supplier::where('id_supplier', 'like', 'SP%')
+            ->orderByRaw('CAST(SUBSTRING(id_supplier, 3) AS UNSIGNED) DESC')
+            ->first();
+
+        $num = $last
+            ? ((int) substr($last->id_supplier, 2)) + 1
+            : 1;
+
+        $nextId = 'SP' . str_pad($num, 4, '0', STR_PAD_LEFT);
 
         return view('supplier.create', compact('nextId'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'id_supplier'   => ['required', 'string', 'max:5', 'unique:supplier,id_supplier'],
+            'id_supplier'   => ['required', 'string', 'max:6', 'unique:supplier,id_supplier'],
             'nama_supplier' => ['required', 'string', 'max:50'],
             'no_telp'       => ['nullable', 'string', 'max:20'],
             'alamat'        => ['nullable', 'string', 'max:255'],
         ], [
             'id_supplier.required'   => 'Kode supplier wajib diisi.',
-            'id_supplier.max'        => 'Kode supplier maksimal 5 karakter.',
+            'id_supplier.max'        => 'Kode supplier maksimal 6 karakter.',
             'id_supplier.unique'     => 'Kode supplier sudah digunakan.',
             'nama_supplier.required' => 'Nama supplier wajib diisi.',
             'nama_supplier.max'      => 'Nama supplier maksimal 50 karakter.',
@@ -65,7 +62,7 @@ class SupplierController extends Controller
         Supplier::create([
             'id_supplier'   => strtoupper($validated['id_supplier']),
             'nama_supplier' => $validated['nama_supplier'],
-            'no_telp'       => $validated['no_telp'] ?? null,
+            'nomor_telepon' => $validated['no_telp'] ?? null,
             'alamat'        => $validated['alamat'] ?? null,
         ]);
 
@@ -73,19 +70,14 @@ class SupplierController extends Controller
             ->with('success', 'Data supplier berhasil ditambahkan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $id)
     {
-        $supplier = Supplier::with(['barangMasuks.barang'])->findOrFail($id);
+        $supplier = Supplier::with(['barangMasuks.barang'])
+            ->findOrFail($id);
 
         return view('supplier.show', compact('supplier'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
         $supplier = Supplier::findOrFail($id);
@@ -93,9 +85,6 @@ class SupplierController extends Controller
         return view('supplier.edit', compact('supplier'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, string $id)
     {
         $supplier = Supplier::findOrFail($id);
@@ -111,7 +100,7 @@ class SupplierController extends Controller
 
         $supplier->update([
             'nama_supplier' => $validated['nama_supplier'],
-            'no_telp'       => $validated['no_telp'] ?? null,
+            'nomor_telepon' => $validated['no_telp'] ?? null,
             'alamat'        => $validated['alamat'] ?? null,
         ]);
 
@@ -119,9 +108,6 @@ class SupplierController extends Controller
             ->with('success', 'Data supplier berhasil diperbarui.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(string $id)
     {
         $supplier = Supplier::findOrFail($id);

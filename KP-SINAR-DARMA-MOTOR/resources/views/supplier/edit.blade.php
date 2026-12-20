@@ -29,6 +29,7 @@
                 @method('PUT')
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Kode Supplier -->
                     <div class="form-control">
                         <label class="label">
                             <span class="label-text font-medium">Kode Supplier</span>
@@ -41,6 +42,7 @@
                         />
                     </div>
 
+                    <!-- Nomor Telepon -->
                     <div class="form-control">
                         <label class="label" for="no_telp">
                             <span class="label-text font-medium">No. Telepon</span>
@@ -49,13 +51,15 @@
                             type="text"
                             id="no_telp"
                             name="no_telp"
-                            value="{{ old('no_telp', $supplier->no_telp) }}"
+                            value="{{ old('no_telp', $supplier->nomor_telepon) }}"
                             maxlength="20"
+                            placeholder="Contoh: 081234567890"
                             class="input input-bordered font-mono @error('no_telp') input-error @enderror"
                         />
                     </div>
                 </div>
 
+                <!-- Nama Supplier -->
                 <div class="form-control">
                     <label class="label" for="nama_supplier">
                         <span class="label-text font-medium">Nama Supplier</span>
@@ -71,6 +75,7 @@
                     />
                 </div>
 
+                <!-- Alamat -->
                 <div class="form-control">
                     <label class="label" for="alamat">
                         <span class="label-text font-medium">Alamat</span>
@@ -84,6 +89,7 @@
                     >{{ old('alamat', $supplier->alamat) }}</textarea>
                 </div>
 
+                <!-- Tombol -->
                 <div class="flex justify-end gap-2 pt-4">
                     <a href="{{ route('supplier.index') }}" class="btn btn-ghost">Batal</a>
                     <button type="submit" class="btn btn-primary">Simpan Perubahan</button>

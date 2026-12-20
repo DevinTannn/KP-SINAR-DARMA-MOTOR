@@ -18,6 +18,7 @@ use App\Http\Controllers\LaporanController;
 */
 
 // Login
+
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])
         ->name('login');
