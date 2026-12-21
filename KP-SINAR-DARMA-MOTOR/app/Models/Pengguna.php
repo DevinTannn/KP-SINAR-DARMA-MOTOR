@@ -43,9 +43,16 @@ class Pengguna extends Authenticatable
     /**
      * Memeriksa role pengguna.
      */
-    public function hasRole(string $role): bool
+    public function hasRole(string|array $roles): bool
     {
-        return $this->role === $role;
+        $roles = is_array($roles) ? $roles : explode(',', $roles);
+
+        $roles = array_map(
+            fn ($role) => trim($role),
+            $roles
+        );
+
+        return in_array($this->role, $roles, true);
     }
 
     /**
@@ -79,6 +86,18 @@ class Pengguna extends Authenticatable
     {
         return $this->hasMany(
             LogAktivitas::class,
+            'id_pengguna',
+            'id_pengguna'
+        );
+    }
+
+    /**
+     * Relasi laporan yang dibuat pengguna.
+     */
+    public function laporans(): HasMany
+    {
+        return $this->hasMany(
+            Laporan::class,
             'id_pengguna',
             'id_pengguna'
         );

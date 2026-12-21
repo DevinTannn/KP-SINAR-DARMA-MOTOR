@@ -1,9 +1,10 @@
+
 # 🏍️ Sinar Darma Motor KM 5
 
 ### 📦 Sistem Informasi Pencatatan Barang Masuk dan Keluar
 
 <p align="center">
-  Aplikasi berbasis web untuk membantu pengelolaan persediaan barang, transaksi barang masuk, barang keluar, dan data supplier pada Sinar Darma Motor KM 5.
+  Aplikasi berbasis web untuk membantu pengelolaan persediaan barang, transaksi barang masuk, barang keluar, data supplier, dan laporan persediaan pada Sinar Darma Motor KM 5.
 </p>
 
 <p align="center">
@@ -19,39 +20,115 @@
 
 Sinar Darma Motor KM 5 merupakan usaha yang bergerak di bidang penjualan suku cadang dan oli sepeda motor serta layanan perbaikan kendaraan.
 
-Aplikasi ini dikembangkan untuk membantu pemilik usaha dan bagian gudang dalam mengelola persediaan barang. Melalui aplikasi ini, pengguna dapat mencatat barang masuk dan barang keluar, memantau jumlah stok, mengelola data supplier, serta melihat laporan transaksi dalam satu sistem yang terintegrasi.
+Aplikasi ini dikembangkan untuk membantu pemilik usaha dan bagian gudang dalam mengelola persediaan barang. Pengguna dapat melakukan pencatatan barang masuk dan barang keluar, memantau jumlah stok, mengelola data barang dan supplier, serta melihat laporan transaksi melalui satu sistem yang terintegrasi.
 
-Dengan tampilan yang sederhana dan mudah digunakan, aplikasi ini diharapkan dapat membantu proses pencatatan persediaan menjadi lebih mudah, cepat, teratur, dan mengurangi kesalahan pencatatan manual.
+Aplikasi dilengkapi dengan antarmuka yang responsif serta fitur pencarian dan filter untuk mempermudah pengguna dalam mengakses informasi. Dengan adanya sistem ini, proses pencatatan persediaan diharapkan menjadi lebih mudah, cepat, teratur, dan dapat mengurangi kesalahan pencatatan secara manual.
 
 ## ✨ Fitur Utama
 
 | Fitur | Deskripsi |
 |---|---|
-| 📊 **Dashboard** | Menampilkan ringkasan informasi stok dan transaksi. |
-| 👤 **Manajemen Pengguna** | Mengelola akun dan hak akses pengguna. |
-| 📦 **Data Barang** | Menambahkan, mengubah, menghapus, dan melihat data barang. |
+| 📊 **Dashboard** | Menampilkan ringkasan informasi persediaan dan transaksi. |
+| 👤 **Manajemen Pengguna** | Mengelola akun pengguna dan hak akses berdasarkan role. |
+| 📦 **Data Barang** | Menambahkan, mengubah, menghapus, mencari, dan melihat data barang. |
 | 🏢 **Data Supplier** | Mengelola informasi pemasok barang. |
-| 📥 **Barang Masuk** | Mencatat barang yang diterima dari supplier. |
-| 📤 **Barang Keluar** | Mencatat barang yang keluar dari persediaan. |
-| 📑 **Laporan** | Melihat informasi dan riwayat transaksi persediaan. |
-| 📝 **Log Aktivitas** | Melihat riwayat aktivitas pengguna di dalam aplikasi. |
+| 📥 **Barang Masuk** | Mencatat penerimaan barang dari supplier beserta detail jumlah dan harga barang dalam satu transaksi. |
+| 📤 **Barang Keluar** | Mencatat pengeluaran barang dari persediaan beserta detail barang dalam satu transaksi. |
+| 📑 **Laporan Persediaan** | Menampilkan riwayat transaksi, barang terlaris, rekomendasi supplier termurah, dan informasi stok akhir. |
+| 🖨️ **Cetak Laporan** | Menampilkan laporan berdasarkan periode dan kategori serta mencetak atau menyimpannya dalam format PDF. |
+| 📝 **Log Aktivitas** | Menampilkan riwayat aktivitas pengguna di dalam aplikasi. |
+
+## 📑 Fitur Laporan
+
+Fitur laporan digunakan untuk membantu Owner dan bagian Gudang dalam memantau aktivitas persediaan serta melihat informasi transaksi.
+
+Sistem menyediakan enam kategori laporan:
+
+| Kategori | Deskripsi |
+|---|---|
+| 📊 **Seluruh Laporan** | Menampilkan gabungan informasi barang masuk, barang keluar, barang terlaris, rekomendasi supplier, dan stok akhir. |
+| 📥 **Barang Masuk** | Menampilkan riwayat penerimaan barang berdasarkan periode dan barang yang dipilih. |
+| 📤 **Barang Keluar** | Menampilkan riwayat pengeluaran barang berdasarkan periode dan barang yang dipilih. |
+| 🏆 **Barang Terlaris** | Menampilkan informasi barang berdasarkan jumlah barang yang paling banyak keluar. |
+| 🏢 **Rekomendasi Supplier Termurah** | Menampilkan rekomendasi supplier berdasarkan harga pembelian barang yang paling rendah. |
+| 📦 **Stok Akhir** | Menampilkan informasi persediaan barang berdasarkan jumlah stok yang tersedia. |
+
+### 🔎 Filter Laporan
+
+Pengguna dapat menyesuaikan informasi laporan menggunakan beberapa filter:
+
+- Filter berdasarkan bulan.
+- Filter berdasarkan tahun.
+- Filter berdasarkan barang.
+- Pemilihan kategori laporan.
+- Perpindahan antara tampilan laporan dan tampilan cetak.
+
+### 🖨️ Cetak dan Simpan PDF
+
+Sistem menyediakan halaman cetak laporan yang memungkinkan pengguna untuk:
+
+- Memilih jenis laporan yang ingin dicetak.
+- Menentukan periode laporan.
+- Memilih barang tertentu atau seluruh barang.
+- Melihat hasil laporan sebelum dicetak.
+- Mencetak laporan melalui browser.
+- Menyimpan laporan dalam format PDF.
+- Menggunakan nama dokumen PDF berdasarkan nama usaha, jenis laporan, dan periode.
 
 ## 👥 Hak Akses Pengguna
 
 Aplikasi memiliki dua jenis pengguna dengan hak akses yang berbeda.
 
-### 👑 Owner
+### 👑 Owner / Pemilik
+
 - Melihat dashboard.
 - Mengelola akun pengguna.
 - Melihat laporan persediaan.
+- Mengakses seluruh kategori laporan.
+- Menggunakan filter laporan berdasarkan periode dan barang.
+- Mencetak atau menyimpan laporan dalam format PDF.
 - Memantau aktivitas sistem.
 
 ### 📋 Gudang
+
+- Melihat dashboard sesuai hak akses.
 - Mengelola data barang.
 - Mengelola data supplier.
 - Mencatat transaksi barang masuk.
 - Mencatat transaksi barang keluar.
-- Memantau informasi persediaan sesuai hak akses.
+- Mengakses menu laporan persediaan.
+- Melihat riwayat barang masuk dan barang keluar.
+- Melihat informasi barang terlaris.
+- Melihat rekomendasi supplier termurah.
+- Melihat informasi stok akhir.
+- Menggunakan filter laporan berdasarkan periode dan barang.
+- Mencetak atau menyimpan laporan dalam format PDF.
+
+## ⚡ Fitur Pendukung
+
+### 🔎 Pencarian dan Filter AJAX
+
+Beberapa halaman pengelolaan data dilengkapi pencarian dan filter menggunakan AJAX sehingga hasil pencarian dapat diperbarui tanpa memuat ulang seluruh halaman.
+
+Fitur ini mencakup:
+
+- Pencarian data barang.
+- Pencarian dan filter transaksi barang masuk.
+- Pencarian dan filter transaksi barang keluar.
+- Pencarian akun pengguna.
+- Filter akun berdasarkan role.
+- Filter transaksi berdasarkan tanggal.
+- Reset pencarian dan filter.
+- Navigasi pagination tanpa reload halaman.
+- Dukungan tombol kembali dan maju pada browser.
+
+### 📱 Responsive Design
+
+Tampilan halaman menyesuaikan ukuran layar perangkat, dengan penyajian data yang disesuaikan untuk desktop maupun perangkat mobile.
+
+### 🌙 Light Mode dan Dark Mode
+
+Aplikasi menyediakan pilihan tema terang dan gelap untuk memberikan kenyamanan penggunaan dalam berbagai kondisi pencahayaan.
 
 ## 🛠️ Teknologi yang Digunakan
 
@@ -63,13 +140,13 @@ Aplikasi memiliki dua jenis pengguna dengan hak akses yang berbeda.
 | 🎨 Tailwind CSS | Mengatur tampilan dan desain halaman. |
 | 🌼 DaisyUI | Komponen antarmuka pengguna. |
 | 📄 Blade | Template untuk menampilkan halaman aplikasi. |
-| ⚡ JavaScript | Mendukung interaksi pada halaman. |
+| ⚡ JavaScript | Mendukung interaksi dan fitur AJAX pada halaman. |
 
 ## 💻 Persyaratan Instalasi
 
 Sebelum menjalankan aplikasi, pastikan komputer sudah memiliki:
 
-- PHP sesuai versi Laravel yang digunakan.
+- PHP sesuai persyaratan versi Laravel yang digunakan.
 - Composer.
 - MySQL atau XAMPP.
 - Node.js dan NPM.
@@ -111,7 +188,7 @@ npm install
 
 Salin file `.env.example` menjadi `.env`.
 
-Pada Windows, kamu dapat menyalinnya secara manual melalui File Explorer.
+Pada Windows, file dapat disalin secara manual melalui File Explorer.
 
 ### 4. Generate Application Key
 
@@ -123,10 +200,10 @@ php artisan key:generate
 
 ### 5. Buat Database
 
-Buka phpMyAdmin atau MySQL, kemudian buat database dengan nama:
+Buka phpMyAdmin atau MySQL, kemudian buat database:
 
 ```sql
-CREATE DATABASE nama_database_kamu;
+CREATE DATABASE nama_database_anda;
 ```
 
 ### 6. Atur Konfigurasi Database
@@ -137,12 +214,12 @@ Buka file `.env`, kemudian sesuaikan konfigurasi berikut:
 APP_NAME="Sinar Darma Motor"
 APP_ENV=local
 APP_DEBUG=true
-APP_URL=http://localhost:8000
+APP_URL=http://127.0.0.1:8000
 
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=nama_database_kamu
+DB_DATABASE=nama_database_anda
 DB_USERNAME=root
 DB_PASSWORD=
 ```
@@ -151,7 +228,7 @@ Sesuaikan username dan password dengan konfigurasi MySQL pada komputer masing-ma
 
 ### 7. Jalankan Migrasi Database
 
-Untuk membuat tabel database:
+Untuk membuat tabel database, jalankan:
 
 ```bash
 php artisan migrate
@@ -163,9 +240,11 @@ Jika aplikasi menyediakan data awal melalui seeder, jalankan:
 php artisan db:seed
 ```
 
-> ⚠️ **Perhatian:** Perintah `php artisan migrate:fresh --seed` akan menghapus seluruh tabel dan data yang sudah ada, kemudian membuat ulang database. Gunakan hanya jika memang ingin mengatur ulang database.
+> ⚠️ **Perhatian:** Perintah `php artisan migrate:fresh --seed` akan menghapus seluruh tabel beserta data yang sudah ada, kemudian membuat ulang database. Gunakan hanya jika memang ingin mengatur ulang database.
 
 ### 8. Jalankan Aplikasi
+
+Jalankan perintah:
 
 ```bash
 composer run dev
@@ -173,11 +252,11 @@ composer run dev
 
 ### 9. Buka Aplikasi
 
-Buka browser dan kunjungi alamat berikut:
+Buka browser dan kunjungi alamat:
 
-🌐 http://127.0.0.1:8000
+http://127.0.0.1:8000
 
-Selamat! Aplikasi Sinar Darma Motor KM 5 sudah dapat dijalankan.
+Aplikasi Sinar Darma Motor KM 5 sudah dapat diakses apabila proses instalasi dan konfigurasi berhasil.
 
 ## 📜 Kebijakan Penggunaan
 
@@ -187,9 +266,9 @@ Dengan menggunakan aplikasi ini, pengguna diharapkan memperhatikan ketentuan ber
 
 - 🔐 **Keamanan Akun:** Pengguna bertanggung jawab menjaga kerahasiaan username dan password masing-masing.
 - 👥 **Hak Akses:** Pengguna hanya diperbolehkan mengakses fitur sesuai dengan hak akses yang diberikan.
-- 📊 **Penggunaan Data:** Data barang, supplier, dan transaksi harus dimasukkan sesuai dengan kondisi sebenarnya.
+- 📊 **Penggunaan Data:** Data barang, supplier, dan transaksi harus dimasukkan sesuai kondisi sebenarnya.
 - ⚠️ **Keakuratan Informasi:** Setiap transaksi yang dicatat harus diperiksa kembali untuk menghindari kesalahan data.
-- 🚫 **Penyalahgunaan Sistem:** Pengguna tidak diperbolehkan menggunakan aplikasi untuk mengubah, menghapus, atau memanipulasi data tanpa kewenangan.
+- 🚫 **Penyalahgunaan Sistem:** Pengguna tidak diperbolehkan mengubah, menghapus, atau memanipulasi data tanpa kewenangan.
 - 💾 **Keamanan Database:** Backup database secara berkala disarankan untuk mengurangi risiko kehilangan data.
 
 Penggunaan aplikasi diharapkan dilakukan secara bertanggung jawab untuk menjaga keamanan dan keakuratan informasi persediaan.
@@ -200,38 +279,69 @@ Bagian ini dapat digunakan untuk menampilkan screenshot halaman aplikasi agar pe
 
 Beberapa halaman yang dapat ditampilkan:
 
-- 🔐 Halaman Login
-- 📊 Halaman Dashboard
-- 📦 Halaman Data Barang
-- 🏢 Halaman Data Supplier
-- 📥 Halaman Barang Masuk
-- 📤 Halaman Barang Keluar
-- 📑 Halaman Laporan
-- 📝 Halaman Log Aktivitas
+- 🔐 Halaman Login.
+- 📊 Halaman Dashboard.
+- 👤 Halaman Kelola Akun Pengguna.
+- 📦 Halaman Data Barang.
+- 🏢 Halaman Data Supplier.
+- 📥 Halaman Barang Masuk.
+- 📤 Halaman Barang Keluar.
+- 📑 Halaman Laporan.
+- 🖨️ Halaman Cetak Laporan.
+- 📝 Halaman Log Aktivitas.
 
 > 📸 Tambahkan screenshot asli aplikasi pada bagian ini.
 
 ## 🌙 Tampilan Antarmuka
 
-Aplikasi dirancang dengan tampilan yang sederhana dan mudah digunakan, serta mendukung:
+Aplikasi dirancang dengan tampilan yang sederhana, modern, dan mudah digunakan, serta mendukung:
 
 - ☀️ **Light Mode:** Tampilan terang untuk penggunaan sehari-hari.
 - 🌙 **Dark Mode:** Tampilan gelap yang lebih nyaman dalam kondisi minim cahaya.
 - 📱 **Responsive Design:** Menyesuaikan tampilan dengan ukuran layar perangkat.
+- ⚡ **AJAX Interaction:** Memperbarui hasil pencarian, filter, dan pagination tanpa memuat ulang seluruh halaman.
+- 🎨 **Consistent UI:** Menjaga konsistensi warna, tombol, komponen, dan tata letak antarmuka.
 
 ## 🔄 Pembaruan Terbaru
 
 ### 🚀 Update 2.0
 
-Update 2.0 merupakan pembaruan yang berfokus pada peningkatan tampilan, kenyamanan, dan kemudahan penggunaan aplikasi Sinar Darma Motor KM 5.
+Update 2.0 berfokus pada peningkatan tampilan, kenyamanan, dan kemudahan penggunaan aplikasi Sinar Darma Motor KM 5.
 
 **Perubahan yang dilakukan:**
 
 - 🎨 **UI Improvement:** Penyempurnaan tampilan antarmuka, termasuk penyesuaian warna, tata letak, ukuran elemen, dan konsistensi desain.
 - 🔘 **Button Improvement:** Perbaikan tampilan tombol Filter dan Reset, termasuk penyesuaian ukuran, bentuk, warna, serta efek hover.
-- ☀️ **Light Mode & Dark Mode:** Dukungan dua pilihan tema tampilan untuk meningkatkan kenyamanan pengguna.
+- ☀️ **Light Mode & Dark Mode:** Dukungan dua pilihan tema tampilan.
 - 📱 **Responsive Design:** Penyesuaian tampilan agar lebih nyaman digunakan pada berbagai ukuran layar.
 - 📝 **Log Aktivitas:** Penyempurnaan tampilan halaman riwayat aktivitas pengguna agar informasi lebih mudah dibaca dan dipahami.
+
+### ⚡ Update 2.1
+
+Update 2.1 berfokus pada peningkatan interaksi pengguna dan kemudahan pengelolaan data.
+
+**Perubahan yang dilakukan:**
+
+- 🔎 **AJAX Search:** Pencarian data tanpa memuat ulang seluruh halaman.
+- 🗂️ **AJAX Filter:** Filter data berdasarkan kategori, role, dan tanggal sesuai halaman.
+- 📄 **AJAX Pagination:** Navigasi antarhalaman tanpa reload penuh.
+- 👤 **Modernisasi Kelola Pengguna:** Penyempurnaan halaman pengelolaan akun untuk desktop dan mobile.
+- 📱 **Responsive Data Display:** Penyajian data menggunakan kartu pada perangkat mobile dan tabel pada desktop.
+- 🔄 **Browser Navigation:** Dukungan navigasi kembali dan maju pada browser.
+
+### 📑 Update 2.2
+
+Update 2.2 berfokus pada pengembangan fitur laporan dan perluasan akses informasi persediaan.
+
+**Perubahan yang dilakukan:**
+
+- 📋 **Akses Laporan untuk Gudang:** Menambahkan akses menu laporan bagi pengguna dengan role Gudang.
+- 📊 **Enam Kategori Laporan:** Menyediakan laporan seluruh data, barang masuk, barang keluar, barang terlaris, rekomendasi supplier termurah, dan stok akhir.
+- 🔎 **Filter Periode:** Menambahkan filter laporan berdasarkan bulan dan tahun.
+- 📦 **Filter Barang:** Memungkinkan pengguna menampilkan laporan untuk barang tertentu.
+- 🖨️ **Mode Cetak:** Menyediakan tampilan khusus untuk mempersiapkan laporan sebelum dicetak.
+- 📄 **Cetak / Simpan PDF:** Memungkinkan laporan disimpan sebagai PDF melalui fitur cetak browser.
+- 👥 **Pembagian Hak Akses:** Owner dan Gudang dapat mengakses informasi laporan sesuai hak akses masing-masing.
 
 ## 🎯 Tujuan Pengembangan
 
@@ -243,6 +353,8 @@ Aplikasi ini dikembangkan untuk:
 - Mempermudah pencarian riwayat transaksi.
 - Membantu penyusunan laporan persediaan.
 - Meningkatkan keteraturan pengelolaan data persediaan.
+- Mengurangi ketergantungan pada pencatatan manual.
+- Mempermudah pemantauan informasi persediaan oleh Owner dan bagian Gudang.
 
 ## 👨‍💻 Tim Pengembang
 

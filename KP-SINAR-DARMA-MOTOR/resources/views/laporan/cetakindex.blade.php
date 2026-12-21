@@ -1,5 +1,11 @@
 <x-layout>
     @php
+        /*
+        |--------------------------------------------------------------------------
+        | Persiapan Data Arsip
+        |--------------------------------------------------------------------------
+        */
+
         $namaBulan = [
             1 => 'Januari',
             2 => 'Februari',
@@ -16,190 +22,726 @@
         ];
 
         $namaKategori = [
-            'semua' => 'Seluruh Laporan',
+            'semua' => 'Ringkasan',
             'masuk' => 'Barang Masuk',
             'keluar' => 'Barang Keluar',
+            'supplier' => 'Rekomendasi Supplier',
             'terlaris' => 'Barang Terlaris',
-            'supplier' => 'Supplier Termurah',
-            'stok' => 'Stok Akhir',
+            'stok' => 'Data Barang',
         ];
 
-        $periode = request('periode', 'bulanan');
-        $bulan = (int) ($bulan ?? now()->month);
-        $tahun = (int) ($tahun ?? now()->year);
+        /*
+        |--------------------------------------------------------------------------
+        | Validasi Role dan Mode Arsip
+        |--------------------------------------------------------------------------
+        */
 
-        $daftarTahun = $daftarTahun ?? range(2026, max(2026, now()->year));
+        $penggunaAktif = auth()->user();
 
-        $parameterFilter = [
-            'periode' => $periode,
-            'bulan' => $bulan,
-            'tahun' => $tahun,
-        ];
+        $roleGudang = $penggunaAktif?->role === 'Gudang';
+        $rolePemilik = $penggunaAktif?->role === 'Pemilik';
 
-        $urlMode = function ($modeTujuan) use ($parameterFilter, $jenis) {
-            return route('laporan.index', array_merge($parameterFilter, [
-                'mode' => $modeTujuan,
-                'jenis' => $jenis,
-            ]));
-        };
+        if (!$roleGudang && !$rolePemilik) {
+            abort(403, 'Anda tidak memiliki akses.');
+        }
 
-        $urlJenisCetak = function ($jenisCetak) use ($parameterFilter) {
-            return route('laporan.index', array_merge($parameterFilter, [
-                'mode' => 'cetak',
-                'jenis' => $jenisCetak,
-            ]));
-        };
+        $arsipMode = $arsipMode ?? false;
+        $arsip = $arsip ?? null;
 
-        $periodeLaporan = $periode === 'tahunan'
-            ? 'Tahun ' . $tahun
-            : ($namaBulan[$bulan] ?? '') . ' ' . $tahun;
+        if (!$arsipMode || !$arsip) {
+            abort(404, 'Halaman cetak hanya tersedia untuk arsip laporan.');
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Snapshot Arsip
+        |--------------------------------------------------------------------------
+        */
+
+        $dataArsip = $arsip->data_laporan ?? [];
+
+        if (is_string($dataArsip)) {
+            $dataArsip = json_decode($dataArsip, true) ?? [];
+        }
+
+        if (is_object($dataArsip)) {
+            $dataArsip = (array) $dataArsip;
+        }
+
+        $namaPembuat = $arsip->pengguna?->nama_lengkap
+            ?? 'Pengguna tidak tersedia';
+
+        /*
+        |--------------------------------------------------------------------------
+        | Kategori Laporan
+        |--------------------------------------------------------------------------
+        */
+
+        $jenisLaporanTersimpan = data_get(
+            $dataArsip,
+            'jenis_laporan',
+            array_keys($namaKategori)
+        );
+
+        if (!is_array($jenisLaporanTersimpan)) {
+            $jenisLaporanTersimpan = array_keys($namaKategori);
+        }
+
+        $jenisLaporanTersimpan = array_values(array_unique(
+            array_filter(
+                $jenisLaporanTersimpan,
+                fn ($jenis) => array_key_exists($jenis, $namaKategori)
+            )
+        ));
+
+        $tampilkanRingkasan = in_array('semua', $jenisLaporanTersimpan, true);
+        $tampilkanMasuk = in_array('masuk', $jenisLaporanTersimpan, true);
+        $tampilkanKeluar = in_array('keluar', $jenisLaporanTersimpan, true);
+        $tampilkanSupplier = in_array('supplier', $jenisLaporanTersimpan, true);
+        $tampilkanTerlaris = in_array('terlaris', $jenisLaporanTersimpan, true);
+        $tampilkanStok = in_array('stok', $jenisLaporanTersimpan, true);
+
+        $daftarKategoriCetak = collect($jenisLaporanTersimpan)
+            ->map(fn ($jenis) => $namaKategori[$jenis])
+            ->implode(', ');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Data Laporan
+        |--------------------------------------------------------------------------
+        */
+
+        $riwayatMasuk = collect(data_get($dataArsip, 'riwayatMasuk', []));
+        $riwayatKeluar = collect(data_get($dataArsip, 'riwayatKeluar', []));
+        $barangTerlaris = collect(data_get($dataArsip, 'barangTerlaris', []));
+        $rekomendasiSupplier = collect(data_get($dataArsip, 'rekomendasiSupplier', []));
+        $stokAkhir = collect(data_get($dataArsip, 'stokAkhir', []));
+        $ringkasan = data_get($dataArsip, 'ringkasan', []);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Informasi Periode
+        |--------------------------------------------------------------------------
+        */
+
+        $periodeAktif = data_get($dataArsip, 'periode', 'bulanan');
+
+        if (!in_array($periodeAktif, ['bulanan', 'tahunan'], true)) {
+            $periodeAktif = 'bulanan';
+        }
+
+        $bulan = (int) ($arsip->bulan ?? now()->month);
+        $tahun = (int) ($arsip->tahun ?? now()->year);
+
+        if (!array_key_exists($bulan, $namaBulan)) {
+            $bulan = now()->month;
+        }
+
+        $periodeLaporan = data_get($dataArsip, 'periodeLabel');
+
+        if (!$periodeLaporan) {
+            $periodeLaporan = $periodeAktif === 'tahunan'
+                ? 'Tahun ' . $tahun
+                : $namaBulan[$bulan] . ' ' . $tahun;
+        }
+
+        $dari = data_get($dataArsip, 'dari');
+        $sampai = data_get($dataArsip, 'sampai');
+
+        $tanggalPeriode = null;
+
+        if ($dari && $sampai) {
+            $tanggalPeriode =
+                \Carbon\Carbon::parse($dari)->format('d/m/Y')
+                . ' - ' .
+                \Carbon\Carbon::parse($sampai)->format('d/m/Y');
+        }
 
         $tanggalCetak = now()->translatedFormat('d F Y');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Format Data
+        |--------------------------------------------------------------------------
+        */
+
+        $formatRupiah = function ($nilai) {
+            return 'Rp ' . number_format((float) $nilai, 0, ',', '.');
+        };
+
+        $formatTanggal = function ($tanggal) {
+            return $tanggal
+                ? \Carbon\Carbon::parse($tanggal)->format('d/m/Y')
+                : '-';
+        };
+
+        /*
+        |--------------------------------------------------------------------------
+        | Navigasi Berdasarkan Role
+        |--------------------------------------------------------------------------
+        */
+
+        $urlLaporan = $roleGudang
+            ? route('laporan.index')
+            : null;
+
+        $urlArsip = route('laporan.arsip.index');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Helper Ikon SVG
+        |--------------------------------------------------------------------------
+        */
+
+        $iconSvg = function ($name) {
+            $icons = [
+                'chart' => '<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>',
+
+                'archive' => '<path d="M3 4h18v4H3z"/><path d="M5 8v12h14V8"/><path d="M10 12h4"/>',
+
+                'file' => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8"/>',
+
+                'calendar' => '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+
+                'print' => '<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+
+                'back' => '<path d="m15 18-6-6 6-6"/><path d="M9 12h12"/>',
+
+                'list' => '<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/>',
+
+                'check' => '<path d="m5 12 4 4L19 6"/>',
+            ];
+
+            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+                . ($icons[$name] ?? '')
+                . '</svg>';
+        };
     @endphp
 
     <style>
-        .report-card {
-            border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-            border-radius: 18px;
-            background: var(--color-base-100);
-            box-shadow: 0 3px 12px rgba(0, 0, 0, .035);
-            overflow: hidden;
+        .report-page,
+        .report-page * {
+            box-sizing: border-box;
         }
 
-        .report-icon {
-            display: inline-flex;
+        .report-page {
+            width: 100%;
+            min-width: 0;
+            color: var(--color-base-content);
+        }
+
+        .report-muted {
+            opacity: .65;
+        }
+
+        /* HEADER */
+
+        .report-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .report-heading {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .report-heading-icon {
+            display: flex;
             align-items: center;
             justify-content: center;
-            width: 46px;
-            height: 46px;
-            min-width: 46px;
-            min-height: 46px;
+            width: 48px;
+            height: 48px;
             flex-shrink: 0;
-            border-radius: 14px;
-            background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+            border-radius: 12px;
             color: var(--color-primary);
+            background: color-mix(in srgb, var(--color-primary) 10%, transparent);
         }
 
-        .report-icon svg {
-            width: 23px;
-            height: 23px;
-            stroke: currentColor;
-            stroke-width: 1.8;
-            fill: none;
-            stroke-linecap: round;
-            stroke-linejoin: round;
+        .report-heading-icon svg {
+            width: 24px;
+            height: 24px;
         }
 
-        .report-action {
-            display: inline-flex;
+        .report-heading-text {
+            min-width: 0;
+        }
+
+        .report-heading h1 {
+            margin: 0;
+            font-size: clamp(1.35rem, 2vw, 1.85rem);
+            font-weight: 800;
+            letter-spacing: -.045em;
+            line-height: 1.25;
+        }
+
+        .report-heading p {
+            margin-top: 7px;
+            font-size: .88rem;
+            opacity: .65;
+            line-height: 1.5;
+        }
+
+        .report-actions {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex-shrink: 0;
+        }
+
+        /* NAVIGASI */
+
+        .report-main-nav {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            padding: 7px;
+            margin-bottom: 23px;
+            background: var(--color-base-100);
+            border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+            border-radius: 15px;
+        }
+
+        .report-main-nav.single-nav {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .report-main-link {
+            display: flex;
             align-items: center;
             justify-content: center;
             gap: 9px;
-            padding: 11px 19px;
-            border-radius: 12px;
-            font-size: 13px;
-            font-weight: 600;
-            transition: all .2s ease;
-            cursor: pointer;
+            min-height: 48px;
+            padding: 11px 15px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--color-base-content);
             text-decoration: none;
-            white-space: nowrap;
+            font-size: .87rem;
+            font-weight: 700;
+            transition: .2s ease;
         }
 
-        .report-action svg {
+        .report-main-link:hover {
+            color: var(--color-primary);
+            background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+        }
+
+        .report-main-link.active {
+            color: var(--color-primary-content);
+            background: var(--color-primary);
+            box-shadow: 0 3px 10px color-mix(in srgb, var(--color-primary) 20%, transparent);
+        }
+
+        .report-main-link svg {
             width: 18px;
             height: 18px;
-            stroke: currentColor;
-            stroke-width: 1.9;
-            fill: none;
-            stroke-linecap: round;
-            stroke-linejoin: round;
+            flex-shrink: 0;
         }
 
-        .report-action-primary {
-            background: var(--color-primary);
-            color: var(--color-primary-content, #ffffff);
-            border: 1px solid var(--color-primary);
-            box-shadow: 0 4px 10px color-mix(in srgb, var(--color-primary) 20%, transparent);
-        }
+        /* TOMBOL */
 
-        .report-action-primary:hover {
-            filter: brightness(.9);
-            transform: translateY(-2px);
-        }
-
-        .report-action-secondary {
-            background: var(--color-base-100);
-            color: var(--color-base-content);
-            border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
-            box-shadow: 0 2px 6px rgba(0, 0, 0, .04);
-        }
-
-        .report-action-secondary:hover {
-            background: color-mix(in srgb, var(--color-primary) 10%, transparent);
-            color: var(--color-primary);
-            border-color: var(--color-primary);
-            transform: translateY(-2px);
-        }
-
-        .report-tab {
+        .report-btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
+            min-height: 42px;
             padding: 10px 15px;
-            border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-            border-radius: 11px;
-            font-size: 13px;
-            font-weight: 600;
-            white-space: nowrap;
-            color: var(--color-base-content);
+            border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+            border-radius: 9px;
             background: var(--color-base-100);
-            transition: all .2s ease;
+            color: var(--color-base-content);
+            font-size: .83rem;
+            font-weight: 650;
             text-decoration: none;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: .2s ease;
         }
 
-        .report-tab svg {
-            width: 17px;
-            height: 17px;
-            flex-shrink: 0;
-            stroke: currentColor;
-            stroke-width: 1.8;
-            fill: none;
-            stroke-linecap: round;
-            stroke-linejoin: round;
+        .report-btn:hover {
+            color: var(--color-primary);
+            border-color: var(--color-primary);
+            transform: translateY(-1px);
         }
 
-        .report-tab.active {
+        .report-btn-primary {
             color: var(--color-primary-content);
             background: var(--color-primary);
             border-color: var(--color-primary);
         }
 
-        .report-tab:not(.active):hover {
-            color: var(--color-primary);
+        .report-btn-primary:hover {
+            color: var(--color-primary-content);
+            background: color-mix(in srgb, var(--color-primary) 88%, black);
             border-color: var(--color-primary);
-            background: color-mix(in srgb, var(--color-primary) 8%, transparent);
         }
 
-        .print-section {
-            margin-bottom: 25px;
+        .report-btn svg {
+            width: 17px;
+            height: 17px;
+            flex-shrink: 0;
+        }
+
+        .report-btn:focus-visible,
+        .report-main-link:focus-visible {
+            outline: 3px solid color-mix(in srgb, var(--color-primary) 35%, transparent);
+            outline-offset: 2px;
+        }
+
+        /* CARD */
+
+        .report-card {
+            min-width: 0;
+            overflow: hidden;
+            background: var(--color-base-100);
+            border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+            border-radius: 15px;
+        }
+
+        .report-section-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 39px;
+            height: 39px;
+            flex-shrink: 0;
+            border-radius: 11px;
+            color: var(--color-primary);
+            background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+        }
+
+        .report-section-icon svg {
+            width: 19px;
+            height: 19px;
+        }
+
+        /* INFORMASI ARSIP */
+
+        .report-archive-info {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+
+        .report-archive-info-content {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .report-archive-info h2 {
+            margin-top: 3px;
+            font-size: .95rem;
+            font-weight: 750;
+            overflow-wrap: anywhere;
+        }
+
+        .report-archive-info p {
+            margin-top: 5px;
+            font-size: .78rem;
+            opacity: .65;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .report-info-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .report-info-row svg {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+        }
+
+        /* KATEGORI */
+
+        .report-category-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 12px;
+        }
+
+        .report-category-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 10px;
+            border-radius: 7px;
+            background: color-mix(in srgb, var(--color-primary) 9%, transparent);
+            color: var(--color-primary);
+            font-size: .76rem;
+            font-weight: 650;
+        }
+
+        .report-category-item svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* PERIODE */
+
+        .report-period {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .report-period-heading {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+
+        .report-period h2 {
+            margin: 0;
+            font-size: 1.02rem;
+            font-weight: 750;
+        }
+
+        .report-period p {
+            margin-top: 4px;
+            font-size: .8rem;
+            opacity: .6;
+        }
+
+        .report-period-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: color-mix(in srgb, var(--color-primary) 9%, transparent);
+            color: var(--color-primary);
+            font-size: .8rem;
+            font-weight: 700;
+        }
+
+        .report-period-label svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* PANEL CETAK */
+
+        .report-ready {
+            padding: 35px 20px;
+            text-align: center;
+        }
+
+        .report-ready-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 58px;
+            height: 58px;
+            margin: 0 auto;
+            border-radius: 16px;
+            background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+            color: var(--color-primary);
+        }
+
+        .report-ready-icon svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .report-ready h2 {
+            margin-top: 15px;
+            font-size: 1.05rem;
+            font-weight: 800;
+        }
+
+        .report-ready p {
+            max-width: 480px;
+            margin: 8px auto 0;
+            font-size: .83rem;
+            line-height: 1.6;
+            opacity: .65;
         }
 
         .laporan-print {
             display: none;
         }
 
-        @media (max-width: 640px) {
-            .report-action {
-                flex: 1;
-                padding: 10px 13px;
+        /* RESPONSIVE TABLET DAN MOBILE */
+
+        @media (max-width: 768px) {
+            .report-header {
+                align-items: flex-start;
+                flex-direction: column;
+                margin-bottom: 17px;
             }
 
-            .report-tab {
-                font-size: 12px;
-                padding: 9px 11px;
+            .report-heading {
+                width: 100%;
+                gap: 11px;
+            }
+
+            .report-actions {
+                width: 100%;
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+            }
+
+            .report-actions .report-btn {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .report-main-nav {
+                gap: 6px;
+                padding: 6px;
+                margin-bottom: 17px;
+            }
+
+            .report-main-link {
+                min-height: 46px;
+                padding: 9px 7px;
+                font-size: .78rem;
+            }
+
+            .report-archive-info {
+                padding: 14px;
+            }
+
+            .report-period {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .report-period-label {
+                max-width: 100%;
+                overflow-wrap: anywhere;
+            }
+
+            .report-ready {
+                padding: 28px 16px;
             }
         }
+
+        @media (max-width: 480px) {
+            .report-heading-icon {
+                width: 41px;
+                height: 41px;
+                border-radius: 10px;
+            }
+
+            .report-heading-icon svg {
+                width: 21px;
+                height: 21px;
+            }
+
+            .report-heading h1 {
+                font-size: 1.25rem;
+            }
+
+            .report-heading p {
+                font-size: .76rem;
+            }
+
+            .report-actions .report-btn {
+                min-height: 42px;
+                padding: 8px 5px;
+                gap: 5px;
+                font-size: .73rem;
+            }
+
+            .report-actions .report-btn svg {
+                width: 15px;
+                height: 15px;
+            }
+
+            .report-main-link {
+                min-height: 44px;
+                font-size: .74rem;
+            }
+
+            .report-main-link svg {
+                width: 16px;
+                height: 16px;
+            }
+
+            .report-archive-info {
+                gap: 10px;
+                padding: 13px;
+            }
+
+            .report-section-icon {
+                width: 34px;
+                height: 34px;
+            }
+
+            .report-archive-info h2 {
+                font-size: .88rem;
+            }
+
+            .report-archive-info p {
+                font-size: .74rem;
+            }
+
+            .report-category-item {
+                font-size: .7rem;
+                padding: 6px 8px;
+            }
+
+            .report-period-heading {
+                align-items: flex-start;
+            }
+
+            .report-period h2 {
+                font-size: .95rem;
+            }
+
+            .report-period p {
+                font-size: .74rem;
+            }
+
+            .report-ready p {
+                font-size: .78rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .report-heading h1 {
+                font-size: 1.15rem;
+            }
+
+            .report-heading p {
+                font-size: .7rem;
+            }
+
+            .report-actions .report-btn {
+                font-size: .68rem;
+            }
+
+            .report-main-link {
+                font-size: .7rem;
+            }
+
+            .report-archive-info {
+                padding: 11px;
+            }
+        }
+
+        /* CETAK */
 
         @media print {
             @page {
@@ -209,10 +751,20 @@
 
             html,
             body {
-                background: white !important;
-                color: black !important;
+                width: 100% !important;
                 margin: 0 !important;
                 padding: 0 !important;
+                background: #fff !important;
+                color: #000 !important;
+            }
+
+            body * {
+                visibility: hidden !important;
+            }
+
+            .laporan-print,
+            .laporan-print * {
+                visibility: visible !important;
             }
 
             .no-print,
@@ -224,57 +776,54 @@
 
             .laporan-print {
                 display: block !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                background: white !important;
-                color: black !important;
+                position: absolute !important;
+                top: 0 !important;
+                left: 0 !important;
                 width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
+                color: #000 !important;
+                font-family: Arial, sans-serif !important;
             }
 
             .print-header {
                 text-align: center;
-                margin-bottom: 14px;
+                margin-bottom: 16px;
                 padding-bottom: 10px;
                 border-bottom: 2px solid #222;
-                color: #000;
             }
 
             .print-header h1 {
+                margin: 0 0 4px;
                 font-size: 17px;
                 font-weight: 800;
-                letter-spacing: .5px;
-                margin: 0 0 2px;
             }
 
-            .kop-subtitle {
-                font-size: 10px;
-                margin: 0 0 8px;
-            }
-
-            .kop-detail {
+            .print-header p {
+                margin: 2px 0;
                 font-size: 9px;
+            }
+
+            .print-info {
+                margin-top: 9px;
                 text-align: left;
-            }
-
-            .kop-detail p {
-                margin: 0;
-                line-height: 1.5;
-            }
-
-            .kop-detail strong {
-                font-weight: 700;
+                font-size: 9px;
+                line-height: 1.6;
             }
 
             .print-section {
                 margin-bottom: 20px;
                 break-inside: auto;
+                page-break-inside: auto;
             }
 
             .print-section h2 {
+                margin: 0 0 7px;
                 font-size: 12px;
                 font-weight: bold;
-                margin-bottom: 7px;
                 break-after: avoid;
+                page-break-after: avoid;
             }
 
             .print-table {
@@ -285,14 +834,14 @@
 
             .print-table th,
             .print-table td {
-                border: 1px solid #777;
                 padding: 5px 6px;
+                border: 1px solid #777;
                 text-align: left;
                 color: #000 !important;
             }
 
             .print-table th {
-                background: #eeeeee !important;
+                background: #eee !important;
                 font-weight: bold;
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
@@ -304,330 +853,174 @@
 
             .print-table tr {
                 break-inside: avoid;
+                page-break-inside: avoid;
             }
 
             .print-signature {
-                margin-top: 28px;
+                margin-top: 30px;
                 text-align: right;
                 font-size: 10px;
                 break-inside: avoid;
-                color: #000;
+                page-break-inside: avoid;
             }
 
-            .print-signature .signature-space {
+            .signature-space {
                 margin-top: 48px;
             }
         }
     </style>
 
-    <div class="space-y-6">
+    <div class="report-page">
 
         {{-- HEADER --}}
-        <div class="no-print flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-            <div>
-                <div class="flex items-center gap-3 mb-3">
-                    <img
-                        src="{{ asset('logo.png') }}"
-                        alt="Logo Sinar Darma Motor"
-                        class="w-10 h-10 object-contain"
-                        onerror="this.style.display='none'"
-                    >
 
-                    <span class="text-xs font-bold uppercase tracking-wider text-primary">
-                        Sinar Darma Motor
-                    </span>
+        <div class="report-header no-print">
+            <div class="report-heading">
+                <div class="report-heading-icon">
+                    {!! $iconSvg('file') !!}
                 </div>
 
-                <h1 class="text-2xl font-bold text-base-content">
-                    Cetak Laporan Inventori
-                </h1>
-
-                <p class="text-sm text-base-content/60 mt-1">
-                    Atur periode dan jenis laporan sebelum mencetak.
-                </p>
+                <div class="report-heading-text">
+                    <h1>Cetak Arsip Laporan</h1>
+                    <p>Cetak kembali laporan berdasarkan data yang telah tersimpan.</p>
+                </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-3">
-                <a href="{{ $urlMode('laporan') }}"
-                    class="report-action report-action-secondary">
+            <div class="report-actions">
+                <a href="{{ route('laporan.arsip.show', $arsip->id_laporan) }}"
+                   class="report-btn">
+                    {!! $iconSvg('back') !!}
+                    Kembali
+                </a>
 
-                    <svg viewBox="0 0 24 24">
-                        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-                        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-                        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-                        <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-                    </svg>
+                <button type="button"
+                        onclick="window.print()"
+                        class="report-btn report-btn-primary">
+                    {!! $iconSvg('print') !!}
+                    Cetak Laporan
+                </button>
+            </div>
+        </div>
 
+        {{-- NAVIGASI UTAMA BERDASARKAN ROLE --}}
+
+        <nav class="report-main-nav no-print {{ $rolePemilik ? 'single-nav' : '' }}">
+
+            @if($roleGudang)
+                <a href="{{ $urlLaporan }}"
+                   class="report-main-link">
+                    {!! $iconSvg('chart') !!}
                     <span>Laporan</span>
                 </a>
+            @endif
 
-                <a href="{{ $urlMode('cetak') }}"
-                    class="report-action report-action-primary">
-                    <svg viewBox="0 0 24 24">
-                        <polyline points="6 9 6 2 18 2 18 9"></polyline>
-                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-                        <rect x="6" y="14" width="12" height="8"></rect>
-                        <path d="M18 12h.01"></path>
-                    </svg>
-                    <span>Cetak Laporan</span>
-                </a>
-            </div>
-        </div>
-
-        {{-- FILTER PERIODE --}}
-        <div class="report-card no-print">
-            <div class="p-4 md:p-5">
-
-                <form action="{{ route('laporan.index') }}" method="GET">
-
-                    <input type="hidden" name="mode" value="cetak">
-                    <input type="hidden" name="jenis" value="{{ $jenis }}">
-
-                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 items-end">
-
-                        {{-- KATEGORI PERIODE --}}
-                        <div>
-                            <label for="periode"
-                                class="block text-xs font-semibold mb-1.5 text-base-content/70">
-                                Kategori Periode
-                            </label>
-
-                            <select name="periode" id="periode"
-                                class="select select-bordered select-sm w-full">
-
-                                <option value="bulanan" @selected($periode === 'bulanan')>
-                                    Bulanan
-                                </option>
-
-                                <option value="tahunan" @selected($periode === 'tahunan')>
-                                    Tahunan
-                                </option>
-                            </select>
-                        </div>
-
-                        {{-- TAHUN --}}
-                        <div>
-                            <label for="tahun"
-                                class="block text-xs font-semibold mb-1.5 text-base-content/70">
-                                Tahun
-                            </label>
-
-                            <select name="tahun" id="tahun"
-                                class="select select-bordered select-sm w-full">
-
-                                @foreach ($daftarTahun as $tahunPilihan)
-                                    <option value="{{ $tahunPilihan }}"
-                                        @selected($tahun == $tahunPilihan)>
-                                        {{ $tahunPilihan }}
-                                    </option>
-                                @endforeach
-
-                            </select>
-                        </div>
-
-                        {{-- BULAN --}}
-                        <div id="filter-bulan">
-                            <label for="bulan"
-                                class="block text-xs font-semibold mb-1.5 text-base-content/70">
-                                Bulan
-                            </label>
-
-                            <select name="bulan" id="bulan"
-                                class="select select-bordered select-sm w-full">
-
-                                @foreach ($namaBulan as $angka => $nama)
-                                    <option value="{{ $angka }}"
-                                        @selected($bulan == $angka)>
-                                        {{ $nama }}
-                                    </option>
-                                @endforeach
-
-                            </select>
-                        </div>
-
-                        {{-- FILTER --}}
-                        <div>
-                            <button type="submit"
-                                class="btn btn-primary btn-sm w-full">
-
-                                <svg viewBox="0 0 24 24"
-                                    class="w-4 h-4"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round">
-
-                                    <path d="M4 5h16"></path>
-                                    <path d="M7 12h10"></path>
-                                    <path d="M10 19h4"></path>
-                                </svg>
-
-                                Filter
-                            </button>
-                        </div>
-
-                    </div>
-
-                </form>
-
-                {{-- PERIODE AKTIF --}}
-                <div class="mt-3 pt-3 border-t border-base-300 flex items-center justify-between gap-2">
-                    <span class="text-xs text-base-content/60">
-                        Periode aktif
-                    </span>
-
-                    <span class="badge badge-primary badge-outline text-xs">
-                        {{ $periodeLaporan }}
-                    </span>
-                </div>
-
-            </div>
-        </div>
-
-        {{-- NAVIGASI KATEGORI --}}
-        <div class="no-print flex flex-wrap gap-2">
-
-            <a href="{{ $urlJenisCetak('semua') }}"
-                class="report-tab {{ $jenis === 'semua' ? 'active' : '' }}">
-
-                <svg viewBox="0 0 24 24">
-                    <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-                    <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-                    <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-                    <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-                </svg>
-
-                Seluruh Laporan
+            <a href="{{ $urlArsip }}"
+               class="report-main-link active">
+                {!! $iconSvg('archive') !!}
+                <span>Arsip Laporan</span>
             </a>
 
-            <a href="{{ $urlJenisCetak('masuk') }}"
-                class="report-tab {{ $jenis === 'masuk' ? 'active' : '' }}">
+        </nav>
 
-                <svg viewBox="0 0 24 24">
-                    <path d="M12 3v12"></path>
-                    <path d="m7 10 5 5 5-5"></path>
-                    <path d="M5 17v3h14v-3"></path>
-                </svg>
+        {{-- INFORMASI ARSIP --}}
 
-                Barang Masuk
-            </a>
-
-            <a href="{{ $urlJenisCetak('keluar') }}"
-                class="report-tab {{ $jenis === 'keluar' ? 'active' : '' }}">
-
-                <svg viewBox="0 0 24 24">
-                    <path d="M12 15V3"></path>
-                    <path d="m7 8 5-5 5 5"></path>
-                    <path d="M5 17v3h14v-3"></path>
-                </svg>
-
-                Barang Keluar
-            </a>
-
-            <a href="{{ $urlJenisCetak('terlaris') }}"
-                class="report-tab {{ $jenis === 'terlaris' ? 'active' : '' }}">
-
-                <svg viewBox="0 0 24 24">
-                    <path d="M12 22c4.5 0 8-3.5 8-8 0-3-2-5-4-7-1 3-3 4-3 4 0-4-2-7-5-9 0 5-4 8-4 12 0 4.5 3.5 8 8 8Z"></path>
-                </svg>
-
-                Barang Terlaris
-            </a>
-
-            <a href="{{ $urlJenisCetak('supplier') }}"
-                class="report-tab {{ $jenis === 'supplier' ? 'active' : '' }}">
-
-                <svg viewBox="0 0 24 24">
-                    <path d="M20 12V7H4v10h16v-5"></path>
-                    <path d="M4 7l8-4 8 4"></path>
-                    <path d="M12 13h.01"></path>
-                </svg>
-
-                Supplier Termurah
-            </a>
-
-            <a href="{{ $urlJenisCetak('stok') }}"
-                class="report-tab {{ $jenis === 'stok' ? 'active' : '' }}">
-
-                <svg viewBox="0 0 24 24">
-                    <path d="m3 8 9-5 9 5-9 5-9-5Z"></path>
-                    <path d="M3 8v9l9 5 9-5V8"></path>
-                    <path d="M12 13v9"></path>
-                </svg>
-
-                Stok Akhir
-            </a>
-
-        </div>
-
-        {{-- RINGKASAN PERIODE --}}
-        <div class="no-print report-card p-5">
-            <div class="flex items-center gap-3">
-
-                <span class="report-icon">
-                    <svg viewBox="0 0 24 24">
-                        <rect x="3" y="4" width="18" height="18" rx="2"></rect>
-                        <path d="M16 2v4M8 2v4M3 10h18"></path>
-                    </svg>
-                </span>
-
-                <div>
-                    <p class="text-sm text-base-content/60">
-                        Periode laporan
-                    </p>
-
-                    <h2 class="font-bold">
-                        {{ $periodeLaporan }}
-                    </h2>
-                </div>
-
+        <section class="report-card report-archive-info no-print">
+            <div class="report-section-icon">
+                {!! $iconSvg('file') !!}
             </div>
 
-            <div class="divider my-3"></div>
+            <div class="report-archive-info-content">
+                <p class="report-muted text-xs">Arsip laporan tersimpan</p>
 
-            <p class="text-sm text-base-content/60">
-                Jenis laporan:
+                <h2>{{ $arsip->nama_laporan }}</h2>
 
-                <span class="font-semibold text-base-content">
-                    {{ $namaKategori[$jenis] ?? 'Seluruh Laporan' }}
-                </span>
-            </p>
-        </div>
-
-        {{-- AREA LAPORAN --}}
-        <div class="laporan-print bg-white text-black p-4">
-
-            {{-- KOP LAPORAN --}}
-            <div class="print-header">
-                <h1>SINAR DARMA MOTOR KM 5</h1>
-
-                <p class="kop-subtitle">
-                    Laporan Pencatatan Barang Masuk dan Keluar
+                <p class="report-info-row">
+                    {!! $iconSvg('calendar') !!}
+                    <span>Periode: {{ $periodeLaporan }}</span>
                 </p>
 
-                <div class="kop-detail">
+                <p>Dibuat oleh: {{ $namaPembuat }}</p>
+
+                <p>
+                    Disimpan:
+                    {{ $arsip->created_at?->translatedFormat('d F Y, H:i') ?? '-' }}
+                </p>
+
+                <div class="report-category-list">
+                    @forelse($jenisLaporanTersimpan as $jenisTersimpan)
+                        <span class="report-category-item">
+                            {!! $iconSvg('check') !!}
+                            {{ $namaKategori[$jenisTersimpan] }}
+                        </span>
+                    @empty
+                        <span class="report-category-item">
+                            Tidak ada kategori laporan
+                        </span>
+                    @endforelse
+                </div>
+            </div>
+        </section>
+
+        {{-- INFORMASI PERIODE --}}
+
+        <div class="report-period no-print">
+            <div class="report-period-heading">
+                <div class="report-section-icon">
+                    {!! $iconSvg('list') !!}
+                </div>
+
+                <div>
+                    <h2>Pratinjau Laporan</h2>
+                    <p>Data mengikuti kategori yang tersimpan dalam arsip.</p>
+                </div>
+            </div>
+
+            <div class="report-period-label">
+                {!! $iconSvg('calendar') !!}
+                {{ $periodeLaporan }}
+            </div>
+        </div>
+
+        {{-- AREA CETAK --}}
+
+        <div class="laporan-print">
+
+            {{-- KOP LAPORAN --}}
+
+            <div class="print-header">
+                <h1>SINAR DARMA MOTOR KM 5</h1>
+                <p>Laporan Pencatatan Barang Masuk dan Keluar</p>
+                <p>{{ $arsip->nama_laporan }}</p>
+
+                <div class="print-info">
                     <p>
-                        <strong>Periode Laporan:</strong>
-                        {{ $periodeLaporan }}
-
+                        <strong>Periode:</strong> {{ $periodeLaporan }}
                         &nbsp;&nbsp;
-
-                        <strong>Jenis Laporan:</strong>
-                        {{ $namaKategori[$jenis] ?? 'Seluruh Laporan' }}
-
+                        <strong>Kategori:</strong> {{ $daftarKategoriCetak ?: '-' }}
                         &nbsp;&nbsp;
+                        <strong>Tanggal Cetak:</strong> {{ $tanggalCetak }}
+                    </p>
 
-                        <strong>Tanggal Cetak:</strong>
-                        {{ $tanggalCetak }}
+                    @if($tanggalPeriode)
+                        <p>
+                            <strong>Rentang Tanggal:</strong>
+                            {{ $tanggalPeriode }}
+                        </p>
+                    @endif
+
+                    <p>
+                        <strong>Nomor Arsip:</strong> {{ $arsip->id_laporan }}
+                        &nbsp;&nbsp;
+                        <strong>Dibuat Oleh:</strong> {{ $namaPembuat }}
                     </p>
                 </div>
             </div>
 
             {{-- BARANG MASUK --}}
-            @if (in_array($jenis, ['semua', 'masuk']))
+
+            @if($tampilkanMasuk)
                 <div class="print-section">
-                    <h2>1. RIWAYAT BARANG MASUK</h2>
+                    <h2>RIWAYAT BARANG MASUK</h2>
 
                     <table class="print-table">
                         <thead>
@@ -644,20 +1037,32 @@
                         </thead>
 
                         <tbody>
-                            @forelse ($riwayatMasuk as $detail)
+                            @forelse($riwayatMasuk as $detail)
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
-                                    <td>{{ $detail->id_barang_masuk }}</td>
-                                    <td>{{ \Carbon\Carbon::parse($detail->tanggal)->format('d/m/Y') }}</td>
-                                    <td>{{ $detail->barang->nama_barang ?? '-' }}</td>
-                                    <td>{{ $detail->supplier->nama_supplier ?? '-' }}</td>
-                                    <td>{{ number_format($detail->jumlah) }}</td>
-                                    <td>Rp {{ number_format($detail->harga_satuan, 0, ',', '.') }}</td>
-                                    <td>Rp {{ number_format($detail->total_harga, 0, ',', '.') }}</td>
+                                    <td>{{ data_get($detail, 'id_barang_masuk', '-') }}</td>
+                                    <td>{{ $formatTanggal(data_get($detail, 'tanggal')) }}</td>
+                                    <td>{{ data_get($detail, 'barang.nama_barang', '-') }}</td>
+                                    <td>{{ data_get($detail, 'supplier.nama_supplier', '-') }}</td>
+                                    <td>
+                                        {{ number_format((float) data_get($detail, 'jumlah', 0), 0, ',', '.') }}
+                                        Unit
+                                    </td>
+                                    <td>{{ $formatRupiah(data_get($detail, 'harga_satuan', 0)) }}</td>
+                                    <td>
+                                        {{ $formatRupiah(
+                                            data_get(
+                                                $detail,
+                                                'total_harga',
+                                                (float) data_get($detail, 'jumlah', 0) *
+                                                (float) data_get($detail, 'harga_satuan', 0)
+                                            )
+                                        ) }}
+                                    </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8">
+                                    <td colspan="8" style="text-align:center">
                                         Tidak ada data barang masuk.
                                     </td>
                                 </tr>
@@ -668,9 +1073,10 @@
             @endif
 
             {{-- BARANG KELUAR --}}
-            @if (in_array($jenis, ['semua', 'keluar']))
+
+            @if($tampilkanKeluar)
                 <div class="print-section">
-                    <h2>2. RIWAYAT BARANG KELUAR</h2>
+                    <h2>RIWAYAT BARANG KELUAR</h2>
 
                     <table class="print-table">
                         <thead>
@@ -685,18 +1091,21 @@
                         </thead>
 
                         <tbody>
-                            @forelse ($riwayatKeluar as $detail)
+                            @forelse($riwayatKeluar as $detail)
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
-                                    <td>{{ $detail->id_barang_keluar }}</td>
-                                    <td>{{ \Carbon\Carbon::parse($detail->tanggal)->format('d/m/Y') }}</td>
-                                    <td>{{ $detail->barang->nama_barang ?? '-' }}</td>
-                                    <td>{{ number_format($detail->jumlah) }}</td>
-                                    <td>{{ $detail->keterangan ?? '-' }}</td>
+                                    <td>{{ data_get($detail, 'id_barang_keluar', '-') }}</td>
+                                    <td>{{ $formatTanggal(data_get($detail, 'tanggal')) }}</td>
+                                    <td>{{ data_get($detail, 'barang.nama_barang', '-') }}</td>
+                                    <td>
+                                        {{ number_format((float) data_get($detail, 'jumlah', 0), 0, ',', '.') }}
+                                        Unit
+                                    </td>
+                                    <td>{{ data_get($detail, 'keterangan', '-') }}</td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6">
+                                    <td colspan="6" style="text-align:center">
                                         Tidak ada data barang keluar.
                                     </td>
                                 </tr>
@@ -707,9 +1116,10 @@
             @endif
 
             {{-- BARANG TERLARIS --}}
-            @if (in_array($jenis, ['semua', 'terlaris']))
+
+            @if($tampilkanTerlaris)
                 <div class="print-section">
-                    <h2>3. BARANG TERLARIS</h2>
+                    <h2>BARANG TERLARIS</h2>
 
                     <table class="print-table">
                         <thead>
@@ -722,16 +1132,21 @@
                         </thead>
 
                         <tbody>
-                            @forelse ($barangTerlaris as $item)
+                            @forelse($barangTerlaris as $item)
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
-                                    <td>{{ $item->barang->nama_barang ?? '-' }}</td>
-                                    <td>{{ number_format($item->total_keluar) }}</td>
-                                    <td>{{ number_format($item->jumlah_transaksi) }}</td>
+                                    <td>{{ data_get($item, 'barang.nama_barang', '-') }}</td>
+                                    <td>
+                                        {{ number_format((float) data_get($item, 'total_keluar', 0), 0, ',', '.') }}
+                                        Unit
+                                    </td>
+                                    <td>
+                                        {{ number_format((int) data_get($item, 'jumlah_transaksi', 0), 0, ',', '.') }}
+                                    </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4">
+                                    <td colspan="4" style="text-align:center">
                                         Tidak ada data barang terlaris.
                                     </td>
                                 </tr>
@@ -741,10 +1156,11 @@
                 </div>
             @endif
 
-            {{-- SUPPLIER TERMURAH --}}
-            @if (in_array($jenis, ['semua', 'supplier']))
+            {{-- REKOMENDASI SUPPLIER --}}
+
+            @if($tampilkanSupplier)
                 <div class="print-section">
-                    <h2>4. SUPPLIER TERMURAH</h2>
+                    <h2>REKOMENDASI SUPPLIER</h2>
 
                     <table class="print-table">
                         <thead>
@@ -754,22 +1170,24 @@
                                 <th>Supplier</th>
                                 <th>Harga Terendah</th>
                                 <th>Rata-rata Harga</th>
+                                <th>Terakhir Masuk</th>
                             </tr>
                         </thead>
 
                         <tbody>
-                            @forelse ($rekomendasiSupplier as $item)
+                            @forelse($rekomendasiSupplier as $item)
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
-                                    <td>{{ $item->barang->nama_barang ?? '-' }}</td>
-                                    <td>{{ $item->supplier->nama_supplier ?? '-' }}</td>
-                                    <td>Rp {{ number_format($item->harga_terendah, 0, ',', '.') }}</td>
-                                    <td>Rp {{ number_format($item->rata_rata_harga, 0, ',', '.') }}</td>
+                                    <td>{{ data_get($item, 'barang.nama_barang', '-') }}</td>
+                                    <td>{{ data_get($item, 'supplier.nama_supplier', '-') }}</td>
+                                    <td>{{ $formatRupiah(data_get($item, 'harga_terendah', 0)) }}</td>
+                                    <td>{{ $formatRupiah(data_get($item, 'rata_rata_harga', 0)) }}</td>
+                                    <td>{{ $formatTanggal(data_get($item, 'terakhir_masuk')) }}</td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5">
-                                        Tidak ada data supplier termurah.
+                                    <td colspan="6" style="text-align:center">
+                                        Tidak ada data rekomendasi supplier.
                                     </td>
                                 </tr>
                             @endforelse
@@ -779,9 +1197,10 @@
             @endif
 
             {{-- STOK AKHIR --}}
-            @if (in_array($jenis, ['semua', 'stok']))
+
+            @if($tampilkanStok)
                 <div class="print-section">
-                    <h2>5. STOK AKHIR</h2>
+                    <h2>DATA STOK AKHIR BARANG</h2>
 
                     <table class="print-table">
                         <thead>
@@ -789,32 +1208,27 @@
                                 <th>No.</th>
                                 <th>Kode Barang</th>
                                 <th>Nama Barang</th>
+                                <th>Kategori</th>
                                 <th>Stok Akhir</th>
-                                <th>Status</th>
                             </tr>
                         </thead>
 
                         <tbody>
-                            @forelse ($stokAkhir as $barang)
+                            @forelse($stokAkhir as $barang)
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
-                                    <td>{{ $barang->id_barang }}</td>
-                                    <td>{{ $barang->nama_barang }}</td>
-                                    <td>{{ number_format($barang->stok) }}</td>
+                                    <td>{{ data_get($barang, 'id_barang', '-') }}</td>
+                                    <td>{{ data_get($barang, 'nama_barang', '-') }}</td>
+                                    <td>{{ data_get($barang, 'kategori', '-') }}</td>
                                     <td>
-                                        @if ($barang->stok <= 0)
-                                            Habis
-                                        @elseif ($barang->stok <= 5)
-                                            Menipis
-                                        @else
-                                            Tersedia
-                                        @endif
+                                        {{ number_format((float) data_get($barang, 'stok', 0), 0, ',', '.') }}
+                                        Unit
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5">
-                                        Tidak ada data stok barang.
+                                    <td colspan="5" style="text-align:center">
+                                        Tidak ada data stok akhir.
                                     </td>
                                 </tr>
                             @endforelse
@@ -823,78 +1237,94 @@
                 </div>
             @endif
 
+            {{-- RINGKASAN --}}
+
+            @if($tampilkanRingkasan)
+                <div class="print-section">
+                    <h2>RINGKASAN INVENTORI</h2>
+
+                    <table class="print-table">
+                        <tbody>
+                            <tr>
+                                <th>Total Barang Masuk</th>
+                                <td>
+                                    {{ number_format((float) data_get($ringkasan, 'total_masuk_unit', 0), 0, ',', '.') }}
+                                    Unit
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th>Total Nilai Pembelian</th>
+                                <td>
+                                    {{ $formatRupiah(data_get($ringkasan, 'total_masuk_nilai', 0)) }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th>Total Barang Keluar</th>
+                                <td>
+                                    {{ number_format((float) data_get($ringkasan, 'total_keluar_unit', 0), 0, ',', '.') }}
+                                    Unit
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th>Total Stok Akhir</th>
+                                <td>
+                                    {{ number_format((float) data_get($ringkasan, 'total_stok_akhir', 0), 0, ',', '.') }}
+                                    Unit
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+
             {{-- TANDA TANGAN --}}
+
             <div class="print-signature">
                 <p>Palembang, {{ $tanggalCetak }}</p>
-                <p class="signature-space">
-                    ( ........................................ )
-                </p>
+                <p class="signature-space">( ........................................ )</p>
                 <p>Pemilik Usaha</p>
             </div>
 
         </div>
 
-        {{-- PREVIEW --}}
-        <div class="no-print report-card">
-            <div class="p-6 md:p-10 flex flex-col items-center text-center">
+        {{-- PANEL CETAK --}}
 
-                <div class="report-icon !w-16 !h-16">
-                    <svg viewBox="0 0 24 24" style="width:28px;height:28px;">
-                        <polyline points="6 9 6 2 18 2 18 9"></polyline>
-                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-                        <rect x="6" y="14" width="12" height="8"></rect>
-                        <path d="M18 12h.01"></path>
-                    </svg>
+        <section class="report-card no-print">
+            <div class="report-ready">
+
+                <div class="report-ready-icon">
+                    {!! $iconSvg('print') !!}
                 </div>
 
-                <h2 class="text-lg font-bold mt-4">
-                    Laporan Siap Dicetak
-                </h2>
+                <h2>Laporan Siap Dicetak</h2>
 
-                <p class="text-sm text-base-content/60 max-w-md mt-2">
-                    Laporan telah disiapkan berdasarkan periode dan jenis laporan
-                    yang dipilih.
+                <p>
+                    Laporan ini berasal dari arsip yang telah disimpan.
+                    Data yang dicetak menggunakan snapshot saat laporan dibuat.
+                    Kategori yang ditampilkan tidak dapat diubah dari halaman cetak.
                 </p>
 
-                {{-- TOMBOL CETAK BAGIAN BAWAH --}}
-                <button
-                    type="button"
-                    onclick="window.print()"
-                    class="report-action report-action-primary mt-4">
-
-                    <svg viewBox="0 0 24 24">
-                        <polyline points="6 9 6 2 18 2 18 9"></polyline>
-                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-                        <rect x="6" y="14" width="12" height="8"></rect>
-                        <path d="M18 12h.01"></path>
-                    </svg>
-
-                    Cetak Laporan
+                <button type="button"
+                        onclick="window.print()"
+                        class="report-btn report-btn-primary"
+                        style="margin-top:20px;">
+                    {!! $iconSvg('print') !!}
+                    Cetak / Simpan sebagai PDF
                 </button>
 
+                <div style="margin-top:12px;">
+                    <a href="{{ route('laporan.arsip.show', $arsip->id_laporan) }}"
+                       class="report-btn">
+                        {!! $iconSvg('back') !!}
+                        Kembali ke Detail Arsip
+                    </a>
+                </div>
+
             </div>
-        </div>
+        </section>
 
     </div>
-
-    {{-- JAVASCRIPT FILTER PERIODE --}}
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const periodeSelect = document.getElementById('periode');
-            const filterBulan = document.getElementById('filter-bulan');
-            const bulanSelect = document.getElementById('bulan');
-
-            function aturFilterPeriode() {
-                const tahunan = periodeSelect.value === 'tahunan';
-
-                filterBulan.classList.toggle('hidden', tahunan);
-                bulanSelect.disabled = tahunan;
-            }
-
-            periodeSelect.addEventListener('change', aturFilterPeriode);
-
-            aturFilterPeriode();
-        });
-    </script>
-
 </x-layout>

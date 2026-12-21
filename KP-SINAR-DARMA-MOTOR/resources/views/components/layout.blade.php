@@ -407,6 +407,18 @@
     $inisial = mb_strtoupper($inisial);
 
     $rolePengguna = $user->role ?? '-';
+
+    // Pemeriksaan role pengguna.
+    $isGudang = $user && $user->role === 'Gudang';
+    $isPemilik = $user && $user->role === 'Pemilik';
+
+    // Status menu berdasarkan halaman.
+    $menuLaporanGudangAktif = $isGudang && request()->routeIs(
+        'laporan.index',
+        'laporan.store'
+    );
+
+    $menuArsipAktif = request()->routeIs('laporan.arsip.*');
 @endphp
 
 <div class="drawer lg:drawer-open">
@@ -433,7 +445,7 @@
                     drawer.checked = true;
                 }
             } catch (error) {
-                console.error('Gagal memulihkan sidebar:', error);
+                drawer.checked = false;
             }
 
             drawer.addEventListener('change', function () {
@@ -614,7 +626,11 @@
                     </a>
                 </li>
 
-                @if($user && $user->role === 'Gudang')
+                {{-- =====================================================
+                     MENU GUDANG
+                ====================================================== --}}
+
+                @if($isGudang)
 
                     {{-- DATA MASTER --}}
                     <li class="menu-title mt-3">
@@ -718,22 +734,18 @@
                         </a>
                     </li>
 
-                @endif
-
-                @if($user && $user->role === 'Pemilik')
-
-                    {{-- ADMINISTRASI --}}
+                    {{-- LAPORAN GUDANG --}}
                     <li class="menu-title mt-3">
-                        <span>ADMINISTRASI</span>
+                        <span>LAPORAN</span>
                     </li>
 
-                    {{-- LAPORAN --}}
+                    {{-- MENU LAPORAN: KHUSUS GUDANG --}}
                     <li>
                         <a
                             href="{{ route('laporan.index') }}"
                             @class([
                                 'sidebar-menu-link',
-                                'active' => request()->routeIs('laporan.*'),
+                                'active' => $menuLaporanGudangAktif,
                             ])
                         >
                             <svg xmlns="http://www.w3.org/2000/svg"
@@ -747,6 +759,65 @@
                                     d="M9 17v-6m3 6V7m3 10v-3m-9 6h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                             </svg>
                             Laporan
+                        </a>
+                    </li>
+
+                    {{-- ARSIP LAPORAN GUDANG --}}
+                    <li>
+                        <a
+                            href="{{ route('laporan.arsip.index') }}"
+                            @class([
+                                'sidebar-menu-link',
+                                'active' => $menuArsipAktif,
+                            ])
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                class="h-5 w-5"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                stroke-width="1.8">
+                                <path stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M4 4h16v4H4zM5 8v12h14V8M9 12h6m-6 4h6"/>
+                            </svg>
+                            Arsip Laporan
+                        </a>
+                    </li>
+
+                @endif
+
+                {{-- =====================================================
+                     MENU PEMILIK
+                ====================================================== --}}
+
+                @if($isPemilik)
+
+                    {{-- ADMINISTRASI --}}
+                    <li class="menu-title mt-3">
+                        <span>ADMINISTRASI</span>
+                    </li>
+
+                    {{-- ARSIP LAPORAN PEMILIK --}}
+                    <li>
+                        <a
+                            href="{{ route('laporan.arsip.index') }}"
+                            @class([
+                                'sidebar-menu-link',
+                                'active' => $menuArsipAktif,
+                            ])
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                class="h-5 w-5"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                stroke-width="1.8">
+                                <path stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M4 4h16v4H4zM5 8v12h14V8M9 12h6m-6 4h6"/>
+                            </svg>
+                            Arsip Laporan
                         </a>
                     </li>
 
@@ -857,7 +928,6 @@
 
     <div class="modal-box max-w-sm rounded-2xl p-6">
 
-        {{-- IKON LOGOUT --}}
         <div class="mb-4 flex justify-center">
             <div class="flex h-16 w-16 items-center justify-center rounded-full bg-error/10 text-error">
 
@@ -875,7 +945,6 @@
             </div>
         </div>
 
-        {{-- JUDUL DAN DESKRIPSI --}}
         <div class="text-center">
 
             <h3 class="text-lg font-bold text-base-content">
@@ -888,10 +957,8 @@
 
         </div>
 
-        {{-- TOMBOL KONFIRMASI --}}
         <div class="mt-6 flex gap-3">
 
-            {{-- BATAL --}}
             <form method="dialog" class="flex-1">
                 <button
                     type="submit"
@@ -901,7 +968,6 @@
                 </button>
             </form>
 
-            {{-- YA, KELUAR --}}
             <form
                 action="{{ route('logout') }}"
                 method="POST"
@@ -921,7 +987,6 @@
 
     </div>
 
-    {{-- BACKDROP MODAL --}}
     <form method="dialog" class="modal-backdrop">
         <button type="submit" aria-label="Tutup modal">
             Tutup

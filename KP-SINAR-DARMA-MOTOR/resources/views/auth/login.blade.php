@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0f172a">
 
-    <title>Sinar Darma Motor KM 5</title>
+    <title>Masuk - Sinar Darma Motor</title>
     <link rel="icon" type="image/png" href="{{ asset('logo.png') }}">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -67,7 +67,7 @@
             transform: scale(.99);
         }
 
-        /* Desktop */
+        /* Tampilan Desktop */
         @media (min-width: 1024px) {
             html, body {
                 width: 100%;
@@ -236,7 +236,7 @@
             }
         }
 
-        /* Mobile dan Tablet */
+        /* Tampilan Mobile dan Tablet */
         @media (max-width: 1023px) {
             html, body {
                 width: 100%;
@@ -277,7 +277,6 @@
                 overflow: hidden;
             }
 
-            /* Logo Mobile */
             .mobile-logo {
                 margin-bottom: 18px !important;
                 gap: 10px;
@@ -302,7 +301,6 @@
                 font-size: 10px;
             }
 
-            /* Heading */
             .desktop-heading {
                 margin-bottom: 17px;
             }
@@ -324,7 +322,6 @@
                 margin-top: 7px;
             }
 
-            /* Alert */
             .desktop-alert {
                 padding: 9px 11px;
                 margin-bottom: 12px;
@@ -334,7 +331,6 @@
                 font-size: 11px;
             }
 
-            /* Form */
             .desktop-form {
                 gap: 12px;
             }
@@ -357,7 +353,6 @@
                 border-radius: 10px;
             }
 
-            /* Security */
             .desktop-security {
                 margin-top: 13px;
                 padding: 9px 10px;
@@ -380,7 +375,6 @@
                 margin-top: 3px;
             }
 
-            /* Footer */
             .desktop-footer {
                 flex-shrink: 0;
                 margin: 0;
@@ -563,7 +557,7 @@
 
     <div class="desktop-card w-full max-w-6xl bg-white rounded-3xl overflow-hidden shadow-2xl shadow-slate-300/50 border border-white grid grid-cols-1 lg:grid-cols-2">
 
-        <!-- PANEL BRANDING -->
+        <!-- PANEL IDENTITAS APLIKASI -->
         <section class="desktop-brand brand-background relative hidden lg:flex flex-col justify-between text-white">
 
             <!-- Dekorasi -->
@@ -598,29 +592,30 @@
                 </div>
             </div>
 
-            <!-- Konten Branding -->
+            <!-- Konten Identitas -->
             <div class="desktop-brand-content">
 
                 <div class="brand-pill inline-flex items-center gap-2 px-3 py-2 rounded-full glass-card text-xs text-blue-100 mb-5">
                     <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    INVENTORY MANAGEMENT SYSTEM
+                    SISTEM MANAJEMEN PERSEDIAAN
                 </div>
 
                 <h2 class="desktop-brand-title font-extrabold tracking-tight">
-                    Manage Your
-                    <span class="text-blue-300">Inventory.</span>
+                    Kelola
+                    <span class="text-blue-300">Persediaan Anda.</span>
                     <br>
-                    Move Your
-                    <span class="text-blue-300">Business.</span>
+                    Kembangkan
+                    <span class="text-blue-300">Usaha Anda.</span>
                 </h2>
 
                 <p class="desktop-brand-description text-blue-100/80 mt-4 max-w-md">
                     Kelola persediaan suku cadang dan berbagai kebutuhan kendaraan dengan lebih terstruktur. Catat setiap transaksi dan pantau stok barang dalam satu sistem.
                 </p>
 
-                <!-- Fitur -->
+                <!-- Fitur Sistem -->
                 <div class="desktop-features">
 
+                    <!-- Barang Masuk -->
                     <div class="desktop-feature glass-card rounded-xl">
                         <div class="desktop-feature-icon rounded-lg bg-blue-400/20 flex items-center justify-center">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5"
@@ -632,6 +627,7 @@
                         <p class="text-xs text-blue-200 mt-1">Pencatatan penerimaan barang.</p>
                     </div>
 
+                    <!-- Barang Keluar -->
                     <div class="desktop-feature glass-card rounded-xl">
                         <div class="desktop-feature-icon rounded-lg bg-blue-400/20 flex items-center justify-center">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5"
@@ -643,6 +639,7 @@
                         <p class="text-xs text-blue-200 mt-1">Pencatatan pengeluaran barang.</p>
                     </div>
 
+                    <!-- Monitoring Stok -->
                     <div class="desktop-feature glass-card rounded-xl">
                         <div class="desktop-feature-icon rounded-lg bg-blue-400/20 flex items-center justify-center">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5"
@@ -650,10 +647,11 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M18 17V9m-5 8V5m-5 12v-5" />
                             </svg>
                         </div>
-                        <p class="font-semibold text-sm">Monitoring Stok</p>
+                        <p class="font-semibold text-sm">Pemantauan Stok</p>
                         <p class="text-xs text-blue-200 mt-1">Pantau persediaan barang.</p>
                     </div>
 
+                    <!-- Laporan -->
                     <div class="desktop-feature glass-card rounded-xl">
                         <div class="desktop-feature-icon rounded-lg bg-blue-400/20 flex items-center justify-center">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5"
@@ -678,7 +676,7 @@
 
         </section>
 
-        <!-- PANEL LOGIN -->
+        <!-- PANEL MASUK -->
         <section class="desktop-login flex flex-col justify-center p-6 sm:p-10 lg:p-10 xl:p-14">
 
             <!-- Logo Mobile -->
@@ -705,19 +703,19 @@
             <div class="desktop-heading mb-7">
                 <div class="inline-flex items-center gap-2 text-blue-700 bg-blue-50 rounded-full px-3 py-1.5 text-xs font-semibold mb-4">
                     <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
-                    ACCOUNT LOGIN
+                    AKSES PENGGUNA
                 </div>
 
                 <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                    Welcome Back!
+                    Selamat Datang 👋
                 </h2>
 
                 <p class="text-sm text-slate-500 mt-3 leading-relaxed">
-                    Masuk ke akun Anda untuk mulai mengelola persediaan barang.
+                    Silakan masuk ke akun Anda untuk mulai mengelola persediaan barang.
                 </p>
             </div>
 
-            <!-- Error -->
+            <!-- Pesan Kesalahan -->
             @if ($errors->any())
                 <div role="alert" class="desktop-alert flex gap-3 p-3 mb-4 rounded-xl bg-red-50 border border-red-200 text-red-700">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0"
@@ -726,13 +724,13 @@
                             d="M12 9v4m0 4h.01M10.3 3.86L1.82 18a2 2 0 001.7 3h16.96a2 2 0 001.7-3L13.7 3.86a2 2 0 00-3.4 0z" />
                     </svg>
                     <div class="text-sm">
-                        <p class="font-bold">Login gagal</p>
+                        <p class="font-bold">Gagal Masuk</p>
                         <p class="mt-1">{{ $errors->first() }}</p>
                     </div>
                 </div>
             @endif
 
-            <!-- Berhasil -->
+            <!-- Pesan Berhasil -->
             @if (session('status'))
                 <div role="alert" class="desktop-alert flex gap-3 p-3 mb-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0"
@@ -743,14 +741,14 @@
                 </div>
             @endif
 
-            <!-- Form -->
+            <!-- Form Masuk -->
             <form action="{{ route('login.submit') }}" method="POST" class="desktop-form flex flex-col space-y-5">
                 @csrf
 
-                <!-- Username -->
+                <!-- Nama Pengguna -->
                 <div>
                     <label for="username" class="block text-sm font-bold text-slate-700 mb-2">
-                        Username
+                        Nama Pengguna
                     </label>
 
                     <div class="relative">
@@ -767,7 +765,7 @@
                             id="username"
                             name="username"
                             value="{{ old('username') }}"
-                            placeholder="Masukkan username Anda"
+                            placeholder="Masukkan nama pengguna Anda"
                             autocomplete="username"
                             class="input-login w-full h-12 pl-12 pr-4 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm"
                             required
@@ -776,10 +774,10 @@
                     </div>
                 </div>
 
-                <!-- Password -->
+                <!-- Kata Sandi -->
                 <div>
                     <label for="password" class="block text-sm font-bold text-slate-700 mb-2">
-                        Password
+                        Kata Sandi
                     </label>
 
                     <div class="relative">
@@ -795,7 +793,7 @@
                             type="password"
                             id="password"
                             name="password"
-                            placeholder="Masukkan password Anda"
+                            placeholder="Masukkan kata sandi Anda"
                             autocomplete="current-password"
                             class="input-login w-full h-12 pl-12 pr-14 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm"
                             required
@@ -805,7 +803,7 @@
                             type="button"
                             id="togglePassword"
                             class="absolute inset-y-0 right-0 px-4 flex items-center text-slate-400 hover:text-blue-700"
-                            aria-label="Tampilkan password"
+                            aria-label="Tampilkan kata sandi"
                         >
                             <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg"
                                 class="w-5 h-5" fill="none"
@@ -818,7 +816,7 @@
                     </div>
                 </div>
 
-                <!-- Tombol -->
+                <!-- Tombol Masuk -->
                 <button
                     type="submit"
                     class="login-button w-full h-12 mt-2 rounded-xl bg-gradient-to-r from-blue-700 to-blue-600 hover:from-blue-800 hover:to-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-200 flex items-center justify-center gap-2"
@@ -833,7 +831,7 @@
                 </button>
             </form>
 
-            <!-- Security -->
+            <!-- Informasi Keamanan -->
             <div class="desktop-security mt-6 flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-blue-600 shrink-0"
                     fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
@@ -848,7 +846,7 @@
                     </p>
                     <p class="text-xs text-slate-500 mt-1 leading-relaxed">
                         Gunakan akun yang telah diberikan administrator.
-                        Jangan bagikan informasi login kepada orang lain.
+                        Jangan bagikan informasi masuk kepada orang lain.
                     </p>
                 </div>
             </div>
@@ -856,10 +854,10 @@
         </section>
     </div>
 
-    <!-- COPYRIGHT -->
+    <!-- Hak Cipta -->
     <footer class="desktop-footer w-full max-w-6xl text-center px-3">
         <p class="text-xs text-slate-500">
-            © {{ date('Y') }} Sinar Darma Motor KM 5. All rights reserved.
+            © {{ date('Y') }} Sinar Darma Motor. Hak cipta dilindungi.
         </p>
         <p class="text-[11px] text-slate-400 mt-1">
             Sistem Pencatatan Barang Masuk & Keluar
@@ -881,7 +879,7 @@
 
             togglePassword.setAttribute(
                 'aria-label',
-                isHidden ? 'Sembunyikan password' : 'Tampilkan password'
+                isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'
             );
 
             eyeIcon.innerHTML = isHidden

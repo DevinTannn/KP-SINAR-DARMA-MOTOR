@@ -60,7 +60,9 @@
 
         {{-- Pencarian dan Filter --}}
         <div class="bg-base-100 border-2 border-base-300 rounded-2xl shadow-sm p-3 sm:p-5">
-            <form action="{{ route('barang-masuk.index') }}" method="GET"
+            <form id="form-filter-barang-masuk"
+                action="{{ route('barang-masuk.index') }}"
+                method="GET"
                 class="space-y-2 sm:space-y-0">
 
                 {{-- Tampilan Desktop --}}
@@ -207,7 +209,9 @@
                 <h2 class="font-semibold text-base sm:text-lg">
                     Riwayat Barang Masuk
                 </h2>
-                <p class="text-xs sm:text-sm text-base-content/60">
+
+                <p id="barang-masuk-description"
+                    class="text-xs sm:text-sm text-base-content/60">
                     @if (request('search') || request('tanggal'))
                         Menampilkan hasil pencarian barang masuk.
                     @else
@@ -216,13 +220,14 @@
                 </p>
             </div>
 
-            <span class="badge badge-primary badge-outline badge-sm shrink-0">
+            <span id="barang-masuk-count"
+                class="badge badge-primary badge-outline badge-sm shrink-0">
                 {{ $barangMasuks->total() }} Transaksi
             </span>
         </div>
 
         {{-- Tampilan Mobile --}}
-        <div class="md:hidden space-y-4">
+        <div id="barang-masuk-mobile-list" class="md:hidden space-y-4">
             @forelse ($barangMasuks as $item)
                 @php
                     $totalUnit = $item->details->sum('jumlah');
@@ -330,7 +335,6 @@
 
                     {{-- Aksi Mobile --}}
                     <div class="grid grid-cols-2 gap-2 pt-1">
-
                         <a href="{{ route('barang-masuk.show', $item->id_barang_masuk) }}"
                             class="btn btn-outline btn-primary btn-sm w-full">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4"
@@ -402,7 +406,6 @@
                             Stok barang akan disesuaikan setelah transaksi dihapus.
                         </p>
 
-                        {{-- Tombol Mobile --}}
                         <div class="grid grid-cols-2 gap-2 mt-4">
                             <form method="dialog">
                                 <button type="submit" class="btn btn-outline btn-primary btn-sm w-full">
@@ -455,7 +458,9 @@
         </div>
 
         {{-- Tampilan Desktop --}}
-        <div class="hidden md:block bg-base-100 rounded-2xl border-2 border-base-300 overflow-hidden shadow-sm">
+        <div id="barang-masuk-desktop-list"
+            class="hidden md:block bg-base-100 rounded-2xl border-2 border-base-300 overflow-hidden shadow-sm">
+
             <div class="overflow-x-auto">
                 <table class="table table-zebra table-sm w-full border-collapse">
                     <thead>
@@ -544,7 +549,6 @@
                                     Rp {{ number_format($totalPembelian, 0, ',', '.') }}
                                 </td>
 
-                                {{-- Aksi Desktop --}}
                                 <td class="align-top p-2">
                                     <div class="flex flex-col gap-1.5">
 
@@ -621,7 +625,6 @@
                                         Stok barang akan disesuaikan setelah transaksi dihapus.
                                     </p>
 
-                                    {{-- Tombol Desktop: Sejajar --}}
                                     <div class="flex items-center justify-end gap-2 mt-5">
                                         <form method="dialog">
                                             <button type="submit" class="btn btn-outline btn-primary btn-sm px-4">
@@ -663,66 +666,304 @@
             </div>
         </div>
 
-        {{-- Pagination Manual --}}
-        @if ($barangMasuks->hasPages())
-            <div class="bg-base-100 border-2 border-base-300 rounded-xl p-3 sm:p-4">
-                <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+        {{-- Pagination --}}
+        <div id="barang-masuk-pagination">
+            @if ($barangMasuks->hasPages())
+                <div class="bg-base-100 border-2 border-base-300 rounded-xl p-3 sm:p-4">
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
 
-                    <p class="text-xs sm:text-sm text-base-content/60 text-center sm:text-left">
-                        Menampilkan
-                        <span class="font-semibold text-base-content">
-                            {{ $barangMasuks->firstItem() ?? 0 }}
-                        </span>
-                        sampai
-                        <span class="font-semibold text-base-content">
-                            {{ $barangMasuks->lastItem() ?? 0 }}
-                        </span>
-                        dari
-                        <span class="font-semibold text-base-content">
-                            {{ $barangMasuks->total() }}
-                        </span>
-                        transaksi
-                    </p>
+                        <p class="text-xs sm:text-sm text-base-content/60 text-center sm:text-left">
+                            Menampilkan
+                            <span class="font-semibold text-base-content">
+                                {{ $barangMasuks->firstItem() ?? 0 }}
+                            </span>
+                            sampai
+                            <span class="font-semibold text-base-content">
+                                {{ $barangMasuks->lastItem() ?? 0 }}
+                            </span>
+                            dari
+                            <span class="font-semibold text-base-content">
+                                {{ $barangMasuks->total() }}
+                            </span>
+                            transaksi
+                        </p>
 
-                    <div class="flex items-center justify-center gap-1">
+                        <div class="flex items-center justify-center gap-1">
 
-                        @if ($barangMasuks->onFirstPage())
-                            <button type="button"
-                                class="btn btn-outline btn-sm btn-disabled"
-                                disabled>
-                                &laquo;
-                            </button>
-                        @else
-                            <a href="{{ $barangMasuks->previousPageUrl() }}"
-                                class="btn btn-outline btn-primary btn-sm">
-                                &laquo;
-                            </a>
-                        @endif
+                            @if ($barangMasuks->onFirstPage())
+                                <button type="button"
+                                    class="btn btn-outline btn-sm btn-disabled"
+                                    disabled>
+                                    &laquo;
+                                </button>
+                            @else
+                                <a href="{{ $barangMasuks->previousPageUrl() }}"
+                                    class="btn btn-outline btn-primary btn-sm">
+                                    &laquo;
+                                </a>
+                            @endif
 
-                        @foreach ($barangMasuks->getUrlRange(1, $barangMasuks->lastPage()) as $page => $url)
-                            <a href="{{ $url }}"
-                                class="btn btn-sm {{ $barangMasuks->currentPage() == $page ? 'btn-primary' : 'btn-outline btn-primary' }}">
-                                {{ $page }}
-                            </a>
-                        @endforeach
+                            @foreach ($barangMasuks->getUrlRange(1, $barangMasuks->lastPage()) as $page => $url)
+                                <a href="{{ $url }}"
+                                    class="btn btn-sm {{ $barangMasuks->currentPage() == $page ? 'btn-primary' : 'btn-outline btn-primary' }}">
+                                    {{ $page }}
+                                </a>
+                            @endforeach
 
-                        @if ($barangMasuks->hasMorePages())
-                            <a href="{{ $barangMasuks->nextPageUrl() }}"
-                                class="btn btn-outline btn-primary btn-sm">
-                                &raquo;
-                            </a>
-                        @else
-                            <button type="button"
-                                class="btn btn-outline btn-sm btn-disabled"
-                                disabled>
-                                &raquo;
-                            </button>
-                        @endif
+                            @if ($barangMasuks->hasMorePages())
+                                <a href="{{ $barangMasuks->nextPageUrl() }}"
+                                    class="btn btn-outline btn-primary btn-sm">
+                                    &raquo;
+                                </a>
+                            @else
+                                <button type="button"
+                                    class="btn btn-outline btn-sm btn-disabled"
+                                    disabled>
+                                    &raquo;
+                                </button>
+                            @endif
 
+                        </div>
                     </div>
                 </div>
-            </div>
-        @endif
+            @endif
+        </div>
 
     </div>
+
+    {{-- AJAX Pencarian Barang Masuk --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('form-filter-barang-masuk');
+
+            if (!form) return;
+
+            let activeController = null;
+
+            const elementIds = [
+                'barang-masuk-mobile-list',
+                'barang-masuk-desktop-list',
+                'barang-masuk-pagination',
+                'barang-masuk-count',
+                'barang-masuk-description'
+            ];
+
+            // Mengambil input yang sedang terlihat.
+            function getVisibleInput(name) {
+                const inputs = form.querySelectorAll(`[name="${name}"]`);
+
+                return Array.from(inputs).find(input => {
+                    return input.getClientRects().length > 0;
+                });
+            }
+
+            // Mengambil nilai pencarian dan tanggal.
+            function getFormValues() {
+                const searchInput = getVisibleInput('search');
+                const tanggalInput = getVisibleInput('tanggal');
+
+                return {
+                    search: searchInput ? searchInput.value.trim() : '',
+                    tanggal: tanggalInput ? tanggalInput.value : ''
+                };
+            }
+
+            // Menyamakan nilai input desktop dan mobile.
+            function syncForm(values) {
+                form.querySelectorAll('[name="search"]').forEach(input => {
+                    input.value = values.search || '';
+                });
+
+                form.querySelectorAll('[name="tanggal"]').forEach(input => {
+                    input.value = values.tanggal || '';
+                });
+            }
+
+            // Membuat URL berdasarkan filter.
+            function createUrl(values) {
+                const url = new URL(form.action, window.location.origin);
+
+                if (values.search) {
+                    url.searchParams.set('search', values.search);
+                }
+
+                if (values.tanggal) {
+                    url.searchParams.set('tanggal', values.tanggal);
+                }
+
+                return url.toString();
+            }
+
+            // Memuat data menggunakan AJAX.
+            async function loadBarangMasuk(url, updateHistory = true) {
+                if (activeController) {
+                    activeController.abort();
+                }
+
+                const requestController = new AbortController();
+                activeController = requestController;
+
+                try {
+                    const response = await fetch(url, {
+                        method: 'GET',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'text/html'
+                        },
+                        signal: requestController.signal
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Gagal mengambil data barang masuk.');
+                    }
+
+                    const html = await response.text();
+
+                    const parser = new DOMParser();
+                    const newDocument = parser.parseFromString(html, 'text/html');
+
+                    const replacements = [];
+
+                    // Memastikan seluruh elemen tersedia.
+                    for (const id of elementIds) {
+                        const oldElement = document.getElementById(id);
+                        const newElement = newDocument.getElementById(id);
+
+                        if (!oldElement || !newElement) {
+                            throw new Error(`Elemen ${id} tidak ditemukan.`);
+                        }
+
+                        replacements.push({
+                            oldElement,
+                            newElement
+                        });
+                    }
+
+                    // Mengganti isi elemen tanpa reload halaman.
+                    replacements.forEach(({ oldElement, newElement }) => {
+                        oldElement.innerHTML = newElement.innerHTML;
+                    });
+
+                    // Memperbarui URL browser.
+                    if (updateHistory) {
+                        window.history.pushState({}, '', url);
+                    }
+
+                    // Menyamakan kembali nilai input.
+                    const currentUrl = new URL(url, window.location.origin);
+
+                    syncForm({
+                        search: currentUrl.searchParams.get('search') || '',
+                        tanggal: currentUrl.searchParams.get('tanggal') || ''
+                    });
+
+                } catch (error) {
+                    if (error.name === 'AbortError') {
+                        return;
+                    }
+
+                    console.error('Kesalahan AJAX Barang Masuk:', error);
+
+                    // Fallback jika AJAX gagal.
+                    window.location.href = url;
+
+                } finally {
+                    if (activeController === requestController) {
+                        activeController = null;
+                    }
+                }
+            }
+
+            // Pencarian dan filter tanggal.
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+
+                const values = getFormValues();
+                const url = createUrl(values);
+
+                loadBarangMasuk(url);
+            });
+
+            // Pagination tanpa reload halaman.
+            document.addEventListener('click', function (event) {
+                const link = event.target.closest('#barang-masuk-pagination a');
+
+                if (!link) return;
+
+                event.preventDefault();
+
+                loadBarangMasuk(link.href);
+            });
+
+            // Menghapus pencarian dan mempertahankan filter tanggal.
+            document.addEventListener('click', function (event) {
+                const clearSearch = event.target.closest(
+                    '#form-filter-barang-masuk a[aria-label="Hapus pencarian"]'
+                );
+
+                if (!clearSearch) return;
+
+                event.preventDefault();
+
+                const values = getFormValues();
+                values.search = '';
+
+                syncForm(values);
+
+                loadBarangMasuk(createUrl(values));
+            });
+
+            // Reset seluruh filter, termasuk link pada kondisi data kosong.
+            document.addEventListener('click', function (event) {
+                const link = event.target.closest('a[href]');
+
+                if (!link) return;
+
+                // Link hapus pencarian dan pagination ditangani terpisah.
+                if (link.hasAttribute('aria-label')) return;
+
+                if (link.closest('#barang-masuk-pagination')) return;
+
+                // Link reset harus menuju halaman index barang masuk.
+                const targetUrl = new URL(link.href, window.location.origin);
+                const formUrl = new URL(form.action, window.location.origin);
+
+                if (
+                    targetUrl.pathname !== formUrl.pathname ||
+                    targetUrl.search !== ''
+                ) {
+                    return;
+                }
+
+                // Pastikan link memang berada di area halaman barang masuk.
+                if (!link.closest('#form-filter-barang-masuk') &&
+                    !link.closest('#barang-masuk-mobile-list')) {
+                    return;
+                }
+
+                event.preventDefault();
+
+                const values = {
+                    search: '',
+                    tanggal: ''
+                };
+
+                syncForm(values);
+
+                loadBarangMasuk(form.action);
+            });
+
+            // Mendukung tombol Back dan Forward browser.
+            window.addEventListener('popstate', function () {
+                const url = new URL(window.location.href);
+
+                syncForm({
+                    search: url.searchParams.get('search') || '',
+                    tanggal: url.searchParams.get('tanggal') || ''
+                });
+
+                loadBarangMasuk(window.location.href, false);
+            });
+        });
+    </script>
 </x-layout>

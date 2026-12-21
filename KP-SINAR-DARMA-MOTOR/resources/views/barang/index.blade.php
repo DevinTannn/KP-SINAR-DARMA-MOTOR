@@ -47,12 +47,11 @@
 
         {{-- Pencarian dan Filter --}}
         <div class="bg-base-100 border-2 border-base-300 rounded-2xl shadow-sm p-3 sm:p-5">
-            <form action="{{ route('barang.index') }}" method="GET">
+            <form id="form-filter-barang" action="{{ route('barang.index') }}" method="GET">
 
                 {{-- Desktop --}}
                 <div class="hidden sm:flex items-center gap-2">
 
-                    {{-- Search --}}
                     <div class="relative flex-1 min-w-0">
                         <div class="absolute inset-y-0 left-3 flex items-center pointer-events-none">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-base-content/50" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -70,18 +69,18 @@
                         />
 
                         @if (request('search'))
-                            <a href="{{ route('barang.index', request('kategori') ? ['kategori' => request('kategori')] : []) }}"
+                            <button type="button"
+                                data-clear-search
                                 class="absolute inset-y-0 right-3 flex items-center text-base-content/50 hover:text-base-content"
                                 aria-label="Hapus pencarian">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
                                 </svg>
-                            </a>
+                            </button>
                         @endif
                     </div>
 
-                    {{-- Tombol Cari --}}
-                    <button type="submit" name="aksi" value="cari"
+                    <button type="submit" data-submit-type="cari"
                         class="btn btn-primary btn-sm px-4 shrink-0">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <circle cx="11" cy="11" r="8" />
@@ -90,7 +89,6 @@
                         Cari
                     </button>
 
-                    {{-- Kategori --}}
                     <select name="kategori" class="select select-bordered w-44 text-sm shrink-0">
                         <option value="">Semua Kategori</option>
                         @foreach ($kategoris as $kat)
@@ -100,15 +98,14 @@
                         @endforeach
                     </select>
 
-                    {{-- Reset --}}
                     @if (request('search') || request('kategori'))
-                        <a href="{{ route('barang.index') }}" class="btn btn-ghost btn-sm px-3 shrink-0">
+                        <button type="button" data-reset-filter
+                            class="btn btn-ghost btn-sm px-3 shrink-0">
                             Reset
-                        </a>
+                        </button>
                     @endif
 
-                    {{-- Tombol Filter --}}
-                    <button type="submit" name="aksi" value="filter"
+                    <button type="submit" data-submit-type="filter"
                         class="btn btn-primary btn-sm px-4 shrink-0">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h18M6 12h12m-9 8h6" />
@@ -120,7 +117,6 @@
                 {{-- Mobile --}}
                 <div class="sm:hidden space-y-2">
 
-                    {{-- Baris pertama: Search dan Cari --}}
                     <div class="flex items-center gap-2">
                         <div class="relative flex-1 min-w-0">
                             <div class="absolute inset-y-0 left-3 flex items-center pointer-events-none">
@@ -139,17 +135,18 @@
                             />
 
                             @if (request('search'))
-                                <a href="{{ route('barang.index', request('kategori') ? ['kategori' => request('kategori')] : []) }}"
+                                <button type="button"
+                                    data-clear-search
                                     class="absolute inset-y-0 right-2 flex items-center text-base-content/50 hover:text-base-content"
                                     aria-label="Hapus pencarian">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
                                     </svg>
-                                </a>
+                                </button>
                             @endif
                         </div>
 
-                        <button type="submit" name="aksi" value="cari"
+                        <button type="submit" data-submit-type="cari"
                             class="btn btn-primary btn-sm px-3 shrink-0">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <circle cx="11" cy="11" r="8" />
@@ -159,7 +156,6 @@
                         </button>
                     </div>
 
-                    {{-- Baris kedua: Kategori dan Filter --}}
                     <div class="flex items-center gap-2">
                         <select name="kategori" class="select select-bordered select-sm flex-1 min-w-0 text-xs">
                             <option value="">Semua Kategori</option>
@@ -171,16 +167,16 @@
                         </select>
 
                         @if (request('search') || request('kategori'))
-                            <a href="{{ route('barang.index') }}"
+                            <button type="button" data-reset-filter
                                 class="btn btn-ghost btn-sm px-2 shrink-0"
                                 aria-label="Reset filter">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5 9a7 7 0 0112-3l3 3M19 15a7 7 0 01-12 3l-3-3" />
                                 </svg>
-                            </a>
+                            </button>
                         @endif
 
-                        <button type="submit" name="aksi" value="filter"
+                        <button type="submit" data-submit-type="filter"
                             class="btn btn-primary btn-sm px-3 shrink-0">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h18M6 12h12m-9 8h6" />
@@ -189,7 +185,6 @@
                         </button>
                     </div>
                 </div>
-
             </form>
         </div>
 
@@ -197,7 +192,7 @@
         <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
                 <h2 class="font-semibold text-base sm:text-lg">Daftar Barang</h2>
-                <p class="text-xs sm:text-sm text-base-content/60">
+                <p id="barang-description" class="text-xs sm:text-sm text-base-content/60">
                     @if (request('search') || request('kategori'))
                         Menampilkan hasil pencarian barang.
                     @else
@@ -206,13 +201,13 @@
                 </p>
             </div>
 
-            <span class="badge badge-neutral badge-outline shrink-0">
+            <span id="barang-count" class="badge badge-neutral badge-outline shrink-0">
                 {{ $barangs->total() }} Data
             </span>
         </div>
 
         {{-- Tampilan Mobile --}}
-        <div class="grid grid-cols-1 gap-4 md:hidden">
+        <div id="barang-mobile-list" class="grid grid-cols-1 gap-4 md:hidden">
             @forelse ($barangs as $item)
                 <div class="bg-base-100 border-2 border-base-300 rounded-2xl shadow-sm p-4 sm:p-5 space-y-4">
 
@@ -254,7 +249,6 @@
                         </div>
                     </div>
 
-                    {{-- Aksi Mobile --}}
                     <div class="grid grid-cols-2 gap-2 pt-1">
                         <a href="{{ route('barang.edit', $item->id_barang) }}"
                             class="btn btn-outline btn-info btn-sm w-full">
@@ -280,24 +274,16 @@
                     <div class="modal-box w-11/12 max-w-[320px] rounded-2xl p-5 text-center">
 
                         <div class="w-12 h-12 mx-auto rounded-full bg-error/10 text-error flex items-center justify-center mb-3">
-                            <svg xmlns="http://www.w3.org/2000/svg"
-                                class="w-6 h-6" fill="none"
-                                viewBox="0 0 24 24" stroke="currentColor"
-                                stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M12 9v3m0 4h.01M10.29 3.86l-8.1 14.02A2 2 0 003.92 21h16.16a2 2 0 001.73-3.12l-8.1-14.02a2 2 0 00-3.46-1.73l-8.1 14.02z" />
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 4h.01M10.29 3.86l-8.1 14.02A2 2 0 003.92 21h16.16a2 2 0 001.73-3.12l-8.1-14.02a2 2 0 00-3.46-1.73l-8.1 14.02z" />
                             </svg>
                         </div>
 
-                        <h3 class="font-bold text-base">
-                            Hapus Barang?
-                        </h3>
+                        <h3 class="font-bold text-base">Hapus Barang?</h3>
 
                         <p class="text-sm text-base-content/60 mt-2">
                             Apakah Anda yakin ingin menghapus barang
-                            <span class="font-semibold text-base-content">
-                                {{ $item->nama_barang }}
-                            </span>?
+                            <span class="font-semibold text-base-content">{{ $item->nama_barang }}</span>?
                         </p>
 
                         <p class="text-xs text-base-content/50 mt-2">
@@ -306,24 +292,20 @@
 
                         <div class="grid grid-cols-2 gap-2 mt-4">
                             <form method="dialog">
-                                <button type="submit"
-                                    class="btn btn-outline btn-primary btn-sm w-full">
+                                <button type="submit" class="btn btn-outline btn-primary btn-sm w-full">
                                     Kembali
                                 </button>
                             </form>
 
-                            <form action="{{ route('barang.destroy', $item->id_barang) }}"
-                                method="POST">
+                            <form action="{{ route('barang.destroy', $item->id_barang) }}" method="POST">
                                 @csrf
                                 @method('DELETE')
 
-                                <button type="submit"
-                                    class="btn btn-error btn-sm w-full">
+                                <button type="submit" class="btn btn-error btn-sm w-full">
                                     Hapus
                                 </button>
                             </form>
                         </div>
-
                     </div>
 
                     <form method="dialog" class="modal-backdrop">
@@ -345,16 +327,16 @@
                     </p>
 
                     @if (request('search') || request('kategori'))
-                        <a href="{{ route('barang.index') }}" class="btn btn-primary btn-sm mt-4">
+                        <button type="button" data-reset-filter class="btn btn-primary btn-sm mt-4">
                             Tampilkan Semua Barang
-                        </a>
+                        </button>
                     @endif
                 </div>
             @endforelse
         </div>
 
         {{-- Tampilan Desktop --}}
-        <div class="hidden md:block bg-base-100 border-2 border-base-300 rounded-2xl shadow-sm overflow-hidden">
+        <div id="barang-desktop-list" class="hidden md:block bg-base-100 border-2 border-base-300 rounded-2xl shadow-sm overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="table table-zebra table-sm w-full border-collapse">
                     <thead>
@@ -429,24 +411,16 @@
                                 <div class="modal-box w-11/12 max-w-[360px] rounded-2xl p-6 text-center">
 
                                     <div class="w-12 h-12 mx-auto rounded-full bg-error/10 text-error flex items-center justify-center mb-3">
-                                        <svg xmlns="http://www.w3.org/2000/svg"
-                                            class="w-6 h-6" fill="none"
-                                            viewBox="0 0 24 24" stroke="currentColor"
-                                            stroke-width="2">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M12 9v3m0 4h.01M10.29 3.86l-8.1 14.02A2 2 0 003.92 21h16.16a2 2 0 001.73-3.12l-8.1-14.02a2 2 0 00-3.46-1.73l-8.1 14.02z" />
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 4h.01M10.29 3.86l-8.1 14.02A2 2 0 003.92 21h16.16a2 2 0 001.73-3.12l-8.1-14.02a2 2 0 00-3.46-1.73l-8.1 14.02z" />
                                         </svg>
                                     </div>
 
-                                    <h3 class="font-bold text-lg">
-                                        Hapus Barang?
-                                    </h3>
+                                    <h3 class="font-bold text-lg">Hapus Barang?</h3>
 
                                     <p class="text-sm text-base-content/60 mt-2">
                                         Apakah Anda yakin ingin menghapus barang
-                                        <span class="font-semibold text-base-content">
-                                            {{ $item->nama_barang }}
-                                        </span>?
+                                        <span class="font-semibold text-base-content">{{ $item->nama_barang }}</span>?
                                     </p>
 
                                     <p class="text-xs text-base-content/50 mt-2">
@@ -455,24 +429,20 @@
 
                                     <div class="flex items-center justify-end gap-2 mt-5">
                                         <form method="dialog">
-                                            <button type="submit"
-                                                class="btn btn-outline btn-primary btn-sm px-4">
+                                            <button type="submit" class="btn btn-outline btn-primary btn-sm px-4">
                                                 Kembali
                                             </button>
                                         </form>
 
-                                        <form action="{{ route('barang.destroy', $item->id_barang) }}"
-                                            method="POST">
+                                        <form action="{{ route('barang.destroy', $item->id_barang) }}" method="POST">
                                             @csrf
                                             @method('DELETE')
 
-                                            <button type="submit"
-                                                class="btn btn-error btn-sm px-4">
+                                            <button type="submit" class="btn btn-error btn-sm px-4">
                                                 Hapus
                                             </button>
                                         </form>
                                     </div>
-
                                 </div>
 
                                 <form method="dialog" class="modal-backdrop">
@@ -495,71 +465,269 @@
             </div>
         </div>
 
-        {{-- Pagination Manual --}}
-        @if ($barangs->hasPages())
-            <div class="bg-base-100 border-2 border-base-300 rounded-xl p-3 sm:p-4">
-                <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+        {{-- Pagination --}}
+        <div id="barang-pagination">
+            @if ($barangs->hasPages())
+                <div class="bg-base-100 border-2 border-base-300 rounded-xl p-3 sm:p-4">
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
 
-                    {{-- Informasi Jumlah Data --}}
-                    <p class="text-xs sm:text-sm text-base-content/60 text-center sm:text-left">
-                        Menampilkan
-                        <span class="font-semibold text-base-content">
-                            {{ $barangs->firstItem() ?? 0 }}
-                        </span>
-                        sampai
-                        <span class="font-semibold text-base-content">
-                            {{ $barangs->lastItem() ?? 0 }}
-                        </span>
-                        dari
-                        <span class="font-semibold text-base-content">
-                            {{ $barangs->total() }}
-                        </span>
-                        barang
-                    </p>
+                        <p class="text-xs sm:text-sm text-base-content/60 text-center sm:text-left">
+                            Menampilkan
+                            <span class="font-semibold text-base-content">
+                                {{ $barangs->firstItem() ?? 0 }}
+                            </span>
+                            sampai
+                            <span class="font-semibold text-base-content">
+                                {{ $barangs->lastItem() ?? 0 }}
+                            </span>
+                            dari
+                            <span class="font-semibold text-base-content">
+                                {{ $barangs->total() }}
+                            </span>
+                            barang
+                        </p>
 
-                    {{-- Tombol Halaman --}}
-                    <div class="flex items-center justify-center gap-1">
+                        <div class="flex items-center justify-center gap-1">
 
-                        {{-- Sebelumnya --}}
-                        @if ($barangs->onFirstPage())
-                            <button type="button"
-                                class="btn btn-outline btn-sm btn-disabled"
-                                disabled>
-                                &laquo;
-                            </button>
-                        @else
-                            <a href="{{ $barangs->previousPageUrl() }}"
-                                class="btn btn-outline btn-primary btn-sm">
-                                &laquo;
-                            </a>
-                        @endif
+                            @if ($barangs->onFirstPage())
+                                <button type="button" class="btn btn-outline btn-sm btn-disabled" disabled>
+                                    &laquo;
+                                </button>
+                            @else
+                                <a href="{{ $barangs->previousPageUrl() }}" class="btn btn-outline btn-primary btn-sm">
+                                    &laquo;
+                                </a>
+                            @endif
 
-                        {{-- Nomor Halaman --}}
-                        @foreach ($barangs->getUrlRange(1, $barangs->lastPage()) as $page => $url)
-                            <a href="{{ $url }}"
-                                class="btn btn-sm {{ $barangs->currentPage() == $page ? 'btn-primary' : 'btn-outline btn-primary' }}">
-                                {{ $page }}
-                            </a>
-                        @endforeach
+                            @foreach ($barangs->getUrlRange(1, $barangs->lastPage()) as $page => $url)
+                                <a href="{{ $url }}"
+                                    class="btn btn-sm {{ $barangs->currentPage() == $page ? 'btn-primary' : 'btn-outline btn-primary' }}">
+                                    {{ $page }}
+                                </a>
+                            @endforeach
 
-                        {{-- Selanjutnya --}}
-                        @if ($barangs->hasMorePages())
-                            <a href="{{ $barangs->nextPageUrl() }}"
-                                class="btn btn-outline btn-primary btn-sm">
-                                &raquo;
-                            </a>
-                        @else
-                            <button type="button"
-                                class="btn btn-outline btn-sm btn-disabled"
-                                disabled>
-                                &raquo;
-                            </button>
-                        @endif
+                            @if ($barangs->hasMorePages())
+                                <a href="{{ $barangs->nextPageUrl() }}" class="btn btn-outline btn-primary btn-sm">
+                                    &raquo;
+                                </a>
+                            @else
+                                <button type="button" class="btn btn-outline btn-sm btn-disabled" disabled>
+                                    &raquo;
+                                </button>
+                            @endif
 
+                        </div>
                     </div>
                 </div>
-            </div>
-        @endif
+            @endif
+        </div>
 
     </div>
+
+    {{-- AJAX Pencarian Barang --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('form-filter-barang');
+
+            if (!form) return;
+
+            let activeController = null;
+
+            // Mengambil input yang sedang terlihat.
+            function getVisibleValue(name) {
+                const inputs = Array.from(
+                    form.querySelectorAll('[name="' + name + '"]')
+                );
+
+                const visibleInput = inputs.find(function (input) {
+                    return input.getClientRects().length > 0;
+                });
+
+                return visibleInput ? visibleInput.value.trim() : '';
+            }
+
+            // Menyamakan nilai input desktop dan mobile.
+            function syncInputs(search, kategori) {
+                form.querySelectorAll('[name="search"]').forEach(function (input) {
+                    input.value = search;
+                });
+
+                form.querySelectorAll('[name="kategori"]').forEach(function (input) {
+                    input.value = kategori;
+                });
+            }
+
+            // Membuat URL pencarian.
+            function createUrl(search, kategori) {
+                const url = new URL(form.action, window.location.origin);
+
+                if (search) {
+                    url.searchParams.set('search', search);
+                }
+
+                if (kategori) {
+                    url.searchParams.set('kategori', kategori);
+                }
+
+                return url;
+            }
+
+            // Memperbarui halaman melalui AJAX.
+            async function loadBarang(url, updateHistory = true) {
+                if (activeController) {
+                    activeController.abort();
+                }
+
+                const currentController = new AbortController();
+                activeController = currentController;
+
+                try {
+                    const response = await fetch(url.toString(), {
+                        method: 'GET',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'text/html'
+                        },
+                        signal: currentController.signal
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('HTTP Error: ' + response.status);
+                    }
+
+                    const html = await response.text();
+
+                    const parser = new DOMParser();
+                    const newDocument = parser.parseFromString(html, 'text/html');
+
+                    const elementIds = [
+                        'barang-mobile-list',
+                        'barang-desktop-list',
+                        'barang-pagination',
+                        'barang-count',
+                        'barang-description'
+                    ];
+
+                    const elements = {};
+
+                    for (const id of elementIds) {
+                        const oldElement = document.getElementById(id);
+                        const newElement = newDocument.getElementById(id);
+
+                        if (!oldElement || !newElement) {
+                            throw new Error('Elemen ' + id + ' tidak ditemukan.');
+                        }
+
+                        elements[id] = {
+                            oldElement: oldElement,
+                            newElement: newElement
+                        };
+                    }
+
+                    // Perbarui isi setiap bagian.
+                    elementIds.forEach(function (id) {
+                        elements[id].oldElement.innerHTML =
+                            elements[id].newElement.innerHTML;
+                    });
+
+                    // Ambil nilai pencarian dari URL.
+                    const currentUrl = new URL(url, window.location.origin);
+
+                    const search = currentUrl.searchParams.get('search') || '';
+                    const kategori = currentUrl.searchParams.get('kategori') || '';
+
+                    syncInputs(search, kategori);
+
+                    // Perbarui URL tanpa reload.
+                    if (updateHistory) {
+                        window.history.pushState({}, '', currentUrl);
+                    }
+
+                } catch (error) {
+                    if (error.name === 'AbortError') {
+                        return;
+                    }
+
+                    console.error('Kesalahan AJAX barang:', error);
+
+                    // Fallback jika AJAX gagal.
+                    window.location.assign(url.toString());
+
+                } finally {
+                    if (activeController === currentController) {
+                        activeController = null;
+                    }
+                }
+            }
+
+            // Submit pencarian dan filter.
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+
+                const search = getVisibleValue('search');
+                const kategori = getVisibleValue('kategori');
+
+                const url = createUrl(search, kategori);
+
+                loadBarang(url);
+            });
+
+            // Hapus pencarian.
+            form.addEventListener('click', function (event) {
+                const clearButton = event.target.closest('[data-clear-search]');
+
+                if (!clearButton) return;
+
+                event.preventDefault();
+
+                const kategori = getVisibleValue('kategori');
+
+                syncInputs('', kategori);
+
+                const url = createUrl('', kategori);
+
+                loadBarang(url);
+            });
+
+            // Reset semua filter.
+            document.addEventListener('click', function (event) {
+                const resetButton = event.target.closest('[data-reset-filter]');
+
+                if (!resetButton) return;
+
+                event.preventDefault();
+
+                syncInputs('', '');
+
+                loadBarang(form.action);
+            });
+
+            // Pagination AJAX.
+            document.addEventListener('click', function (event) {
+                const paginationLink = event.target.closest(
+                    '#barang-pagination a'
+                );
+
+                if (!paginationLink) return;
+
+                if (
+                    event.ctrlKey ||
+                    event.metaKey ||
+                    event.shiftKey ||
+                    event.altKey
+                ) {
+                    return;
+                }
+
+                event.preventDefault();
+
+                loadBarang(paginationLink.href);
+            });
+
+            // Navigasi Back dan Forward.
+            window.addEventListener('popstate', function () {
+                loadBarang(window.location.href, false);
+            });
+        });
+    </script>
 </x-layout>

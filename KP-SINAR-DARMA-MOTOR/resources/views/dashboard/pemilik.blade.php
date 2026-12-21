@@ -1,24 +1,13 @@
+
 <x-layout>
     <style>
-        /* HEADER LIGHT MODE */
         .pemilik-dashboard-header {
-            background: linear-gradient(
-                110deg,
-                #91AECF 0%,
-                #829FBE 50%,
-                #7693B2 100%
-            );
+            background: linear-gradient(110deg, #91AECF 0%, #829FBE 50%, #7693B2 100%);
             transition: background 250ms ease;
         }
 
-        /* HEADER DARK MODE */
         html[data-theme="dark"] .pemilik-dashboard-header {
-            background: linear-gradient(
-                110deg,
-                #26374D 0%,
-                #293D55 50%,
-                #30445B 100%
-            );
+            background: linear-gradient(110deg, #26374D 0%, #293D55 50%, #30445B 100%);
         }
     </style>
 
@@ -31,7 +20,6 @@
             <div class="pointer-events-none absolute -bottom-20 right-32 h-40 w-40 rounded-full bg-white/5"></div>
 
             <div class="relative z-10 flex items-center justify-between gap-3">
-
                 <div class="min-w-0">
                     <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-white/80 sm:text-xs">
                         Sinar Darma Motor KM 5
@@ -66,7 +54,6 @@
                             d="M19.4 15a1.7 1.7 0 00.34 1.88l.06.06-1.7 2.94-.08-.03a1.7 1.7 0 00-1.84.5l-.06.07h-3.4l-.02-.09a1.7 1.7 0 00-1.2-1.37 1.7 1.7 0 00-1.83.47l-.06.06-2.94-1.7.03-.08a1.7 1.7 0 00-.5-1.84l-.07-.06v-3.4l.09-.02a1.7 1.7 0 001.37-1.2 1.7 1.7 0 00-.47-1.83l-.06-.06 1.7-2.94.08.03a1.7 1.7 0 001.84-.5l.06-.07h3.4l.02.09a1.7 1.7 0 001.2 1.37 1.7 1.7 0 001.83-.47l.06-.06 2.94 1.7-.03.08a1.7 1.7 0 00.5 1.84l.07.06v3.4l-.09.02z"/>
                     </svg>
                 </div>
-
             </div>
 
             <div class="relative z-10 mt-4">
@@ -77,14 +64,10 @@
             </div>
         </section>
 
-
         {{-- RINGKASAN DATA --}}
         <section>
             <div class="mb-3">
-                <h2 class="text-base font-bold text-base-content">
-                    Ringkasan Data
-                </h2>
-
+                <h2 class="text-base font-bold text-base-content">Ringkasan Data</h2>
                 <p class="text-xs text-base-content/60">
                     Informasi persediaan dan transaksi barang.
                 </p>
@@ -94,11 +77,8 @@
 
                 {{-- TOTAL BARANG --}}
                 <div class="rounded-xl border border-base-300 bg-base-100 p-4 shadow-sm">
-                    <div class="flex items-center justify-between">
-                        <p class="text-xs font-medium text-base-content/60">
-                            Total Barang
-                        </p>
-
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-xs font-medium text-base-content/60">Total Barang</p>
                         <span class="rounded-lg bg-base-200 p-2 text-base-content">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
@@ -106,23 +86,16 @@
                             </svg>
                         </span>
                     </div>
-
                     <p class="mt-3 text-2xl font-bold text-base-content">
                         {{ number_format($totalBarang ?? 0) }}
                     </p>
-
-                    <p class="mt-1 text-xs text-base-content/50">
-                        Jenis barang terdaftar
-                    </p>
+                    <p class="mt-1 text-xs text-base-content/50">Jenis barang terdaftar</p>
                 </div>
 
                 {{-- TOTAL STOK --}}
                 <div class="rounded-xl border border-base-300 bg-base-100 p-4 shadow-sm">
-                    <div class="flex items-center justify-between">
-                        <p class="text-xs font-medium text-base-content/60">
-                            Total Stok
-                        </p>
-
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-xs font-medium text-base-content/60">Total Stok</p>
                         <span class="rounded-lg bg-base-200 p-2 text-base-content">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
@@ -130,23 +103,16 @@
                             </svg>
                         </span>
                     </div>
-
                     <p class="mt-3 text-2xl font-bold text-base-content">
                         {{ number_format($totalStok ?? 0) }}
                     </p>
-
-                    <p class="mt-1 text-xs text-base-content/50">
-                        Jumlah seluruh persediaan
-                    </p>
+                    <p class="mt-1 text-xs text-base-content/50">Jumlah seluruh persediaan</p>
                 </div>
 
                 {{-- BARANG MASUK --}}
                 <div class="rounded-xl border border-base-300 bg-base-100 p-4 shadow-sm">
-                    <div class="flex items-center justify-between">
-                        <p class="text-xs font-medium text-base-content/60">
-                            Barang Masuk
-                        </p>
-
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-xs font-medium text-base-content/60">Barang Masuk</p>
                         <span class="rounded-lg bg-base-200 p-2 text-base-content">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
@@ -154,23 +120,16 @@
                             </svg>
                         </span>
                     </div>
-
                     <p class="mt-3 text-2xl font-bold text-base-content">
                         {{ number_format($barangMasukHariIni ?? 0) }}
                     </p>
-
-                    <p class="mt-1 text-xs text-base-content/50">
-                        Unit masuk hari ini
-                    </p>
+                    <p class="mt-1 text-xs text-base-content/50">Unit masuk hari ini</p>
                 </div>
 
                 {{-- BARANG KELUAR --}}
                 <div class="rounded-xl border border-base-300 bg-base-100 p-4 shadow-sm">
-                    <div class="flex items-center justify-between">
-                        <p class="text-xs font-medium text-base-content/60">
-                            Barang Keluar
-                        </p>
-
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-xs font-medium text-base-content/60">Barang Keluar</p>
                         <span class="rounded-lg bg-base-200 p-2 text-base-content">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
@@ -178,29 +137,21 @@
                             </svg>
                         </span>
                     </div>
-
                     <p class="mt-3 text-2xl font-bold text-base-content">
                         {{ number_format($barangKeluarHariIni ?? 0) }}
                     </p>
-
-                    <p class="mt-1 text-xs text-base-content/50">
-                        Unit keluar hari ini
-                    </p>
+                    <p class="mt-1 text-xs text-base-content/50">Unit keluar hari ini</p>
                 </div>
 
             </div>
         </section>
 
-
         {{-- AKSES CEPAT --}}
         <section>
             <div class="mb-3">
-                <h2 class="text-base font-bold text-base-content">
-                    Akses Cepat
-                </h2>
-
+                <h2 class="text-base font-bold text-base-content">Akses Cepat</h2>
                 <p class="text-xs text-base-content/60">
-                    Akses fitur yang sering digunakan.
+                    Akses fitur yang tersedia untuk Pemilik.
                 </p>
             </div>
 
@@ -208,107 +159,78 @@
 
                 {{-- LAPORAN --}}
                 <a href="{{ route('laporan.index') }}"
-                    class="group flex items-center gap-3 rounded-xl border border-base-300 bg-base-100 p-3 shadow-sm transition hover:border-base-content/40 hover:shadow-md">
-
-                    <span class="rounded-lg bg-base-200 p-2.5 text-base-content">
+                    class="group flex min-w-0 items-center gap-3 rounded-xl border border-base-300 bg-base-100 p-3 shadow-sm transition hover:border-base-content/40 hover:shadow-md">
+                    <span class="shrink-0 rounded-lg bg-base-200 p-2.5 text-base-content">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
                                 d="M8 4h8l4 4v12H4V4h4zm0 0v5h8V4M8 14h8m-8 4h8"/>
                         </svg>
                     </span>
-
                     <span class="min-w-0">
-                        <span class="block text-xs font-bold text-base-content">
-                            Laporan
-                        </span>
-                        <span class="block text-[10px] text-base-content/50">
-                            Lihat laporan
-                        </span>
+                        <span class="block text-xs font-bold text-base-content">Laporan</span>
+                        <span class="block text-[10px] text-base-content/50">Lihat laporan persediaan</span>
                     </span>
                 </a>
 
                 {{-- CETAK LAPORAN --}}
-                <a href="{{ route('laporan.cetak') }}" target="_blank"
-                    class="group flex items-center gap-3 rounded-xl border border-base-300 bg-base-100 p-3 shadow-sm transition hover:border-base-content/40 hover:shadow-md">
-
-                    <span class="rounded-lg bg-base-200 p-2.5 text-base-content">
+                <a href="{{ route('laporan.arsip.index') }}"
+                    class="group flex min-w-0 items-center gap-3 rounded-xl border border-base-300 bg-base-100 p-3 shadow-sm transition hover:border-base-content/40 hover:shadow-md">
+                    <span class="shrink-0 rounded-lg bg-base-200 p-2.5 text-base-content">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                                d="M7 8V3h10v5M7 17H5a2 2 0 01-2-2v-5a2 2 0 012-2h14a2 2 0 012 2v5a2 2 0 01-2 2h-2M7 14h10v7H7v-7z"/>
+                                d="M7 8V3h10v5M7 17H5a2 2 0 01-2-2v-5a2 2 0 012-2h14a2 2 0 012 2v5h-2M7 14h10v7H7v-7z"/>
                         </svg>
                     </span>
-
                     <span class="min-w-0">
-                        <span class="block text-xs font-bold text-base-content">
-                            Cetak Laporan
-                        </span>
-                        <span class="block text-[10px] text-base-content/50">
-                            Unduh laporan
-                        </span>
+                        <span class="block text-xs font-bold text-base-content">Cetak Laporan</span>
+                        <span class="block text-[10px] text-base-content/50">Cetak atau unduh arsip PDF</span>
                     </span>
                 </a>
 
                 {{-- PENGGUNA --}}
                 <a href="{{ route('pengguna.index') }}"
-                    class="group flex items-center gap-3 rounded-xl border border-base-300 bg-base-100 p-3 shadow-sm transition hover:border-base-content/40 hover:shadow-md">
-
-                    <span class="rounded-lg bg-base-200 p-2.5 text-base-content">
+                    class="group flex min-w-0 items-center gap-3 rounded-xl border border-base-300 bg-base-100 p-3 shadow-sm transition hover:border-base-content/40 hover:shadow-md">
+                    <span class="shrink-0 rounded-lg bg-base-200 p-2.5 text-base-content">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
                                 d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2m8-10a4 4 0 100-8 4 4 0 000 8zm12 10v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
                         </svg>
                     </span>
-
                     <span class="min-w-0">
-                        <span class="block text-xs font-bold text-base-content">
-                            Pengguna
-                        </span>
-                        <span class="block text-[10px] text-base-content/50">
-                            Kelola akun
-                        </span>
+                        <span class="block text-xs font-bold text-base-content">Pengguna</span>
+                        <span class="block text-[10px] text-base-content/50">Kelola akun pengguna</span>
                     </span>
                 </a>
 
                 {{-- LOG AKTIVITAS --}}
                 <a href="{{ route('log-aktivitas.index') }}"
-                    class="group flex items-center gap-3 rounded-xl border border-base-300 bg-base-100 p-3 shadow-sm transition hover:border-base-content/40 hover:shadow-md">
-
-                    <span class="rounded-lg bg-base-200 p-2.5 text-base-content">
+                    class="group flex min-w-0 items-center gap-3 rounded-xl border border-base-300 bg-base-100 p-3 shadow-sm transition hover:border-base-content/40 hover:shadow-md">
+                    <span class="shrink-0 rounded-lg bg-base-200 p-2.5 text-base-content">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
                                 d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
                     </span>
-
                     <span class="min-w-0">
-                        <span class="block text-xs font-bold text-base-content">
-                            Log Aktivitas
-                        </span>
-                        <span class="block text-[10px] text-base-content/50">
-                            Riwayat aktivitas
-                        </span>
+                        <span class="block text-xs font-bold text-base-content">Log Aktivitas</span>
+                        <span class="block text-[10px] text-base-content/50">Riwayat aktivitas sistem</span>
                     </span>
                 </a>
 
             </div>
         </section>
 
-
         {{-- STOK MENIPIS --}}
         <section class="overflow-hidden rounded-xl border border-base-300 bg-base-100 shadow-sm">
-
             <div class="flex items-center justify-between gap-3 border-b border-base-300 p-4">
                 <div>
-                    <h2 class="text-sm font-bold text-base-content">
-                        Stok Menipis
-                    </h2>
-
+                    <h2 class="text-sm font-bold text-base-content">Stok Menipis</h2>
                     <p class="mt-1 text-xs text-base-content/50">
                         Barang dengan jumlah stok yang perlu diperhatikan.
                     </p>
                 </div>
 
-                <span class="rounded-lg bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
+                <span class="shrink-0 rounded-lg bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
                     {{ isset($stokMenipis) ? $stokMenipis->count() : 0 }} Barang
                 </span>
             </div>
@@ -318,7 +240,6 @@
                 {{-- TABEL DESKTOP --}}
                 <div class="hidden overflow-x-auto sm:block">
                     <table class="w-full text-left text-sm">
-
                         <thead class="bg-base-200 text-xs text-base-content/60">
                             <tr>
                                 <th class="px-4 py-3 font-semibold">No.</th>
@@ -362,7 +283,6 @@
                                 </tr>
                             @endforeach
                         </tbody>
-
                     </table>
                 </div>
 
@@ -370,12 +290,10 @@
                 <div class="divide-y divide-base-300 sm:hidden">
                     @foreach($stokMenipis as $barang)
                         <div class="flex items-center justify-between gap-3 p-4">
-
                             <div class="min-w-0">
                                 <p class="truncate text-sm font-semibold text-base-content">
                                     {{ $barang->nama_barang }}
                                 </p>
-
                                 <p class="mt-1 text-xs text-base-content/60">
                                     {{ $barang->id_barang }}
                                 </p>
@@ -396,15 +314,12 @@
                                     </span>
                                 @endif
                             </div>
-
                         </div>
                     @endforeach
                 </div>
 
             @else
-
                 <div class="p-8 text-center">
-
                     <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-base-200 text-base-content">
                         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -419,21 +334,14 @@
                     <p class="mt-1 text-xs text-base-content/50">
                         Semua stok barang dalam kondisi aman.
                     </p>
-
                 </div>
-
             @endif
         </section>
 
-
         {{-- TRANSAKSI TERBARU --}}
         <section>
-
             <div class="mb-3">
-                <h2 class="text-base font-bold text-base-content">
-                    Transaksi Terbaru
-                </h2>
-
+                <h2 class="text-base font-bold text-base-content">Transaksi Terbaru</h2>
                 <p class="text-xs text-base-content/60">
                     Informasi transaksi barang masuk dan keluar.
                 </p>
@@ -443,9 +351,7 @@
 
                 {{-- BARANG MASUK --}}
                 <div class="overflow-hidden rounded-xl border border-base-300 bg-base-100 shadow-sm">
-
                     <div class="flex items-center gap-2 border-b border-base-300 p-4">
-
                         <span class="rounded-lg bg-base-200 p-2 text-base-content">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -454,33 +360,22 @@
                         </span>
 
                         <div>
-                            <h3 class="text-sm font-bold text-base-content">
-                                Barang Masuk
-                            </h3>
-
-                            <p class="text-xs text-base-content/50">
-                                Transaksi terbaru
-                            </p>
+                            <h3 class="text-sm font-bold text-base-content">Barang Masuk</h3>
+                            <p class="text-xs text-base-content/50">Transaksi terbaru</p>
                         </div>
-
                     </div>
 
                     @if(isset($recentMasuk) && $recentMasuk->count() > 0)
-
                         <div class="divide-y divide-base-300">
-
                             @foreach($recentMasuk as $masuk)
                                 <div class="flex items-center justify-between gap-3 p-4">
-
                                     <div class="min-w-0">
                                         <p class="truncate text-sm font-semibold text-base-content">
                                             {{ $masuk->nama_barang }}
                                         </p>
 
                                         <p class="mt-1 truncate text-xs text-base-content/60">
-                                            {{ $masuk->id_barang_masuk }}
-                                            ·
-                                            {{ $masuk->nama_supplier ?? '-' }}
+                                            {{ $masuk->id_barang_masuk }} · {{ $masuk->nama_supplier ?? '-' }}
                                         </p>
 
                                         <p class="mt-1 text-[10px] text-base-content/50">
@@ -491,28 +386,19 @@
                                     <span class="shrink-0 rounded-lg bg-base-200 px-2.5 py-1.5 text-xs font-bold text-base-content">
                                         {{ number_format($masuk->jumlah) }} Unit
                                     </span>
-
                                 </div>
                             @endforeach
-
                         </div>
-
                     @else
-
                         <div class="p-6 text-center text-xs text-base-content/50">
                             Belum ada transaksi barang masuk.
                         </div>
-
                     @endif
-
                 </div>
-
 
                 {{-- BARANG KELUAR --}}
                 <div class="overflow-hidden rounded-xl border border-base-300 bg-base-100 shadow-sm">
-
                     <div class="flex items-center gap-2 border-b border-base-300 p-4">
-
                         <span class="rounded-lg bg-base-200 p-2 text-base-content">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -521,24 +407,15 @@
                         </span>
 
                         <div>
-                            <h3 class="text-sm font-bold text-base-content">
-                                Barang Keluar
-                            </h3>
-
-                            <p class="text-xs text-base-content/50">
-                                Transaksi terbaru
-                            </p>
+                            <h3 class="text-sm font-bold text-base-content">Barang Keluar</h3>
+                            <p class="text-xs text-base-content/50">Transaksi terbaru</p>
                         </div>
-
                     </div>
 
                     @if(isset($recentKeluar) && $recentKeluar->count() > 0)
-
                         <div class="divide-y divide-base-300">
-
                             @foreach($recentKeluar as $keluar)
                                 <div class="flex items-center justify-between gap-3 p-4">
-
                                     <div class="min-w-0">
                                         <p class="truncate text-sm font-semibold text-base-content">
                                             {{ $keluar->nama_barang }}
@@ -556,20 +433,14 @@
                                     <span class="shrink-0 rounded-lg bg-base-200 px-2.5 py-1.5 text-xs font-bold text-base-content">
                                         {{ number_format($keluar->jumlah) }} Unit
                                     </span>
-
                                 </div>
                             @endforeach
-
                         </div>
-
                     @else
-
                         <div class="p-6 text-center text-xs text-base-content/50">
                             Belum ada transaksi barang keluar.
                         </div>
-
                     @endif
-
                 </div>
 
             </div>
