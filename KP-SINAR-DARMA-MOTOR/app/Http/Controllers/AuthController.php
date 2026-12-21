@@ -10,11 +10,17 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
+    /**
+     * Menampilkan halaman login.
+     */
     public function showLogin()
     {
         return view('auth.login');
     }
 
+    /**
+     * Memproses login pengguna.
+     */
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -25,47 +31,66 @@ class AuthController extends Controller
             'password.required' => 'Password wajib diisi.',
         ]);
 
-        $pengguna = Pengguna::where('username', $credentials['username'])->first();
+        $pengguna = Pengguna::where(
+            'username',
+            $credentials['username']
+        )->first();
 
-        if (!$pengguna || !Hash::check($credentials['password'], $pengguna->password)) {
-            return back()->withErrors([
-                'username' => 'Username atau password salah.',
-            ])->onlyInput('username');
+        if (
+            !$pengguna ||
+            !Hash::check($credentials['password'], $pengguna->password)
+        ) {
+            return back()
+                ->withErrors([
+                    'username' => 'Username atau password salah.',
+                ])
+                ->onlyInput('username');
         }
 
         if (!$pengguna->is_active) {
-            return back()->withErrors([
-                'username' => 'Akun tidak aktif. Hubungi pemilik.',
-            ])->onlyInput('username');
+            return back()
+                ->withErrors([
+                    'username' => 'Akun tidak aktif. Hubungi pemilik.',
+                ])
+                ->onlyInput('username');
         }
 
         Auth::login($pengguna);
+
         $request->session()->regenerate();
 
-        LogAktivitas::catat(
-            'Login',
-            'Auth',
-            'Pengguna ' . $pengguna->nama_lengkap . ' berhasil login.'
-        );
+        LogAktivitas::create([
+            'id_pengguna' => $pengguna->id_pengguna,
+            'aktivitas' => 'Login',
+            'modul' => 'Auth',
+            'deskripsi' => 'Pengguna ' . $pengguna->nama_lengkap . ' berhasil login.',
+            'created_at' => now(),
+        ]);
 
         return redirect()->intended(route('dashboard'));
     }
 
+    /**
+     * Memproses logout pengguna.
+     */
     public function logout(Request $request)
     {
         $pengguna = Auth::user();
 
         if ($pengguna) {
-            LogAktivitas::catat(
-                'Logout',
-                'Auth',
-                'Pengguna ' . $pengguna->nama_lengkap . ' berhasil logout.'
-            );
+            LogAktivitas::create([
+                'id_pengguna' => $pengguna->id_pengguna,
+                'aktivitas' => 'Logout',
+                'modul' => 'Auth',
+                'deskripsi' => 'Pengguna ' . $pengguna->nama_lengkap . ' berhasil logout.',
+                'created_at' => now(),
+            ]);
         }
 
         Auth::logout();
 
         $request->session()->invalidate();
+
         $request->session()->regenerateToken();
 
         return redirect()->route('login');

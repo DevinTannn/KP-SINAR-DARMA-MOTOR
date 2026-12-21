@@ -36,8 +36,10 @@ class LogAktivitas extends Model
         $dataLama = null,
         $dataBaru = null
     ) {
+        $pengguna = Auth::user();
+
         return self::create([
-            'id_pengguna' => Auth::user()?->id_pengguna,
+            'id_pengguna' => $pengguna?->id_pengguna,
             'aktivitas' => $aktivitas,
             'modul' => $modul,
             'deskripsi' => $deskripsi,

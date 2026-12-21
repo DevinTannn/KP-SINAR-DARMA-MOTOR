@@ -14,6 +14,7 @@
             'delete' => 'bg-error/10 text-error',
             'login' => 'bg-primary/10 text-primary',
             'logout' => 'bg-warning/10 text-warning',
+            'generate', 'cetak' => 'bg-secondary/10 text-secondary',
             default => 'bg-base-200 text-base-content',
         };
 
@@ -23,6 +24,8 @@
             'delete' => 'Menghapus',
             'login' => 'Login',
             'logout' => 'Logout',
+            'generate' => 'Membuat Laporan',
+            'cetak' => 'Mencetak',
             default => ucfirst($log->aktivitas ?? 'Aktivitas'),
         };
 
@@ -54,6 +57,9 @@
             'username' => 'Username',
 
             'tanggal' => 'Tanggal Transaksi',
+            'tanggal_masuk' => 'Tanggal Barang Masuk',
+            'tanggal_keluar' => 'Tanggal Barang Keluar',
+
             'keterangan' => 'Keterangan',
             'jumlah' => 'Jumlah',
             'stok' => 'Stok',
@@ -65,6 +71,7 @@
             'harga_jual' => 'Harga Jual',
 
             'nomor_telp' => 'Nomor Telepon',
+            'no_telp' => 'Nomor Telepon',
             'alamat' => 'Alamat',
             'role' => 'Hak Akses',
             'is_active' => 'Status Akun',
@@ -80,10 +87,39 @@
             'created_at',
             'updated_at',
             'deleted_at',
+            'remember_token',
+            'password',
+            'password_confirmation',
             'details',
             'barang',
             'pengguna',
         ];
+
+        /*
+        |--------------------------------------------------------------------------
+        | Fungsi Normalisasi Data
+        |--------------------------------------------------------------------------
+        */
+
+        $normalisasiData = function ($data) {
+            if ($data instanceof \Illuminate\Support\Collection) {
+                return $data->toArray();
+            }
+
+            if (is_object($data)) {
+                return (array) $data;
+            }
+
+            if (is_string($data)) {
+                $decoded = json_decode($data, true);
+
+                if (json_last_error() === JSON_ERROR_NONE) {
+                    return $decoded;
+                }
+            }
+
+            return $data;
+        };
 
         /*
         |--------------------------------------------------------------------------
@@ -93,15 +129,10 @@
 
         $ambilInformasi = function ($data) use (
             $labelField,
-            $fieldDiabaikan
+            $fieldDiabaikan,
+            $normalisasiData
         ) {
-            if ($data instanceof \Illuminate\Support\Collection) {
-                $data = $data->toArray();
-            }
-
-            if (is_object($data)) {
-                $data = (array) $data;
-            }
+            $data = $normalisasiData($data);
 
             if (!is_array($data)) {
                 return [];
@@ -111,28 +142,36 @@
 
             foreach ($data as $key => $value) {
 
-                // Abaikan field teknis.
-                if (in_array($key, $fieldDiabaikan)) {
+                if (!is_string($key)) {
                     continue;
                 }
 
-                // Abaikan ID internal.
+                if (in_array($key, $fieldDiabaikan, true)) {
+                    continue;
+                }
+
                 if (str_starts_with($key, 'id_')) {
                     continue;
                 }
 
-                // Abaikan data relasi dan struktur bertingkat.
-                if (is_array($value) || is_object($value)) {
-                    continue;
-                }
-
-                // Hanya tampilkan field yang memiliki label.
                 if (!isset($labelField[$key])) {
                     continue;
                 }
 
-                // Format tanggal.
-                if ($key === 'tanggal' && !empty($value)) {
+                if (is_array($value) || is_object($value)) {
+                    continue;
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | Format Tanggal
+                |--------------------------------------------------------------------------
+                */
+
+                if (
+                    str_contains($key, 'tanggal')
+                    && !empty($value)
+                ) {
                     try {
                         $value = \Carbon\Carbon::parse($value)
                             ->translatedFormat('d F Y');
@@ -141,19 +180,24 @@
                     }
                 }
 
-                // Format status akun.
+                /*
+                |--------------------------------------------------------------------------
+                | Format Status Akun
+                |--------------------------------------------------------------------------
+                */
+
                 if ($key === 'is_active') {
                     $value = $value ? 'Aktif' : 'Tidak Aktif';
                 }
 
-                // Format nilai kosong.
-                if ($value === null || $value === '') {
-                    $value = '-';
-                }
+                /*
+                |--------------------------------------------------------------------------
+                | Format Harga
+                |--------------------------------------------------------------------------
+                */
 
-                // Format harga.
                 if (
-                    in_array($key, ['harga', 'harga_beli', 'harga_jual'])
+                    in_array($key, ['harga', 'harga_beli', 'harga_jual'], true)
                     && is_numeric($value)
                 ) {
                     $value = 'Rp ' . number_format(
@@ -162,6 +206,16 @@
                         ',',
                         '.'
                     );
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | Format Nilai Kosong
+                |--------------------------------------------------------------------------
+                */
+
+                if ($value === null || $value === '') {
+                    $value = '-';
                 }
 
                 $hasil[] = [
@@ -179,25 +233,15 @@
         |--------------------------------------------------------------------------
         */
 
-        $ambilDetailBarang = function ($data) {
+        $ambilDetailBarang = function ($data) use ($normalisasiData) {
 
-            if ($data instanceof \Illuminate\Support\Collection) {
-                $data = $data->toArray();
-            }
-
-            if (is_object($data)) {
-                $data = (array) $data;
-            }
+            $data = $normalisasiData($data);
 
             if (!is_array($data)) {
                 return [];
             }
 
-            $details = $data['details'] ?? [];
-
-            if ($details instanceof \Illuminate\Support\Collection) {
-                $details = $details->toArray();
-            }
+            $details = $normalisasiData($data['details'] ?? []);
 
             if (!is_array($details)) {
                 return [];
@@ -207,28 +251,31 @@
 
             foreach ($details as $detail) {
 
-                if (is_object($detail)) {
-                    $detail = (array) $detail;
-                }
+                $detail = $normalisasiData($detail);
 
                 if (!is_array($detail)) {
                     continue;
                 }
 
-                $barang = $detail['barang'] ?? [];
-
-                if (is_object($barang)) {
-                    $barang = (array) $barang;
-                }
+                $barang = $normalisasiData($detail['barang'] ?? []);
 
                 if (!is_array($barang)) {
                     $barang = [];
                 }
 
                 $hasil[] = [
-                    'nama' => $barang['nama_barang'] ?? 'Barang tidak diketahui',
-                    'merek' => $barang['merek'] ?? null,
-                    'kategori' => $barang['kategori'] ?? null,
+                    'nama' => $barang['nama_barang']
+                        ?? $detail['nama_barang']
+                        ?? 'Barang tidak diketahui',
+
+                    'merek' => $barang['merek']
+                        ?? $detail['merek']
+                        ?? null,
+
+                    'kategori' => $barang['kategori']
+                        ?? $detail['kategori']
+                        ?? null,
+
                     'jumlah' => $detail['jumlah'] ?? 0,
                 ];
             }
@@ -247,6 +294,18 @@
 
         $barangLama = $ambilDetailBarang($dataLama);
         $barangBaru = $ambilDetailBarang($dataBaru);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Format Waktu WIB
+        |--------------------------------------------------------------------------
+        */
+
+        $waktuAktivitas = $log->created_at
+            ? $log->created_at->copy()
+                ->timezone('Asia/Jakarta')
+                ->translatedFormat('d F Y, H:i')
+            : '-';
     @endphp
 
     <div class="space-y-4 sm:space-y-5">
@@ -294,7 +353,6 @@
 
         </div>
 
-
         {{-- RINGKASAN AKTIVITAS --}}
         <div class="rounded-2xl border border-base-300 bg-base-100 p-4 shadow-sm sm:p-5">
 
@@ -325,7 +383,7 @@
                         </span>
 
                         <span class="text-[11px] text-base-content/50">
-                            Log #{{ $log->id }}
+                            Log #{{ $log->id_log }}
                         </span>
 
                     </div>
@@ -335,7 +393,7 @@
                     </h2>
 
                     <p class="mt-1 text-xs text-base-content/50">
-                        {{ $log->created_at?->translatedFormat('d F Y, H:i') ?? '-' }}
+                        {{ $waktuAktivitas }} WIB
                     </p>
 
                 </div>
@@ -350,8 +408,8 @@
                         Nama Pengguna
                     </p>
 
-                    <p class="mt-1 truncate text-sm font-semibold text-base-content">
-                        {{ $log->pengguna->nama_lengkap ?? 'Pengguna tidak ditemukan' }}
+                    <p class="mt-1 break-words text-sm font-semibold text-base-content">
+                        {{ $log->pengguna?->nama_lengkap ?? 'Pengguna tidak ditemukan' }}
                     </p>
 
                 </div>
@@ -372,7 +430,6 @@
 
         </div>
 
-
         {{-- PERBANDINGAN DATA --}}
         <div class="rounded-2xl border border-base-300 bg-base-100 p-4 shadow-sm sm:p-5">
 
@@ -387,7 +444,6 @@
                 </p>
 
             </div>
-
 
             {{-- NAVIGASI TAB --}}
             <div class="grid grid-cols-2 gap-2 rounded-xl bg-base-200 p-1">
@@ -412,7 +468,6 @@
 
             </div>
 
-
             {{-- PANEL DATA SEBELUM --}}
             <div id="panel-lama" class="mt-4 space-y-4">
 
@@ -434,8 +489,6 @@
 
                 </div>
 
-
-                {{-- INFORMASI UTAMA --}}
                 @if(count($informasiLama))
 
                     <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -460,8 +513,6 @@
 
                 @endif
 
-
-                {{-- DAFTAR BARANG --}}
                 @if(count($barangLama))
 
                     <div class="space-y-2">
@@ -508,8 +559,6 @@
 
                 @endif
 
-
-                {{-- KOSONG --}}
                 @if(!count($informasiLama) && !count($barangLama))
 
                     <div class="rounded-xl border border-dashed border-base-300 px-4 py-8 text-center">
@@ -536,7 +585,6 @@
 
             </div>
 
-
             {{-- PANEL DATA SESUDAH --}}
             <div id="panel-baru" class="mt-4 hidden space-y-4">
 
@@ -558,8 +606,6 @@
 
                 </div>
 
-
-                {{-- INFORMASI UTAMA --}}
                 @if(count($informasiBaru))
 
                     <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -584,8 +630,6 @@
 
                 @endif
 
-
-                {{-- DAFTAR BARANG --}}
                 @if(count($barangBaru))
 
                     <div class="space-y-2">
@@ -632,8 +676,6 @@
 
                 @endif
 
-
-                {{-- KOSONG --}}
                 @if(!count($informasiBaru) && !count($barangBaru))
 
                     <div class="rounded-xl border border-dashed border-base-300 px-4 py-8 text-center">
@@ -664,7 +706,6 @@
 
     </div>
 
-
     {{-- SCRIPT TAB --}}
     <script>
         function tampilkanData(tipe) {
@@ -678,49 +719,20 @@
                 return;
             }
 
-            if (tipe === 'lama') {
+            const pilihLama = tipe === 'lama';
 
-                panelLama.classList.remove('hidden');
-                panelBaru.classList.add('hidden');
+            panelLama.classList.toggle('hidden', !pilihLama);
+            panelBaru.classList.toggle('hidden', pilihLama);
 
-                tabLama.classList.add(
-                    'bg-base-100',
-                    'text-base-content',
-                    'shadow-sm'
-                );
+            tabLama.classList.toggle('bg-base-100', pilihLama);
+            tabLama.classList.toggle('text-base-content', pilihLama);
+            tabLama.classList.toggle('shadow-sm', pilihLama);
+            tabLama.classList.toggle('text-base-content/60', !pilihLama);
 
-                tabLama.classList.remove('text-base-content/60');
-
-                tabBaru.classList.remove(
-                    'bg-base-100',
-                    'text-base-content',
-                    'shadow-sm'
-                );
-
-                tabBaru.classList.add('text-base-content/60');
-
-            } else {
-
-                panelBaru.classList.remove('hidden');
-                panelLama.classList.add('hidden');
-
-                tabBaru.classList.add(
-                    'bg-base-100',
-                    'text-base-content',
-                    'shadow-sm'
-                );
-
-                tabBaru.classList.remove('text-base-content/60');
-
-                tabLama.classList.remove(
-                    'bg-base-100',
-                    'text-base-content',
-                    'shadow-sm'
-                );
-
-                tabLama.classList.add('text-base-content/60');
-
-            }
+            tabBaru.classList.toggle('bg-base-100', !pilihLama);
+            tabBaru.classList.toggle('text-base-content', !pilihLama);
+            tabBaru.classList.toggle('shadow-sm', !pilihLama);
+            tabBaru.classList.toggle('text-base-content/60', pilihLama);
         }
     </script>
 
