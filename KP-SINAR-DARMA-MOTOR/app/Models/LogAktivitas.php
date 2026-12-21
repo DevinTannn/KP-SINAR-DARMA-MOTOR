@@ -9,7 +9,9 @@ class LogAktivitas extends Model
 {
     protected $table = 'log_aktivitas';
 
-    protected $primaryKey = 'id';
+    protected $primaryKey = 'id_log';
+
+    public $timestamps = false;
 
     protected $fillable = [
         'id_pengguna',
@@ -18,13 +20,13 @@ class LogAktivitas extends Model
         'deskripsi',
         'data_lama',
         'data_baru',
+        'created_at',
     ];
 
     protected $casts = [
         'data_lama' => 'array',
         'data_baru' => 'array',
         'created_at' => 'datetime',
-        'updated_at' => 'datetime',
     ];
 
     public static function catat(
@@ -35,12 +37,13 @@ class LogAktivitas extends Model
         $dataBaru = null
     ) {
         return self::create([
-            'id_pengguna' => Auth::id(),
+            'id_pengguna' => Auth::user()?->id_pengguna,
             'aktivitas' => $aktivitas,
             'modul' => $modul,
             'deskripsi' => $deskripsi,
             'data_lama' => $dataLama,
             'data_baru' => $dataBaru,
+            'created_at' => now(),
         ]);
     }
 
