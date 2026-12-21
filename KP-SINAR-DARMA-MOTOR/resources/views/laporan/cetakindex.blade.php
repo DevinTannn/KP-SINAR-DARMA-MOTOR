@@ -902,26 +902,6 @@
             </div>
         </div>
 
-        {{-- NAVIGASI UTAMA BERDASARKAN ROLE --}}
-
-        <nav class="report-main-nav no-print {{ $rolePemilik ? 'single-nav' : '' }}">
-
-            @if($roleGudang)
-                <a href="{{ $urlLaporan }}"
-                   class="report-main-link">
-                    {!! $iconSvg('chart') !!}
-                    <span>Laporan</span>
-                </a>
-            @endif
-
-            <a href="{{ $urlArsip }}"
-               class="report-main-link active">
-                {!! $iconSvg('archive') !!}
-                <span>Arsip Laporan</span>
-            </a>
-
-        </nav>
-
         {{-- INFORMASI ARSIP --}}
 
         <section class="report-card report-archive-info no-print">

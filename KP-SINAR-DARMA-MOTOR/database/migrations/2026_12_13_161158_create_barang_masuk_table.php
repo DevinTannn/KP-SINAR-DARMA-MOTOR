@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('barang_masuk', function (Blueprint $table) {
             $table->char('id_barang_masuk', 5)->primary();
-            $table->char('id_supplier', 5);
+            $table->char('id_supplier', 6);
             $table->char('id_pengguna', 5)->nullable();
             $table->date('tanggal');
             $table->timestamps();

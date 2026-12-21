@@ -1,43 +1,31 @@
 <x-layout>
-    <div class="max-w-2xl mx-auto p-4 sm:p-6 space-y-5">
+    <div class="max-w-3xl mx-auto p-4 sm:p-6 space-y-5">
 
         {{-- Header --}}
-        <div class="flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                    <svg xmlns="http://www.w3.org/2000/svg"
-                        class="w-6 h-6" fill="none"
-                        viewBox="0 0 24 24" stroke="currentColor"
-                        stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M3 21h18M5 21V7l8-4 6 4v14M9 21v-5h6v5M9 9h.01M15 9h.01M9 12h.01M15 12h.01" />
-                    </svg>
-                </div>
-
-                <div>
-                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight">
-                        Tambah Supplier
-                    </h1>
-                    <p class="text-xs sm:text-sm text-base-content/60 mt-0.5">
-                        Tambahkan data pemasok baru ke dalam sistem.
-                    </p>
-                </div>
-            </div>
-
+        <div class="flex items-center gap-3">
             <a href="{{ route('supplier.index') }}"
-                class="btn btn-ghost btn-sm shrink-0">
+                class="btn btn-ghost btn-circle btn-sm sm:btn-md"
+                aria-label="Kembali ke daftar supplier">
                 <svg xmlns="http://www.w3.org/2000/svg"
-                    class="w-4 h-4" fill="none"
+                    class="w-5 h-5" fill="none"
                     viewBox="0 0 24 24" stroke="currentColor"
                     stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M15 19l-7-7 7-7" />
                 </svg>
-                Kembali
             </a>
+
+            <div class="min-w-0">
+                <h1 class="text-xl sm:text-2xl font-bold tracking-tight">
+                    Tambah Supplier
+                </h1>
+                <p class="text-xs sm:text-sm text-base-content/60 mt-1">
+                    Tambahkan data pemasok baru ke dalam sistem.
+                </p>
+            </div>
         </div>
 
-        {{-- Error Validasi --}}
+        {{-- Error Umum --}}
         @if ($errors->any())
             <div role="alert" class="alert alert-error rounded-xl text-sm">
                 <svg xmlns="http://www.w3.org/2000/svg"
@@ -45,14 +33,14 @@
                     viewBox="0 0 24 24" stroke="currentColor"
                     stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M12 9v3m0 4h.01M10.29 3.86l-8.1 14.02A2 2 0 003.92 21h16.16a2 2 0 001.73-3.12l-8.1-14.02a2 2 0 00-3.46-1.73l-8.1 14.02z" />
+                        d="M12 9v3m0 4h.01M10.29 3.86l-8.1 14.02A2 2 0 003.92 21h16.16a2 2 0 001.73-3.12l-8.1-14.02a2 2 0 00-3.46 0z" />
                 </svg>
 
                 <div>
-                    <p class="font-semibold mb-1">
-                        Terdapat kesalahan pada input:
+                    <p class="font-semibold">
+                        Periksa kembali data Anda.
                     </p>
-                    <ul class="list-disc list-inside">
+                    <ul class="list-disc list-inside mt-1">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
@@ -61,60 +49,87 @@
             </div>
         @endif
 
-        {{-- Form Tambah Supplier --}}
+        {{-- Form --}}
         <div class="bg-base-100 border-2 border-base-300 rounded-2xl shadow-sm overflow-hidden">
 
-            {{-- Form Header --}}
-            <div class="p-4 sm:p-5 border-b-2 border-base-300">
-                <h2 class="font-semibold text-base sm:text-lg">
-                    Informasi Supplier
-                </h2>
-                <p class="text-xs sm:text-sm text-base-content/60 mt-1">
-                    Lengkapi informasi pemasok yang akan ditambahkan.
-                </p>
+            {{-- Form Heading --}}
+            <div class="p-5 sm:p-6 border-b-2 border-base-300">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            class="w-6 h-6" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor"
+                            stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M3 21h18M5 21V7l8-4 6 4v14M9 21v-5h6v5M9 9h.01M15 9h.01M9 12h.01M15 12h.01" />
+                        </svg>
+                    </div>
+
+                    <div>
+                        <h2 class="font-semibold text-base sm:text-lg">
+                            Informasi Supplier
+                        </h2>
+                        <p class="text-xs sm:text-sm text-base-content/60 mt-0.5">
+                            Lengkapi informasi supplier yang akan disimpan.
+                        </p>
+                    </div>
+                </div>
             </div>
 
             <form action="{{ route('supplier.store') }}" method="POST">
                 @csrf
 
-                <div class="p-4 sm:p-5 space-y-4">
+                <div class="p-5 sm:p-6 space-y-5">
 
-                    {{-- Kode Supplier --}}
+                    {{-- ID Supplier --}}
                     <div class="form-control">
-                        <label class="label" for="id_supplier">
-                            <span class="label-text font-medium">
-                                Kode Supplier
+                        <label for="id_supplier" class="label pb-2">
+                            <span class="label-text font-semibold">
+                                ID Supplier
                             </span>
-                            <span class="label-text-alt text-error">*</span>
+                            <span class="badge badge-success badge-sm">
+                                Otomatis
+                            </span>
                         </label>
 
-                        <input
-                            type="text"
-                            id="id_supplier"
-                            name="id_supplier"
-                            value="{{ old('id_supplier', $nextId) }}"
-                            maxlength="6"
-                            placeholder="Contoh: SP0001"
-                            class="input input-bordered w-full rounded-xl font-mono uppercase focus:outline-none focus:border-primary @error('id_supplier') input-error @enderror"
-                            required
-                        />
+                        <div class="relative">
+                            <input
+                                type="text"
+                                id="id_supplier"
+                                name="id_supplier"
+                                value="{{ $nextId }}"
+                                maxlength="6"
+                                readonly
+                                class="input input-bordered w-full h-12 bg-base-200/70 font-mono font-bold tracking-wider text-primary cursor-not-allowed"
+                            />
 
-                        @error('id_supplier')
-                            <label class="label">
-                                <span class="label-text-alt text-error">
-                                    {{ $message }}
-                                </span>
-                            </label>
-                        @enderror
+                            <div class="absolute inset-y-0 right-3 flex items-center pointer-events-none">
+                                <svg xmlns="http://www.w3.org/2000/svg"
+                                    class="w-5 h-5 text-success"
+                                    fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M5 13l4 4L19 7" />
+                                </svg>
+                            </div>
+                        </div>
+
+                        <label class="label pt-1">
+                            <span class="label-text-alt text-base-content/60">
+                                ID supplier dibuat otomatis oleh sistem dan tidak dapat diubah.
+                            </span>
+                        </label>
                     </div>
 
                     {{-- Nama Supplier --}}
                     <div class="form-control">
-                        <label class="label" for="nama_supplier">
-                            <span class="label-text font-medium">
+                        <label for="nama_supplier" class="label pb-2">
+                            <span class="label-text font-semibold">
                                 Nama Supplier
                             </span>
-                            <span class="label-text-alt text-error">*</span>
+                            <span class="text-error text-xs">
+                                Wajib diisi
+                            </span>
                         </label>
 
                         <input
@@ -124,24 +139,26 @@
                             value="{{ old('nama_supplier') }}"
                             maxlength="50"
                             placeholder="Contoh: PT Maju Jaya Motor"
-                            class="input input-bordered w-full rounded-xl focus:outline-none focus:border-primary @error('nama_supplier') input-error @enderror"
+                            class="input input-bordered w-full h-12 focus:outline-none focus:border-primary @error('nama_supplier') input-error @enderror"
                             required
+                            autofocus
                         />
 
                         @error('nama_supplier')
-                            <label class="label">
-                                <span class="label-text-alt text-error">
-                                    {{ $message }}
-                                </span>
-                            </label>
+                            <span class="text-error text-xs mt-1">
+                                {{ $message }}
+                            </span>
                         @enderror
                     </div>
 
                     {{-- Nomor Telepon --}}
                     <div class="form-control">
-                        <label class="label" for="no_telp">
-                            <span class="label-text font-medium">
+                        <label for="no_telp" class="label pb-2">
+                            <span class="label-text font-semibold">
                                 Nomor Telepon
+                            </span>
+                            <span class="text-base-content/50 text-xs">
+                                Opsional
                             </span>
                         </label>
 
@@ -152,23 +169,24 @@
                             value="{{ old('no_telp') }}"
                             maxlength="20"
                             placeholder="Contoh: 081234567890"
-                            class="input input-bordered w-full rounded-xl font-mono focus:outline-none focus:border-primary @error('no_telp') input-error @enderror"
+                            class="input input-bordered w-full h-12 font-mono focus:outline-none focus:border-primary @error('no_telp') input-error @enderror"
                         />
 
                         @error('no_telp')
-                            <label class="label">
-                                <span class="label-text-alt text-error">
-                                    {{ $message }}
-                                </span>
-                            </label>
+                            <span class="text-error text-xs mt-1">
+                                {{ $message }}
+                            </span>
                         @enderror
                     </div>
 
                     {{-- Alamat --}}
                     <div class="form-control">
-                        <label class="label" for="alamat">
-                            <span class="label-text font-medium">
+                        <label for="alamat" class="label pb-2">
+                            <span class="label-text font-semibold">
                                 Alamat
+                            </span>
+                            <span class="text-base-content/50 text-xs">
+                                Opsional
                             </span>
                         </label>
 
@@ -178,42 +196,59 @@
                             rows="3"
                             maxlength="255"
                             placeholder="Masukkan alamat lengkap supplier"
-                            class="textarea textarea-bordered w-full rounded-xl focus:outline-none focus:border-primary @error('alamat') textarea-error @enderror"
+                            class="textarea textarea-bordered w-full focus:outline-none focus:border-primary @error('alamat') textarea-error @enderror"
                         >{{ old('alamat') }}</textarea>
 
                         @error('alamat')
-                            <label class="label">
-                                <span class="label-text-alt text-error">
-                                    {{ $message }}
-                                </span>
-                            </label>
+                            <span class="text-error text-xs mt-1">
+                                {{ $message }}
+                            </span>
                         @enderror
                     </div>
 
                 </div>
 
-                {{-- Footer --}}
-                <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 p-4 sm:p-5 border-t-2 border-base-300 bg-base-200/30">
+                {{-- Footer Form --}}
+                <div class="p-5 sm:px-6 border-t-2 border-base-300 bg-base-200/30">
+                    <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
 
-                    <a href="{{ route('supplier.index') }}"
-                        class="btn btn-ghost w-full sm:w-auto">
-                        Batal
-                    </a>
+                        <a href="{{ route('supplier.index') }}"
+                            class="btn btn-ghost w-full sm:w-auto">
+                            Batal
+                        </a>
 
-                    <button type="submit"
-                        class="btn btn-primary w-full sm:w-auto">
-                        <svg xmlns="http://www.w3.org/2000/svg"
-                            class="w-5 h-5" fill="none"
-                            viewBox="0 0 24 24" stroke="currentColor"
-                            stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M5 13l4 4L19 7" />
-                        </svg>
-                        Simpan Supplier
-                    </button>
+                        <button type="submit"
+                            class="btn btn-primary w-full sm:w-auto">
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                class="w-5 h-5" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor"
+                                stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M5 13l4 4L19 7" />
+                            </svg>
+                            Simpan Supplier
+                        </button>
 
+                    </div>
                 </div>
+
             </form>
+        </div>
+
+        {{-- Informasi Tambahan --}}
+        <div class="flex items-start gap-2 px-1 text-xs text-base-content/60">
+            <svg xmlns="http://www.w3.org/2000/svg"
+                class="w-4 h-4 shrink-0 mt-0.5" fill="none"
+                viewBox="0 0 24 24" stroke="currentColor"
+                stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M13 16h-1v-4h-1m1-4h.01M12 22a10 10 0 110-20 10 10 0 010 20z" />
+            </svg>
+
+            <p>
+                Pastikan informasi supplier sudah benar sebelum disimpan.
+                ID supplier akan menjadi identitas tetap untuk setiap supplier.
+            </p>
         </div>
 
     </div>

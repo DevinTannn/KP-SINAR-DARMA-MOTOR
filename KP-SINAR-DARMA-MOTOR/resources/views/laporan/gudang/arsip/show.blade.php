@@ -689,21 +689,6 @@
             </div>
         </div>
 
-        {{-- Navigasi Utama --}}
-        <nav class="report-main-nav">
-            <a href="{{ route('laporan.index') }}" class="report-main-link">
-                {!! $iconSvg('chart') !!}
-                <span>Laporan</span>
-            </a>
-
-            <a href="{{ route('laporan.arsip.index') }}"
-               class="report-main-link active"
-               aria-current="page">
-                {!! $iconSvg('file') !!}
-                <span>Arsip Laporan</span>
-            </a>
-        </nav>
-
         {{-- Informasi Laporan --}}
         <section class="report-card">
             <div class="report-card-header">
