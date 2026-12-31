@@ -351,23 +351,20 @@ Update 2.2 berfokus pada pengembangan fitur laporan dan perluasan akses informas
 - 📄 **Cetak / Simpan PDF:** Memungkinkan laporan disimpan sebagai PDF melalui fitur cetak browser.
 - 👥 **Pembagian Hak Akses:** Owner dan Gudang dapat mengakses informasi laporan sesuai hak akses masing-masing.
 
-### 🏍️ Update 3.0
+### 🗂️ Update 3.0
 
-Update 3.0 berfokus pada penyempurnaan dashboard Owner, peningkatan pencatatan aktivitas, serta perbaikan tampilan dan konsistensi pengelolaan arsip laporan.
+Update 3.0 mencakup penyempurnaan tampilan dan fitur pengelolaan arsip laporan agar proses pencarian, pemeriksaan, dan pengelolaan laporan menjadi lebih mudah.
 
 **Perubahan yang dilakukan:**
 
-- 📊 **Dashboard Owner Improvement:** Penyempurnaan informasi dashboard untuk menampilkan ringkasan persediaan dan transaksi secara lebih informatif.
-- 🔢 **Perbaikan Perhitungan Transaksi:** Menyesuaikan perhitungan jumlah barang masuk dan barang keluar berdasarkan detail transaksi agar informasi yang ditampilkan lebih akurat.
-- 📅 **Ringkasan Transaksi Bulanan:** Menampilkan informasi jumlah transaksi barang masuk dan barang keluar berdasarkan periode bulanan.
-- ⚠️ **Monitoring Stok Minimum:** Menambahkan informasi barang dengan jumlah stok rendah untuk membantu pemantauan persediaan.
-- 🔎 **Pencarian Dashboard:** Menambahkan kemudahan pencarian pada informasi yang ditampilkan di dashboard.
-- 📥 **Riwayat Barang Masuk:** Menampilkan detail transaksi barang masuk pada dashboard Owner.
-- 📤 **Riwayat Barang Keluar:** Menampilkan detail transaksi barang keluar pada dashboard Owner.
-- 📝 **Pencatatan Log Aktivitas:** Menyempurnakan pencatatan aktivitas pada pengelolaan data barang, termasuk perubahan data sebelum dan sesudah pembaruan.
-- 🗂️ **Archive Page Improvement:** Menyempurnakan tampilan halaman arsip laporan agar lebih rapi dan mudah digunakan.
-- 🔘 **Button Consistency:** Menyesuaikan tampilan tombol Filter dan Reset pada halaman arsip laporan Owner agar konsisten dengan halaman Gudang.
-- 📱 **Responsive Improvement:** Mempertahankan kenyamanan tampilan halaman pada perangkat desktop maupun mobile.
+- 🎨 **UI Improvement:** Menyesuaikan tampilan halaman arsip laporan agar lebih rapi, konsisten, dan mudah digunakan.
+- 🔎 **Filter Arsip:** Menambahkan dan menyempurnakan filter berdasarkan tahun dan status laporan.
+- 📋 **Informasi Arsip:** Memperjelas penyajian informasi laporan pada tampilan desktop maupun mobile.
+- 👁️ **Detail Laporan:** Mempermudah pengguna dalam melihat detail arsip laporan.
+- ✅ **Verifikasi Laporan:** Menyediakan fitur verifikasi untuk memeriksa dan menyetujui laporan.
+- ❌ **Penolakan Laporan:** Menyediakan fitur penolakan laporan disertai catatan sebagai keterangan penolakan.
+- 🖨️ **Akses Cetak:** Mempermudah akses ke halaman cetak laporan dari arsip.
+- 🔘 **Konsistensi Tombol:** Menyesuaikan tampilan tombol Filter dan Reset agar seragam antara halaman arsip Owner dan Gudang.
 
 ## 🎯 Tujuan Pengembangan
 
