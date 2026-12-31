@@ -5,8 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Barang;
 use App\Models\BarangKeluar;
 use App\Models\BarangMasuk;
-use App\Models\Supplier;
+use App\Models\HargaSupplier;
 use App\Models\Laporan;
+use App\Models\LogAktivitas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -40,6 +41,18 @@ class LaporanController extends Controller
             403,
             'Anda tidak memiliki akses untuk fitur ini.'
         );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Status Pemeriksaan Arsip
+    |--------------------------------------------------------------------------
+    */
+
+    private function sudahDiperiksa(Laporan $laporan): bool
+    {
+        return (bool) $laporan->status_verifikasi ||
+            (bool) $laporan->ditolak;
     }
 
     /*
@@ -80,9 +93,7 @@ class LaporanController extends Controller
                             $detail->id_barang == $idBarang;
                     })
                     ->map(function ($detail) use ($item) {
-                        $detail->id_barang_masuk =
-                            $item->id_barang_masuk;
-
+                        $detail->id_barang_masuk = $item->id_barang_masuk;
                         $detail->tanggal = $item->tanggal;
                         $detail->id_supplier = $item->id_supplier;
                         $detail->id_pengguna = $item->id_pengguna;
@@ -141,9 +152,7 @@ class LaporanController extends Controller
                             $detail->id_barang == $idBarang;
                     })
                     ->map(function ($detail) use ($item) {
-                        $detail->id_barang_keluar =
-                            $item->id_barang_keluar;
-
+                        $detail->id_barang_keluar = $item->id_barang_keluar;
                         $detail->tanggal = $item->tanggal;
                         $detail->keterangan = $item->keterangan;
                         $detail->id_pengguna = $item->id_pengguna;
@@ -192,17 +201,22 @@ class LaporanController extends Controller
             $query->where('detail.id_barang', $idBarang);
         }
 
-        return $query
+        $hasil = $query
             ->groupBy('detail.id_barang')
             ->orderByDesc('total_keluar')
             ->limit(10)
-            ->get()
-            ->map(function ($item) {
-                $item->barang = Barang::where(
-                    'id_barang',
-                    $item->id_barang
-                )->first();
+            ->get();
 
+        $daftarBarang = Barang::whereIn(
+            'id_barang',
+            $hasil->pluck('id_barang')
+        )
+            ->get()
+            ->keyBy('id_barang');
+
+        return $hasil
+            ->map(function ($item) use ($daftarBarang) {
+                $item->barang = $daftarBarang->get($item->id_barang);
                 return $item;
             })
             ->values();
@@ -219,55 +233,44 @@ class LaporanController extends Controller
         string $sampai,
         $idBarang = null
     ) {
-        $query = DB::table('barang_masuk_detail as detail')
-            ->join(
-                'barang_masuk as transaksi',
-                'detail.id_barang_masuk',
-                '=',
-                'transaksi.id_barang_masuk'
-            )
+        $hargaMinimum = DB::table('harga_supplier')
             ->select(
-                'detail.id_barang',
-                'transaksi.id_supplier',
-                DB::raw('MIN(detail.harga_satuan) as harga_terendah'),
-                DB::raw('AVG(detail.harga_satuan) as rata_rata_harga'),
-                DB::raw('MAX(transaksi.tanggal) as terakhir_masuk')
+                'id_barang',
+                DB::raw('MIN(harga) as harga_terendah')
             )
-            ->whereDate('transaksi.tanggal', '>=', $dari)
-            ->whereDate('transaksi.tanggal', '<=', $sampai);
+            ->groupBy('id_barang');
+
+        $query = HargaSupplier::query()
+            ->with([
+                'barang',
+                'supplier',
+            ])
+            ->joinSub(
+                $hargaMinimum,
+                'harga_minimum',
+                function ($join) {
+                    $join->on(
+                        'harga_supplier.id_barang',
+                        '=',
+                        'harga_minimum.id_barang'
+                    )->on(
+                        'harga_supplier.harga',
+                        '=',
+                        'harga_minimum.harga_terendah'
+                    );
+                }
+            )
+            ->select('harga_supplier.*');
 
         if ($idBarang) {
-            $query->where('detail.id_barang', $idBarang);
+            $query->where('harga_supplier.id_barang', $idBarang);
         }
 
         return $query
-            ->groupBy(
-                'detail.id_barang',
-                'transaksi.id_supplier'
-            )
-            ->orderBy('detail.id_barang')
-            ->orderBy('harga_terendah')
+            ->orderBy('harga_supplier.id_barang')
+            ->orderBy('harga_supplier.harga')
+            ->orderBy('harga_supplier.id_supplier')
             ->get()
-            ->groupBy('id_barang')
-            ->map(function ($items) {
-                return $items
-                    ->sortBy('harga_terendah')
-                    ->first();
-            })
-            ->values()
-            ->map(function ($item) {
-                $item->barang = Barang::where(
-                    'id_barang',
-                    $item->id_barang
-                )->first();
-
-                $item->supplier = Supplier::where(
-                    'id_supplier',
-                    $item->id_supplier
-                )->first();
-
-                return $item;
-            })
             ->sortBy(function ($item) {
                 return strtolower(
                     $item->barang->nama_barang ?? ''
@@ -303,11 +306,7 @@ class LaporanController extends Controller
         int $tahun,
         $idBarang = null
     ): array {
-        $tanggal = Carbon::createFromDate(
-            $tahun,
-            $bulan,
-            1
-        );
+        $tanggal = Carbon::createFromDate($tahun, $bulan, 1);
 
         if ($periode === 'tahunan') {
             $dari = Carbon::createFromDate($tahun, 1, 1)
@@ -410,10 +409,7 @@ class LaporanController extends Controller
             $data = [];
         }
 
-        $data['ringkasan'] = (array) (
-            $data['ringkasan'] ?? []
-        );
-
+        $data['ringkasan'] = (array) ($data['ringkasan'] ?? []);
         $data['periode'] = $data['periode'] ?? 'bulanan';
 
         $data['bulan'] = (int) (
@@ -426,8 +422,7 @@ class LaporanController extends Controller
 
         if (empty($data['periodeLabel'])) {
             if ($data['periode'] === 'tahunan') {
-                $data['periodeLabel'] =
-                    'Tahun ' . $data['tahun'];
+                $data['periodeLabel'] = 'Tahun ' . $data['tahun'];
             } else {
                 $data['periodeLabel'] = Carbon::createFromDate(
                     $data['tahun'],
@@ -441,9 +436,7 @@ class LaporanController extends Controller
         $data['sampai'] = $data['sampai'] ?? null;
 
         if (!array_key_exists('jenis_laporan', $data)) {
-            $data['jenis_laporan'] = array_keys(
-                self::JENIS_LAPORAN
-            );
+            $data['jenis_laporan'] = [];
         } else {
             $jenisTersimpan = is_array($data['jenis_laporan'])
                 ? $data['jenis_laporan']
@@ -501,7 +494,7 @@ class LaporanController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | Halaman Pembuatan Laporan - Gudang Saja
+    | Halaman Laporan Utama - Gudang
     |--------------------------------------------------------------------------
     */
 
@@ -510,15 +503,10 @@ class LaporanController extends Controller
         $this->pastikanAkses(['Gudang']);
 
         $tahunSekarang = now()->year;
-
-        $tahunMaksimal = max(
-            self::TAHUN_AWAL,
-            $tahunSekarang
-        );
+        $tahunMaksimal = max(self::TAHUN_AWAL, $tahunSekarang);
 
         $validated = $request->validate([
             'periode' => 'nullable|in:bulanan,tahunan',
-
             'bulan' => 'nullable|integer|min:1|max:12',
 
             'tahun' => [
@@ -529,22 +517,12 @@ class LaporanController extends Controller
             ],
 
             'id_barang' => 'nullable|string|exists:barang,id_barang',
-
-            'mode' => 'nullable|in:laporan,cetak',
-
             'jenis' => 'nullable|in:semua,masuk,keluar,terlaris,supplier,stok',
         ]);
 
         $periode = $validated['periode'] ?? 'bulanan';
-
-        $bulan = (int) (
-            $validated['bulan'] ?? now()->month
-        );
-
-        $tahun = (int) (
-            $validated['tahun'] ?? $tahunSekarang
-        );
-
+        $bulan = (int) ($validated['bulan'] ?? now()->month);
+        $tahun = (int) ($validated['tahun'] ?? $tahunSekarang);
         $idBarang = $validated['id_barang'] ?? null;
 
         $data = $this->siapkanDataLaporan(
@@ -554,9 +532,7 @@ class LaporanController extends Controller
             $idBarang
         );
 
-        $data['semuaBarang'] = Barang::orderBy(
-            'nama_barang'
-        )->get();
+        $data['semuaBarang'] = Barang::orderBy('nama_barang')->get();
 
         $data['daftarTahun'] = range(
             self::TAHUN_AWAL,
@@ -570,7 +546,6 @@ class LaporanController extends Controller
         $data['arsip'] = null;
         $data['laporan'] = null;
 
-        // View pembuatan laporan Gudang
         return view('laporan.gudang.index', $data);
     }
 
@@ -585,11 +560,7 @@ class LaporanController extends Controller
         $this->pastikanAkses(['Gudang']);
 
         $tahunSekarang = now()->year;
-
-        $tahunMaksimal = max(
-            self::TAHUN_AWAL,
-            $tahunSekarang
-        );
+        $tahunMaksimal = max(self::TAHUN_AWAL, $tahunSekarang);
 
         $validated = $request->validate([
             'periode' => 'required|in:bulanan,tahunan',
@@ -626,117 +597,131 @@ class LaporanController extends Controller
         ]);
 
         $periode = $validated['periode'];
-
         $bulan = $periode === 'tahunan'
             ? 1
             : (int) $validated['bulan'];
 
         $tahun = (int) $validated['tahun'];
-
         $idBarang = $validated['id_barang'] ?? null;
 
         $jenisLaporan = array_values(
             array_unique($validated['jenis_laporan'])
         );
 
-        $dataLengkap = $this->siapkanDataLaporan(
-            $periode,
-            $bulan,
-            $tahun,
-            $idBarang
-        );
-
-        $dataArsip = [
-            'periode' => $dataLengkap['periode'],
-            'periodeLabel' => $dataLengkap['periodeLabel'],
-            'bulan' => $dataLengkap['bulan'],
-            'tahun' => $dataLengkap['tahun'],
-            'dari' => $dataLengkap['dari'],
-            'sampai' => $dataLengkap['sampai'],
-            'idBarang' => $dataLengkap['idBarang'],
-            'jenis_laporan' => $jenisLaporan,
-        ];
-
-        if (in_array('semua', $jenisLaporan, true)) {
-            $dataArsip['ringkasan'] = $dataLengkap['ringkasan'];
-        }
-
-        if (in_array('masuk', $jenisLaporan, true)) {
-            $dataArsip['riwayatMasuk'] =
-                $dataLengkap['riwayatMasuk'];
-        }
-
-        if (in_array('keluar', $jenisLaporan, true)) {
-            $dataArsip['riwayatKeluar'] =
-                $dataLengkap['riwayatKeluar'];
-        }
-
-        if (in_array('supplier', $jenisLaporan, true)) {
-            $dataArsip['rekomendasiSupplier'] =
-                $dataLengkap['rekomendasiSupplier'];
-        }
-
-        if (in_array('terlaris', $jenisLaporan, true)) {
-            $dataArsip['barangTerlaris'] =
-                $dataLengkap['barangTerlaris'];
-        }
-
-        if (in_array('stok', $jenisLaporan, true)) {
-            $dataArsip['stokAkhir'] =
-                $dataLengkap['stokAkhir'];
-        }
-
-        $namaBarang = 'Semua Barang';
-
-        if ($idBarang) {
-            $barang = Barang::where(
-                'id_barang',
-                $idBarang
-            )->first();
-
-            $namaBarang = $barang?->nama_barang ?? 'Barang';
-        }
-
-        $namaKategori = collect($jenisLaporan)
-            ->map(function ($jenis) {
-                return self::JENIS_LAPORAN[$jenis];
-            })
-            ->implode(', ');
-
-        $namaLaporan = 'Laporan ' .
-            $namaKategori .
-            ' - ' .
-            $namaBarang .
-            ' - ' .
-            $dataLengkap['periodeLabel'];
-
         $pengguna = Auth::user();
 
         abort_unless($pengguna, 401);
 
-        $laporan = DB::transaction(function () use (
-            $dataArsip,
-            $namaLaporan,
+        DB::transaction(function () use (
+            $periode,
+            $bulan,
+            $tahun,
+            $idBarang,
+            $jenisLaporan,
             $pengguna
         ) {
-            return Laporan::create([
+            $dataLengkap = $this->siapkanDataLaporan(
+                $periode,
+                $bulan,
+                $tahun,
+                $idBarang
+            );
+
+            $dataArsip = [
+                'periode' => $dataLengkap['periode'],
+                'periodeLabel' => $dataLengkap['periodeLabel'],
+                'bulan' => $dataLengkap['bulan'],
+                'tahun' => $dataLengkap['tahun'],
+                'dari' => $dataLengkap['dari'],
+                'sampai' => $dataLengkap['sampai'],
+                'idBarang' => $dataLengkap['idBarang'],
+                'jenis_laporan' => $jenisLaporan,
+                'nama_pembuat' => $pengguna->nama_lengkap,
+            ];
+
+            if (in_array('semua', $jenisLaporan, true)) {
+                $dataArsip['ringkasan'] = $dataLengkap['ringkasan'];
+            }
+
+            if (in_array('masuk', $jenisLaporan, true)) {
+                $dataArsip['riwayatMasuk'] = $dataLengkap['riwayatMasuk'];
+            }
+
+            if (in_array('keluar', $jenisLaporan, true)) {
+                $dataArsip['riwayatKeluar'] = $dataLengkap['riwayatKeluar'];
+            }
+
+            if (in_array('supplier', $jenisLaporan, true)) {
+                $dataArsip['rekomendasiSupplier'] =
+                    $dataLengkap['rekomendasiSupplier'];
+            }
+
+            if (in_array('terlaris', $jenisLaporan, true)) {
+                $dataArsip['barangTerlaris'] = $dataLengkap['barangTerlaris'];
+            }
+
+            if (in_array('stok', $jenisLaporan, true)) {
+                $dataArsip['stokAkhir'] = $dataLengkap['stokAkhir'];
+            }
+
+            $namaBarang = 'Semua Barang';
+
+            if ($idBarang) {
+                $barang = Barang::where(
+                    'id_barang',
+                    $idBarang
+                )->first();
+
+                $namaBarang = $barang?->nama_barang ?? 'Barang';
+            }
+
+            $namaKategori = collect($jenisLaporan)
+                ->map(function ($jenis) {
+                    return self::JENIS_LAPORAN[$jenis];
+                })
+                ->implode(', ');
+
+            $namaLaporan = 'Laporan ' .
+                $namaKategori .
+                ' - ' .
+                $namaBarang .
+                ' - ' .
+                $dataLengkap['periodeLabel'];
+
+            $laporan = Laporan::create([
                 'id_pengguna' => $pengguna->id_pengguna,
                 'bulan' => $dataArsip['bulan'],
                 'tahun' => $dataArsip['tahun'],
                 'nama_laporan' => $namaLaporan,
                 'data_laporan' => $dataArsip,
             ]);
+
+            $laporan->forceFill([
+                'status_verifikasi' => false,
+                'ditolak' => false,
+                'catatan_verifikasi' => null,
+                'diperiksa_oleh' => null,
+                'diperiksa_pada' => null,
+            ])->save();
+
+            LogAktivitas::catat(
+                'Simpan',
+                'Laporan',
+                'Menyimpan laporan ke arsip: ' . $laporan->nama_laporan,
+                null,
+                [
+                    'id_laporan' => $laporan->id_laporan,
+                    'nama_laporan' => $laporan->nama_laporan,
+                    'periode' => $dataArsip['periodeLabel'],
+                    'status_verifikasi' => false,
+                    'ditolak' => false,
+                ]
+            );
         });
 
         return redirect()
-            ->route(
-                'laporan.arsip.show',
-                $laporan->id_laporan
-            )
-            ->with(
-                'success',
-                'Laporan berhasil disimpan ke arsip.'
-            );
+            ->route('laporan.arsip.index')
+            ->with('success', 'Laporan berhasil disimpan ke arsip.');
     }
 
     /*
@@ -745,32 +730,248 @@ class LaporanController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function arsip()
+    public function arsip(Request $request)
     {
         $this->pastikanAkses(['Gudang', 'Pemilik']);
 
-        $daftarArsip = Laporan::with('pengguna')
+        $role = Auth::user()->role;
+
+        $tahunMaksimal = max(self::TAHUN_AWAL, now()->year);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Validasi Filter
+        |--------------------------------------------------------------------------
+        */
+
+        $validated = $request->validate([
+            'q' => ['nullable', 'string', 'max:255'],
+            'cari' => ['nullable', 'string', 'max:255'],
+
+            'bulan' => [
+                'nullable',
+                'integer',
+                'min:1',
+                'max:12',
+            ],
+
+            'tahun' => [
+                'nullable',
+                'integer',
+                'min:' . self::TAHUN_AWAL,
+                'max:' . $tahunMaksimal,
+            ],
+
+            'status' => [
+                'nullable',
+                'in:semua,menunggu,terverifikasi,ditolak',
+            ],
+        ]);
+
+        $kataKunci = trim(
+            $validated['q'] ?? $validated['cari'] ?? ''
+        );
+
+        $bulan = $validated['bulan'] ?? null;
+        $tahun = $validated['tahun'] ?? null;
+        $status = $validated['status'] ?? 'semua';
+
+        /*
+        |--------------------------------------------------------------------------
+        | Query Daftar Arsip
+        |--------------------------------------------------------------------------
+        */
+
+        $query = Laporan::with([
+            'pengguna',
+            'pemeriksa',
+        ]);
+
+        // Pemilik tidak melihat arsip yang ditolak.
+        if ($role === 'Pemilik') {
+            $query->where(function ($q) {
+                $q->where('ditolak', false)
+                    ->orWhereNull('ditolak');
+            });
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Pencarian
+        |--------------------------------------------------------------------------
+        */
+
+        if ($kataKunci !== '') {
+            $query->where(function ($q) use ($kataKunci) {
+                $q->where(
+                    'nama_laporan',
+                    'like',
+                    '%' . $kataKunci . '%'
+                )
+                ->orWhere(
+                    'id_laporan',
+                    'like',
+                    '%' . $kataKunci . '%'
+                )
+                ->orWhereHas('pengguna', function ($subQuery) use ($kataKunci) {
+                    $subQuery->where(
+                        'nama_lengkap',
+                        'like',
+                        '%' . $kataKunci . '%'
+                    );
+                });
+            });
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Filter Bulan
+        |--------------------------------------------------------------------------
+        */
+
+        if (!empty($bulan)) {
+            $query->where('bulan', $bulan);
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Filter Tahun Penyimpanan Arsip
+        |--------------------------------------------------------------------------
+        */
+
+        if (!empty($tahun)) {
+            $query->whereYear('created_at', $tahun);
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Filter Status
+        |--------------------------------------------------------------------------
+        */
+
+        if ($status === 'terverifikasi') {
+            $query->where('status_verifikasi', true);
+
+        } elseif ($status === 'menunggu') {
+            $query->where(function ($q) {
+                $q->where('status_verifikasi', false)
+                    ->orWhereNull('status_verifikasi');
+            })
+            ->where(function ($q) {
+                $q->where('ditolak', false)
+                    ->orWhereNull('ditolak');
+            });
+
+        } elseif ($status === 'ditolak' && $role === 'Gudang') {
+            $query->where('ditolak', true);
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Daftar Arsip dan Pagination
+        |--------------------------------------------------------------------------
+        */
+
+        $daftarArsip = $query
             ->orderByDesc('created_at')
-            ->get();
+            ->paginate(10)
+            ->withQueryString();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Dropdown Tahun Dinamis
+        |--------------------------------------------------------------------------
+        */
+
+        $queryTahun = Laporan::query()
+            ->whereNotNull('created_at')
+            ->whereYear('created_at', '>=', self::TAHUN_AWAL)
+            ->whereYear('created_at', '<=', $tahunMaksimal);
+
+        if ($role === 'Pemilik') {
+            $queryTahun->where(function ($q) {
+                $q->where('ditolak', false)
+                    ->orWhereNull('ditolak');
+            });
+        }
+
+        $daftarTahun = $queryTahun
+            ->selectRaw('YEAR(created_at) as tahun')
+            ->distinct()
+            ->orderByDesc('tahun')
+            ->pluck('tahun')
+            ->map(fn ($item) => (int) $item)
+            ->values();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Statistik Arsip
+        |--------------------------------------------------------------------------
+        */
+
+        $queryTotal = Laporan::query();
+
+        if ($role === 'Pemilik') {
+            $queryTotal->where(function ($q) {
+                $q->where('ditolak', false)
+                    ->orWhereNull('ditolak');
+            });
+        }
+
+        $totalArsip = (clone $queryTotal)->count();
+
+        $totalTerverifikasi = (clone $queryTotal)
+            ->where('status_verifikasi', true)
+            ->count();
+
+        $totalBelumDiverifikasi = (clone $queryTotal)
+            ->where(function ($q) {
+                $q->where('status_verifikasi', false)
+                    ->orWhereNull('status_verifikasi');
+            })
+            ->where(function ($q) {
+                $q->where('ditolak', false)
+                    ->orWhereNull('ditolak');
+            })
+            ->count();
+
+        $totalDitolak = Laporan::where('ditolak', true)->count();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Data untuk Blade
+        |--------------------------------------------------------------------------
+        */
 
         $data = [
             'daftarArsip' => $daftarArsip,
             'laporans' => $daftarArsip,
+
+            'totalArsip' => $totalArsip,
+            'totalTerverifikasi' => $totalTerverifikasi,
+            'totalBelumDiverifikasi' => $totalBelumDiverifikasi,
+            'totalMenunggu' => $totalBelumDiverifikasi,
+            'totalDitolak' => $totalDitolak,
+
+            // Variabel tahun untuk Blade.
+            'daftarTahun' => $daftarTahun,
+            'tahunTersedia' => $daftarTahun,
+            'tahunList' => $daftarTahun,
+
+            // Nilai filter.
+            'filterCari' => $kataKunci,
+            'filterBulan' => $bulan,
+            'filterTahun' => $tahun,
+            'filterStatus' => $status,
+
+            'role' => $role,
         ];
 
-        // Daftar arsip khusus Pemilik
-        if (Auth::user()->role === 'Pemilik') {
-            return view(
-                'laporan.pemilik.arsip.index',
-                $data
-            );
+        if ($role === 'Pemilik') {
+            return view('laporan.pemilik.arsip.index', $data);
         }
 
-        // Daftar arsip khusus Gudang
-        return view(
-            'laporan.gudang.arsip.index',
-            $data
-        );
+        return view('laporan.gudang.arsip.index', $data);
     }
 
     /*
@@ -783,8 +984,17 @@ class LaporanController extends Controller
     {
         $this->pastikanAkses(['Gudang', 'Pemilik']);
 
-        $laporan = Laporan::with('pengguna')
-            ->findOrFail($id);
+        $laporan = Laporan::with([
+            'pengguna',
+            'pemeriksa',
+        ])->findOrFail($id);
+
+        if (
+            Auth::user()->role === 'Pemilik' &&
+            $laporan->ditolak
+        ) {
+            abort(404);
+        }
 
         $data = $this->ubahSnapshotMenjadiArray($laporan);
 
@@ -795,24 +1005,9 @@ class LaporanController extends Controller
             'mode' => 'laporan',
             'tampilan' => 'all',
             'jenis' => 'semua',
-            'semuaBarang' => Barang::orderBy(
-                'nama_barang'
-            )->get(),
         ]);
 
-        // Detail arsip khusus Pemilik
-        if (Auth::user()->role === 'Pemilik') {
-            return view(
-                'laporan.pemilik.arsip.show',
-                $data
-            );
-        }
-
-        // Detail arsip khusus Gudang
-        return view(
-            'laporan.gudang.arsip.show',
-            $data
-        );
+        return view('laporan.showarsip', $data);
     }
 
     /*
@@ -821,14 +1016,21 @@ class LaporanController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function cetakArsip(
-        Request $request,
-        $id
-    ) {
+    public function cetakArsip($id)
+    {
         $this->pastikanAkses(['Gudang', 'Pemilik']);
 
-        $laporan = Laporan::with('pengguna')
-            ->findOrFail($id);
+        $laporan = Laporan::with([
+            'pengguna',
+            'pemeriksa',
+        ])->findOrFail($id);
+
+        if (
+            Auth::user()->role === 'Pemilik' &&
+            $laporan->ditolak
+        ) {
+            abort(404);
+        }
 
         $data = $this->ubahSnapshotMenjadiArray($laporan);
 
@@ -839,12 +1041,164 @@ class LaporanController extends Controller
             'mode' => 'cetak',
             'tampilan' => 'all',
             'jenis' => 'semua',
-            'semuaBarang' => Barang::orderBy(
-                'nama_barang'
-            )->get(),
+            'tanggalCetak' => now(),
         ]);
 
-        return view('laporan.cetakindex', $data);
+        return view('laporan.cetakarsip', $data);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Verifikasi / Terima Arsip - Pemilik Saja
+    |--------------------------------------------------------------------------
+    */
+
+    public function verifikasiArsip($id)
+    {
+        $this->pastikanAkses(['Pemilik']);
+
+        $pengguna = Auth::user();
+
+        DB::transaction(function () use ($id, $pengguna) {
+            $laporan = Laporan::where('id_laporan', $id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($this->sudahDiperiksa($laporan)) {
+                abort(422, 'Laporan ini sudah diperiksa sebelumnya.');
+            }
+
+            $waktuPemeriksaan = now();
+
+            $dataLama = [
+                'id_laporan' => $laporan->id_laporan,
+                'nama_laporan' => $laporan->nama_laporan,
+                'status_verifikasi' => (bool) $laporan->status_verifikasi,
+                'ditolak' => (bool) $laporan->ditolak,
+                'catatan_verifikasi' => $laporan->catatan_verifikasi,
+                'diperiksa_oleh' => $laporan->diperiksa_oleh,
+                'diperiksa_pada' => $laporan->diperiksa_pada,
+            ];
+
+            $laporan->forceFill([
+                'status_verifikasi' => true,
+                'ditolak' => false,
+                'catatan_verifikasi' => null,
+                'diperiksa_oleh' => $pengguna->id_pengguna,
+                'diperiksa_pada' => $waktuPemeriksaan,
+            ])->save();
+
+            LogAktivitas::catat(
+                'Verifikasi',
+                'Laporan',
+                'Menerima dan memverifikasi arsip laporan: ' .
+                    $laporan->nama_laporan,
+                $dataLama,
+                [
+                    'id_laporan' => $laporan->id_laporan,
+                    'nama_laporan' => $laporan->nama_laporan,
+                    'status_verifikasi' => true,
+                    'ditolak' => false,
+                    'catatan_verifikasi' => null,
+                    'diperiksa_oleh' => $pengguna->id_pengguna,
+                    'nama_pemeriksa' => $pengguna->nama_lengkap,
+                    'diperiksa_pada' => $waktuPemeriksaan->toDateTimeString(),
+                ]
+            );
+        });
+
+        return redirect()
+            ->route('laporan.arsip.index')
+            ->with('success', 'Laporan berhasil diterima dan diverifikasi.');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Menolak Arsip - Pemilik Saja
+    |--------------------------------------------------------------------------
+    */
+
+    public function tolakArsip(Request $request, $id)
+    {
+        $this->pastikanAkses(['Pemilik']);
+
+        $validated = $request->validate(
+            [
+                'catatan_verifikasi' => [
+                    'required',
+                    'string',
+                    'min:5',
+                    'max:2000',
+                ],
+            ],
+            [
+                'catatan_verifikasi.required' =>
+                    'Alasan penolakan wajib diisi.',
+
+                'catatan_verifikasi.min' =>
+                    'Alasan penolakan minimal 5 karakter.',
+
+                'catatan_verifikasi.max' =>
+                    'Alasan penolakan maksimal 2000 karakter.',
+            ]
+        );
+
+        $pengguna = Auth::user();
+
+        DB::transaction(function () use (
+            $id,
+            $validated,
+            $pengguna
+        ) {
+            $laporan = Laporan::where('id_laporan', $id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($this->sudahDiperiksa($laporan)) {
+                abort(422, 'Laporan ini sudah diperiksa sebelumnya.');
+            }
+
+            $waktuPemeriksaan = now();
+
+            $dataLama = [
+                'id_laporan' => $laporan->id_laporan,
+                'nama_laporan' => $laporan->nama_laporan,
+                'status_verifikasi' => (bool) $laporan->status_verifikasi,
+                'ditolak' => (bool) $laporan->ditolak,
+                'catatan_verifikasi' => $laporan->catatan_verifikasi,
+                'diperiksa_oleh' => $laporan->diperiksa_oleh,
+                'diperiksa_pada' => $laporan->diperiksa_pada,
+            ];
+
+            $laporan->forceFill([
+                'status_verifikasi' => false,
+                'ditolak' => true,
+                'catatan_verifikasi' => $validated['catatan_verifikasi'],
+                'diperiksa_oleh' => $pengguna->id_pengguna,
+                'diperiksa_pada' => $waktuPemeriksaan,
+            ])->save();
+
+            LogAktivitas::catat(
+                'Tolak',
+                'Laporan',
+                'Menolak arsip laporan: ' . $laporan->nama_laporan,
+                $dataLama,
+                [
+                    'id_laporan' => $laporan->id_laporan,
+                    'nama_laporan' => $laporan->nama_laporan,
+                    'status_verifikasi' => false,
+                    'ditolak' => true,
+                    'catatan_verifikasi' => $validated['catatan_verifikasi'],
+                    'diperiksa_oleh' => $pengguna->id_pengguna,
+                    'nama_pemeriksa' => $pengguna->nama_lengkap,
+                    'diperiksa_pada' => $waktuPemeriksaan->toDateTimeString(),
+                ]
+            );
+        });
+
+        return redirect()
+            ->route('laporan.arsip.index')
+            ->with('success', 'Laporan berhasil ditolak.');
     }
 
     /*
@@ -857,15 +1211,45 @@ class LaporanController extends Controller
     {
         $this->pastikanAkses(['Gudang']);
 
-        $laporan = Laporan::findOrFail($id);
+        DB::transaction(function () use ($id) {
+            $laporan = Laporan::where('id_laporan', $id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        $laporan->delete();
+            if ($laporan->status_verifikasi) {
+                abort(
+                    403,
+                    'Laporan yang sudah terverifikasi tidak dapat dihapus.'
+                );
+            }
+
+            $dataLama = [
+                'id_laporan' => $laporan->id_laporan,
+                'nama_laporan' => $laporan->nama_laporan,
+                'status_verifikasi' => (bool) $laporan->status_verifikasi,
+                'ditolak' => (bool) $laporan->ditolak,
+                'catatan_verifikasi' => $laporan->catatan_verifikasi,
+                'diperiksa_oleh' => $laporan->diperiksa_oleh,
+                'diperiksa_pada' => $laporan->diperiksa_pada,
+            ];
+
+            $aksi = $laporan->ditolak
+                ? 'Menghapus arsip laporan yang ditolak: '
+                : 'Menghapus arsip laporan: ';
+
+            LogAktivitas::catat(
+                'Hapus',
+                'Laporan',
+                $aksi . $laporan->nama_laporan,
+                $dataLama,
+                null
+            );
+
+            $laporan->delete();
+        });
 
         return redirect()
             ->route('laporan.arsip.index')
-            ->with(
-                'success',
-                'Arsip laporan berhasil dihapus.'
-            );
+            ->with('success', 'Arsip laporan berhasil dihapus.');
     }
 }

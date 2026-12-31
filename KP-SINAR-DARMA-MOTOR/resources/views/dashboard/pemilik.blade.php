@@ -1,4 +1,3 @@
-
 <x-layout>
     <style>
         .pemilik-dashboard-header {
@@ -155,10 +154,10 @@
                 </p>
             </div>
 
-            <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div class="grid grid-cols-2 gap-3 lg:grid-cols-3">
 
-                {{-- LAPORAN --}}
-                <a href="{{ route('laporan.index') }}"
+                {{-- ARSIP LAPORAN --}}
+                <a href="{{ route('laporan.arsip.index') }}"
                     class="group flex min-w-0 items-center gap-3 rounded-xl border border-base-300 bg-base-100 p-3 shadow-sm transition hover:border-base-content/40 hover:shadow-md">
                     <span class="shrink-0 rounded-lg bg-base-200 p-2.5 text-base-content">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -166,24 +165,10 @@
                                 d="M8 4h8l4 4v12H4V4h4zm0 0v5h8V4M8 14h8m-8 4h8"/>
                         </svg>
                     </span>
-                    <span class="min-w-0">
-                        <span class="block text-xs font-bold text-base-content">Laporan</span>
-                        <span class="block text-[10px] text-base-content/50">Lihat laporan persediaan</span>
-                    </span>
-                </a>
 
-                {{-- CETAK LAPORAN --}}
-                <a href="{{ route('laporan.arsip.index') }}"
-                    class="group flex min-w-0 items-center gap-3 rounded-xl border border-base-300 bg-base-100 p-3 shadow-sm transition hover:border-base-content/40 hover:shadow-md">
-                    <span class="shrink-0 rounded-lg bg-base-200 p-2.5 text-base-content">
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                                d="M7 8V3h10v5M7 17H5a2 2 0 01-2-2v-5a2 2 0 012-2h14a2 2 0 012 2v5h-2M7 14h10v7H7v-7z"/>
-                        </svg>
-                    </span>
                     <span class="min-w-0">
-                        <span class="block text-xs font-bold text-base-content">Cetak Laporan</span>
-                        <span class="block text-[10px] text-base-content/50">Cetak atau unduh arsip PDF</span>
+                        <span class="block text-xs font-bold text-base-content">Arsip Laporan</span>
+                        <span class="block text-[10px] text-base-content/50">Lihat riwayat arsip laporan</span>
                     </span>
                 </a>
 
@@ -196,6 +181,7 @@
                                 d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2m8-10a4 4 0 100-8 4 4 0 000 8zm12 10v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
                         </svg>
                     </span>
+
                     <span class="min-w-0">
                         <span class="block text-xs font-bold text-base-content">Pengguna</span>
                         <span class="block text-[10px] text-base-content/50">Kelola akun pengguna</span>
@@ -211,6 +197,7 @@
                                 d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
                     </span>
+
                     <span class="min-w-0">
                         <span class="block text-xs font-bold text-base-content">Log Aktivitas</span>
                         <span class="block text-[10px] text-base-content/50">Riwayat aktivitas sistem</span>

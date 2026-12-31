@@ -19,6 +19,17 @@ class BarangMasukDetail extends Model
         'harga_satuan',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'jumlah' => 'integer',
+            'harga_satuan' => 'decimal:2',
+        ];
+    }
+
+    /**
+     * Relasi ke transaksi barang masuk.
+     */
     public function barangMasuk(): BelongsTo
     {
         return $this->belongsTo(
@@ -28,6 +39,9 @@ class BarangMasukDetail extends Model
         );
     }
 
+    /**
+     * Relasi ke barang.
+     */
     public function barang(): BelongsTo
     {
         return $this->belongsTo(

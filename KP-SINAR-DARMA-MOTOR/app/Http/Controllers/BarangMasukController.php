@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Barang;
 use App\Models\BarangMasuk;
+use App\Models\HargaSupplier;
 use App\Models\Supplier;
 use App\Models\LogAktivitas;
 use Illuminate\Http\Request;
@@ -14,7 +15,7 @@ use RuntimeException;
 class BarangMasukController extends Controller
 {
     /**
-     * Mengurutkan data barang untuk dropdown bertingkat.
+     * Mengurutkan data barang untuk dropdown.
      */
     private function getDaftarBarang()
     {
@@ -22,6 +23,51 @@ class BarangMasukController extends Controller
             ->orderBy('merek')
             ->orderBy('nama_barang')
             ->get();
+    }
+
+    /**
+     * Memperbarui harga supplier berdasarkan transaksi
+     * barang masuk terbaru yang masih tersedia.
+     */
+    private function perbaruiHargaSupplier(
+        string $idSupplier,
+        string $idBarang
+    ): void {
+        $hargaTerbaru = DB::table('barang_masuk_detail as detail')
+            ->join(
+                'barang_masuk as masuk',
+                'detail.id_barang_masuk',
+                '=',
+                'masuk.id_barang_masuk'
+            )
+            ->where('masuk.id_supplier', $idSupplier)
+            ->where('detail.id_barang', $idBarang)
+            ->orderByDesc('masuk.tanggal')
+            ->orderByDesc('masuk.created_at')
+            ->orderByDesc('masuk.id_barang_masuk')
+            ->orderByDesc('detail.id_detail_masuk')
+            ->select(
+                'detail.harga_satuan',
+                'masuk.tanggal'
+            )
+            ->first();
+
+        if ($hargaTerbaru) {
+            HargaSupplier::updateOrCreate(
+                [
+                    'id_supplier' => $idSupplier,
+                    'id_barang' => $idBarang,
+                ],
+                [
+                    'harga' => $hargaTerbaru->harga_satuan,
+                    'tanggal_update' => $hargaTerbaru->tanggal,
+                ]
+            );
+        } else {
+            HargaSupplier::where('id_supplier', $idSupplier)
+                ->where('id_barang', $idBarang)
+                ->delete();
+        }
     }
 
     /**
@@ -35,15 +81,22 @@ class BarangMasukController extends Controller
         $query = BarangMasuk::with([
             'details.barang',
             'supplier',
-            'pengguna'
+            'pengguna',
         ]);
 
-        // Pencarian transaksi, supplier, dan barang.
         if ($search) {
             $query->where(function ($q) use ($search) {
-                $q->where('id_barang_masuk', 'like', "%{$search}%")
+                $q->where(
+                    'id_barang_masuk',
+                    'like',
+                    "%{$search}%"
+                )
                     ->orWhereHas('supplier', function ($s) use ($search) {
-                        $s->where('nama_supplier', 'like', "%{$search}%");
+                        $s->where(
+                            'nama_supplier',
+                            'like',
+                            "%{$search}%"
+                        );
                     })
                     ->orWhereHas('details.barang', function ($b) use ($search) {
                         $b->where('id_barang', 'like', "%{$search}%")
@@ -54,15 +107,13 @@ class BarangMasukController extends Controller
             });
         }
 
-        // Filter berdasarkan tanggal.
         if ($tanggal) {
             $query->whereDate('tanggal', $tanggal);
         }
 
-        // Pagination 10 transaksi per halaman.
         $barangMasuks = $query
-            ->orderBy('tanggal', 'desc')
-            ->orderBy('id_barang_masuk', 'desc')
+            ->orderByDesc('tanggal')
+            ->orderByDesc('id_barang_masuk')
             ->paginate(10)
             ->withQueryString();
 
@@ -96,38 +147,38 @@ class BarangMasukController extends Controller
             'id_supplier' => [
                 'required',
                 'string',
-                'exists:supplier,id_supplier'
+                'exists:supplier,id_supplier',
             ],
 
             'tanggal' => [
                 'required',
                 'date_format:Y-m-d',
-                'before_or_equal:today'
+                'before_or_equal:today',
             ],
 
             'items' => [
                 'required',
                 'array',
-                'min:1'
+                'min:1',
             ],
 
             'items.*.id_barang' => [
                 'required',
                 'string',
                 'distinct',
-                'exists:barang,id_barang'
+                'exists:barang,id_barang',
             ],
 
             'items.*.jumlah' => [
                 'required',
                 'integer',
-                'min:1'
+                'min:1',
             ],
 
             'items.*.harga_satuan' => [
                 'required',
                 'numeric',
-                'gt:0'
+                'gt:0',
             ],
         ], [
             'id_supplier.required' => 'Supplier wajib dipilih.',
@@ -181,7 +232,9 @@ class BarangMasukController extends Controller
                 $barang = $barangs->get($item['id_barang']);
 
                 if (!$barang) {
-                    throw new RuntimeException('Barang tidak ditemukan.');
+                    throw new RuntimeException(
+                        'Barang tidak ditemukan.'
+                    );
                 }
 
                 $barangMasuk->details()->create([
@@ -192,16 +245,20 @@ class BarangMasukController extends Controller
 
                 // Menambah stok barang.
                 $barang->increment('stok', $item['jumlah']);
+
+                // Memperbarui harga supplier.
+                $this->perbaruiHargaSupplier(
+                    $validated['id_supplier'],
+                    $item['id_barang']
+                );
             }
 
-            // Mengambil data transaksi beserta detailnya.
             $dataBaru = $barangMasuk->fresh()->load([
                 'details.barang',
                 'supplier',
-                'pengguna'
+                'pengguna',
             ])->toArray();
 
-            // Mencatat aktivitas Create.
             LogAktivitas::catat(
                 'Create',
                 'Barang Masuk',
@@ -213,7 +270,10 @@ class BarangMasukController extends Controller
 
         return redirect()
             ->route('barang-masuk.index')
-            ->with('success', 'Transaksi barang masuk berhasil dicatat dan stok bertambah.');
+            ->with(
+                'success',
+                'Transaksi barang masuk berhasil dicatat dan stok bertambah.'
+            );
     }
 
     /**
@@ -224,7 +284,7 @@ class BarangMasukController extends Controller
         $barangMasuk = BarangMasuk::with([
             'details.barang',
             'supplier',
-            'pengguna'
+            'pengguna',
         ])->findOrFail($id);
 
         return view('barang_masuk.show', compact('barangMasuk'));
@@ -237,7 +297,7 @@ class BarangMasukController extends Controller
     {
         $barangMasuk = BarangMasuk::with([
             'details.barang',
-            'supplier'
+            'supplier',
         ])->findOrFail($id);
 
         $barangs = $this->getDaftarBarang();
@@ -260,38 +320,38 @@ class BarangMasukController extends Controller
             'id_supplier' => [
                 'required',
                 'string',
-                'exists:supplier,id_supplier'
+                'exists:supplier,id_supplier',
             ],
 
             'tanggal' => [
                 'required',
                 'date_format:Y-m-d',
-                'before_or_equal:today'
+                'before_or_equal:today',
             ],
 
             'items' => [
                 'required',
                 'array',
-                'min:1'
+                'min:1',
             ],
 
             'items.*.id_barang' => [
                 'required',
                 'string',
                 'distinct',
-                'exists:barang,id_barang'
+                'exists:barang,id_barang',
             ],
 
             'items.*.jumlah' => [
                 'required',
                 'integer',
-                'min:1'
+                'min:1',
             ],
 
             'items.*.harga_satuan' => [
                 'required',
                 'numeric',
-                'gt:0'
+                'gt:0',
             ],
         ], [
             'id_supplier.required' => 'Supplier wajib dipilih.',
@@ -320,23 +380,36 @@ class BarangMasukController extends Controller
         try {
             DB::transaction(function () use ($validated, $id) {
 
-                $transaksi = BarangMasuk::where('id_barang_masuk', $id)
+                $transaksi = BarangMasuk::where(
+                    'id_barang_masuk',
+                    $id
+                )
                     ->lockForUpdate()
                     ->firstOrFail();
 
-                // Mengambil data transaksi sebelum diperbarui.
+                $idSupplierLama = $transaksi->id_supplier;
+
                 $dataLama = $transaksi->load([
                     'details.barang',
                     'supplier',
-                    'pengguna'
+                    'pengguna',
                 ])->toArray();
 
                 $detailLama = $transaksi->details()->get();
 
-                $idBarangs = $detailLama->pluck('id_barang')
-                    ->merge(
-                        collect($validated['items'])->pluck('id_barang')
-                    )
+                $idBarangLama = $detailLama
+                    ->pluck('id_barang')
+                    ->unique()
+                    ->values();
+
+                $idBarangBaru = collect($validated['items'])
+                    ->pluck('id_barang')
+                    ->unique()
+                    ->values();
+
+                // Menggabungkan barang lama dan barang baru.
+                $idBarangs = $idBarangLama
+                    ->merge($idBarangBaru)
                     ->unique()
                     ->sort()
                     ->values();
@@ -364,9 +437,13 @@ class BarangMasukController extends Controller
                         );
                     }
 
-                    $barangLama->decrement('stok', $detail->jumlah);
+                    $barangLama->decrement(
+                        'stok',
+                        $detail->jumlah
+                    );
                 }
 
+                // Menghapus detail lama.
                 $transaksi->details()->delete();
 
                 // Menyimpan detail baru dan menambah stok.
@@ -375,7 +452,9 @@ class BarangMasukController extends Controller
                     $barangBaru = $barangs->get($item['id_barang']);
 
                     if (!$barangBaru) {
-                        throw new RuntimeException('Barang tidak ditemukan.');
+                        throw new RuntimeException(
+                            'Barang tidak ditemukan.'
+                        );
                     }
 
                     $transaksi->details()->create([
@@ -384,22 +463,40 @@ class BarangMasukController extends Controller
                         'harga_satuan' => $item['harga_satuan'],
                     ]);
 
-                    $barangBaru->increment('stok', $item['jumlah']);
+                    $barangBaru->increment(
+                        'stok',
+                        $item['jumlah']
+                    );
                 }
 
+                // Memperbarui informasi transaksi.
                 $transaksi->update([
                     'id_supplier' => $validated['id_supplier'],
                     'tanggal' => $validated['tanggal'],
                 ]);
 
-                // Mengambil data transaksi setelah diperbarui.
+                // Memperbarui harga supplier lama.
+                foreach ($idBarangLama as $idBarang) {
+                    $this->perbaruiHargaSupplier(
+                        $idSupplierLama,
+                        $idBarang
+                    );
+                }
+
+                // Memperbarui harga supplier baru.
+                foreach ($idBarangBaru as $idBarang) {
+                    $this->perbaruiHargaSupplier(
+                        $validated['id_supplier'],
+                        $idBarang
+                    );
+                }
+
                 $dataBaru = $transaksi->fresh()->load([
                     'details.barang',
                     'supplier',
-                    'pengguna'
+                    'pengguna',
                 ])->toArray();
 
-                // Mencatat aktivitas Update.
                 LogAktivitas::catat(
                     'Update',
                     'Barang Masuk',
@@ -412,13 +509,18 @@ class BarangMasukController extends Controller
         } catch (RuntimeException $e) {
 
             return back()
-                ->withErrors(['items' => $e->getMessage()])
+                ->withErrors([
+                    'items' => $e->getMessage(),
+                ])
                 ->withInput();
         }
 
         return redirect()
             ->route('barang-masuk.index')
-            ->with('success', 'Transaksi barang masuk berhasil diperbarui dan stok disesuaikan.');
+            ->with(
+                'success',
+                'Transaksi barang masuk berhasil diperbarui dan stok disesuaikan.'
+            );
     }
 
     /**
@@ -429,25 +531,33 @@ class BarangMasukController extends Controller
         try {
             DB::transaction(function () use ($id) {
 
-                $transaksi = BarangMasuk::where('id_barang_masuk', $id)
+                $transaksi = BarangMasuk::where(
+                    'id_barang_masuk',
+                    $id
+                )
                     ->lockForUpdate()
                     ->firstOrFail();
 
-                // Mengambil data transaksi sebelum dihapus.
+                $idSupplier = $transaksi->id_supplier;
+
                 $dataLama = $transaksi->load([
                     'details.barang',
                     'supplier',
-                    'pengguna'
+                    'pengguna',
                 ])->toArray();
 
                 $detailBarang = $transaksi->details()->get();
 
-                $idBarangs = $detailBarang->pluck('id_barang')
+                $idBarangTerkait = $detailBarang
+                    ->pluck('id_barang')
                     ->unique()
                     ->sort()
                     ->values();
 
-                $barangs = Barang::whereIn('id_barang', $idBarangs)
+                $barangs = Barang::whereIn(
+                    'id_barang',
+                    $idBarangTerkait
+                )
                     ->orderBy('id_barang')
                     ->lockForUpdate()
                     ->get()
@@ -471,17 +581,28 @@ class BarangMasukController extends Controller
                     }
                 }
 
-                // Mengurangi stok.
+                // Mengurangi stok barang.
                 foreach ($detailBarang as $detail) {
 
                     $barang = $barangs->get($detail->id_barang);
 
-                    $barang->decrement('stok', $detail->jumlah);
+                    $barang->decrement(
+                        'stok',
+                        $detail->jumlah
+                    );
                 }
 
+                // Menghapus transaksi.
                 $transaksi->delete();
 
-                // Mencatat aktivitas Delete.
+                // Memperbarui harga supplier setelah penghapusan.
+                foreach ($idBarangTerkait as $idBarang) {
+                    $this->perbaruiHargaSupplier(
+                        $idSupplier,
+                        $idBarang
+                    );
+                }
+
                 LogAktivitas::catat(
                     'Delete',
                     'Barang Masuk',
@@ -500,16 +621,22 @@ class BarangMasukController extends Controller
 
         return redirect()
             ->route('barang-masuk.index')
-            ->with('success', 'Transaksi barang masuk berhasil dihapus dan stok disesuaikan.');
+            ->with(
+                'success',
+                'Transaksi barang masuk berhasil dihapus dan stok disesuaikan.'
+            );
     }
 
     /**
      * Membuat kode transaksi berikutnya.
+     *
+     * Format: BM0001, BM0002, dan seterusnya.
      */
     private function generateTransactionId(): string
     {
-        $last = BarangMasuk::where('id_barang_masuk', 'like', 'BM%')
-            ->orderByRaw('CAST(SUBSTRING(id_barang_masuk, 3) AS UNSIGNED) DESC')
+        $last = BarangMasuk::query()
+            ->where('id_barang_masuk', 'like', 'BM%')
+            ->orderByDesc('id_barang_masuk')
             ->lockForUpdate()
             ->first();
 
@@ -517,6 +644,17 @@ class BarangMasukController extends Controller
             ? ((int) substr($last->id_barang_masuk, 2)) + 1
             : 1;
 
-        return 'BM' . str_pad($num, 4, '0', STR_PAD_LEFT);
+        if ($num > 9999) {
+            throw new RuntimeException(
+                'Nomor transaksi barang masuk sudah mencapai batas maksimum.'
+            );
+        }
+
+        return 'BM' . str_pad(
+            $num,
+            4,
+            '0',
+            STR_PAD_LEFT
+        );
     }
 }

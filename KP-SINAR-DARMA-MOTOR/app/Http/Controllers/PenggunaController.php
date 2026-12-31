@@ -50,7 +50,7 @@ class PenggunaController extends Controller
             ? ((int) substr($last->id_pengguna, 2)) + 1
             : 1;
 
-        $nextId = 'PG' . str_pad($num, 3, '0', STR_PAD_LEFT);
+        $nextId = 'PG' . str_pad($num, 4, '0', STR_PAD_LEFT);
 
         return view('pengguna.create', compact('nextId'));
     }
@@ -64,14 +64,14 @@ class PenggunaController extends Controller
             'id_pengguna' => [
                 'required',
                 'string',
-                'max:5',
-                'regex:/^PG[0-9]{3}$/',
+                'size:6',
+                'regex:/^PG[0-9]{4}$/',
                 'unique:pengguna,id_pengguna',
             ],
             'username' => [
                 'required',
                 'string',
-                'max:30',
+                'max:50',
                 'alpha_dash',
                 'unique:pengguna,username',
             ],
@@ -84,7 +84,7 @@ class PenggunaController extends Controller
             'nama_lengkap' => [
                 'required',
                 'string',
-                'max:50',
+                'max:100',
             ],
             'role' => [
                 'required',
@@ -96,7 +96,8 @@ class PenggunaController extends Controller
             ],
         ], [
             'id_pengguna.required' => 'ID pengguna wajib diisi.',
-            'id_pengguna.regex' => 'Format ID pengguna harus seperti PG001.',
+            'id_pengguna.size' => 'ID pengguna harus terdiri dari 6 karakter.',
+            'id_pengguna.regex' => 'Format ID pengguna harus seperti PG0001.',
             'id_pengguna.unique' => 'ID pengguna sudah digunakan.',
             'username.required' => 'Username wajib diisi.',
             'username.alpha_dash' => 'Username hanya boleh berisi huruf, angka, tanda hubung (-), atau garis bawah (_).',
@@ -154,7 +155,7 @@ class PenggunaController extends Controller
             'username' => [
                 'required',
                 'string',
-                'max:30',
+                'max:50',
                 'alpha_dash',
                 Rule::unique('pengguna', 'username')
                     ->ignore($pengguna->id_pengguna, 'id_pengguna'),
@@ -168,7 +169,7 @@ class PenggunaController extends Controller
             'nama_lengkap' => [
                 'required',
                 'string',
-                'max:50',
+                'max:100',
             ],
             'role' => [
                 'required',
@@ -238,7 +239,9 @@ class PenggunaController extends Controller
             'is_active' => !$pengguna->is_active,
         ]);
 
-        $status = $pengguna->is_active ? 'diaktifkan' : 'dinonaktifkan';
+        $status = $pengguna->is_active
+            ? 'diaktifkan'
+            : 'dinonaktifkan';
 
         return back()->with(
             'success',

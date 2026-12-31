@@ -1,16 +1,15 @@
-
 # 🏍️ Sinar Darma Motor KM 5
 
 ### 📦 Sistem Informasi Pencatatan Barang Masuk dan Keluar
 
 <p align="center">
-  Aplikasi berbasis web untuk membantu pengelolaan persediaan barang, transaksi barang masuk, barang keluar, data supplier, dan laporan persediaan pada Sinar Darma Motor KM 5.
+  Aplikasi berbasis web untuk membantu pengelolaan persediaan barang, transaksi barang masuk dan keluar, data supplier, serta laporan persediaan pada Sinar Darma Motor KM 5.
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Laravel-Framework-red?logo=laravel" alt="Laravel">
   <img src="https://img.shields.io/badge/PHP-Backend-777BB4?logo=php&logoColor=white" alt="PHP">
-  <img src="https://img.shields.io/badge/MySQL-Database-4479A1?logo=mysql&logoColor=white" alt="MySQL">
+  <img src="https://img.shields.io/badge/MySQL-Database-4479A1?logo=mysql" alt="MySQL">
   <img src="https://img.shields.io/badge/Status-Development-blue" alt="Development">
 </p>
 
@@ -22,21 +21,22 @@ Sinar Darma Motor KM 5 merupakan usaha yang bergerak di bidang penjualan suku ca
 
 Aplikasi ini dikembangkan untuk membantu pemilik usaha dan bagian gudang dalam mengelola persediaan barang. Pengguna dapat melakukan pencatatan barang masuk dan barang keluar, memantau jumlah stok, mengelola data barang dan supplier, serta melihat laporan transaksi melalui satu sistem yang terintegrasi.
 
-Aplikasi dilengkapi dengan antarmuka yang responsif serta fitur pencarian dan filter untuk mempermudah pengguna dalam mengakses informasi. Dengan adanya sistem ini, proses pencatatan persediaan diharapkan menjadi lebih mudah, cepat, teratur, dan dapat mengurangi kesalahan pencatatan secara manual.
+Aplikasi dilengkapi dengan antarmuka responsif, fitur pencarian dan filter, serta pengelolaan laporan untuk mempermudah pengguna dalam mengakses informasi. Dengan adanya sistem ini, proses pencatatan persediaan diharapkan menjadi lebih mudah, cepat, teratur, dan dapat mengurangi kesalahan pencatatan secara manual.
 
 ## ✨ Fitur Utama
 
 | Fitur | Deskripsi |
 |---|---|
-| 📊 **Dashboard** | Menampilkan ringkasan informasi persediaan dan transaksi. |
+| 📊 **Dashboard** | Menampilkan ringkasan persediaan, transaksi, pemantauan stok minimum, dan riwayat transaksi. |
 | 👤 **Manajemen Pengguna** | Mengelola akun pengguna dan hak akses berdasarkan role. |
 | 📦 **Data Barang** | Menambahkan, mengubah, menghapus, mencari, dan melihat data barang. |
 | 🏢 **Data Supplier** | Mengelola informasi pemasok barang. |
-| 📥 **Barang Masuk** | Mencatat penerimaan barang dari supplier beserta detail jumlah dan harga barang dalam satu transaksi. |
+| 📥 **Barang Masuk** | Mencatat penerimaan barang dari supplier beserta detail jumlah dan harga dalam satu transaksi. |
 | 📤 **Barang Keluar** | Mencatat pengeluaran barang dari persediaan beserta detail barang dalam satu transaksi. |
 | 📑 **Laporan Persediaan** | Menampilkan riwayat transaksi, barang terlaris, rekomendasi supplier termurah, dan informasi stok akhir. |
+| 🗂️ **Arsip Laporan** | Menyimpan dan mengelola arsip laporan yang telah dibuat. |
 | 🖨️ **Cetak Laporan** | Menampilkan laporan berdasarkan periode dan kategori serta mencetak atau menyimpannya dalam format PDF. |
-| 📝 **Log Aktivitas** | Menampilkan riwayat aktivitas pengguna di dalam aplikasi. |
+| 📝 **Log Aktivitas** | Menampilkan riwayat aktivitas pengguna yang tercatat di dalam aplikasi. |
 
 ## 📑 Fitur Laporan
 
@@ -63,6 +63,20 @@ Pengguna dapat menyesuaikan informasi laporan menggunakan beberapa filter:
 - Pemilihan kategori laporan.
 - Perpindahan antara tampilan laporan dan tampilan cetak.
 
+### 🗂️ Arsip Laporan
+
+Fitur arsip laporan digunakan untuk mempermudah pengelolaan dan peninjauan laporan yang telah disimpan.
+
+Fitur ini dilengkapi dengan:
+
+- Menampilkan daftar arsip laporan.
+- Pencarian dan filter arsip.
+- Filter berdasarkan tahun dan status laporan.
+- Melihat detail arsip laporan.
+- Mengakses tampilan cetak laporan.
+- Melakukan verifikasi atau penolakan laporan sesuai hak akses.
+- Pagination untuk mempermudah navigasi data.
+
 ### 🖨️ Cetak dan Simpan PDF
 
 Sistem menyediakan halaman cetak laporan yang memungkinkan pengguna untuk:
@@ -86,6 +100,7 @@ Aplikasi memiliki dua jenis pengguna dengan hak akses yang berbeda.
 - Melihat laporan persediaan.
 - Mengakses seluruh kategori laporan.
 - Menggunakan filter laporan berdasarkan periode dan barang.
+- Mengakses dan mengelola arsip laporan sesuai kewenangan.
 - Mencetak atau menyimpan laporan dalam format PDF.
 - Memantau aktivitas sistem.
 
@@ -154,11 +169,7 @@ Sebelum menjalankan aplikasi, pastikan komputer sudah memiliki:
 
 ## 🚀 Cara Instalasi
 
-Ikuti langkah-langkah berikut untuk menjalankan aplikasi di komputer.
-
 ### 1. Clone Repository
-
-Buka terminal atau CMD, kemudian jalankan:
 
 ```bash
 git clone https://github.com/DevinTannn/KP-SINAR-DARMA-MOTOR
@@ -191,8 +202,6 @@ Salin file `.env.example` menjadi `.env`.
 Pada Windows, file dapat disalin secara manual melalui File Explorer.
 
 ### 4. Generate Application Key
-
-Jalankan perintah:
 
 ```bash
 php artisan key:generate
@@ -244,15 +253,13 @@ php artisan db:seed
 
 ### 8. Jalankan Aplikasi
 
-Jalankan perintah:
-
 ```bash
 composer run dev
 ```
 
 ### 9. Buka Aplikasi
 
-Buka browser dan kunjungi alamat:
+Buka browser dan kunjungi:
 
 http://127.0.0.1:8000
 
@@ -287,6 +294,7 @@ Beberapa halaman yang dapat ditampilkan:
 - 📥 Halaman Barang Masuk.
 - 📤 Halaman Barang Keluar.
 - 📑 Halaman Laporan.
+- 🗂️ Halaman Arsip Laporan.
 - 🖨️ Halaman Cetak Laporan.
 - 📝 Halaman Log Aktivitas.
 
@@ -343,6 +351,24 @@ Update 2.2 berfokus pada pengembangan fitur laporan dan perluasan akses informas
 - 📄 **Cetak / Simpan PDF:** Memungkinkan laporan disimpan sebagai PDF melalui fitur cetak browser.
 - 👥 **Pembagian Hak Akses:** Owner dan Gudang dapat mengakses informasi laporan sesuai hak akses masing-masing.
 
+### 🏍️ Update 3.0
+
+Update 3.0 berfokus pada penyempurnaan dashboard Owner, peningkatan pencatatan aktivitas, serta perbaikan tampilan dan konsistensi pengelolaan arsip laporan.
+
+**Perubahan yang dilakukan:**
+
+- 📊 **Dashboard Owner Improvement:** Penyempurnaan informasi dashboard untuk menampilkan ringkasan persediaan dan transaksi secara lebih informatif.
+- 🔢 **Perbaikan Perhitungan Transaksi:** Menyesuaikan perhitungan jumlah barang masuk dan barang keluar berdasarkan detail transaksi agar informasi yang ditampilkan lebih akurat.
+- 📅 **Ringkasan Transaksi Bulanan:** Menampilkan informasi jumlah transaksi barang masuk dan barang keluar berdasarkan periode bulanan.
+- ⚠️ **Monitoring Stok Minimum:** Menambahkan informasi barang dengan jumlah stok rendah untuk membantu pemantauan persediaan.
+- 🔎 **Pencarian Dashboard:** Menambahkan kemudahan pencarian pada informasi yang ditampilkan di dashboard.
+- 📥 **Riwayat Barang Masuk:** Menampilkan detail transaksi barang masuk pada dashboard Owner.
+- 📤 **Riwayat Barang Keluar:** Menampilkan detail transaksi barang keluar pada dashboard Owner.
+- 📝 **Pencatatan Log Aktivitas:** Menyempurnakan pencatatan aktivitas pada pengelolaan data barang, termasuk perubahan data sebelum dan sesudah pembaruan.
+- 🗂️ **Archive Page Improvement:** Menyempurnakan tampilan halaman arsip laporan agar lebih rapi dan mudah digunakan.
+- 🔘 **Button Consistency:** Menyesuaikan tampilan tombol Filter dan Reset pada halaman arsip laporan Owner agar konsisten dengan halaman Gudang.
+- 📱 **Responsive Improvement:** Mempertahankan kenyamanan tampilan halaman pada perangkat desktop maupun mobile.
+
 ## 🎯 Tujuan Pengembangan
 
 Aplikasi ini dikembangkan untuk:
@@ -377,7 +403,6 @@ Aplikasi ini dikembangkan oleh dua mahasiswa Program Studi Sistem Informasi, Fak
   <i>Mengelola Persediaan Menjadi Lebih Mudah dan Teratur.</i>
   <br>
   Made with Laravel
-  <br>
-  <br>
+  <br><br>
   © 2026 Devin Tanjungan &amp; Christian Witanto. All Rights Reserved.
 </p>

@@ -32,7 +32,7 @@
 
         /*
         |--------------------------------------------------------------------------
-        | Validasi Role dan Mode Arsip
+        | Validasi Hak Akses
         |--------------------------------------------------------------------------
         */
 
@@ -54,7 +54,7 @@
 
         /*
         |--------------------------------------------------------------------------
-        | Snapshot Arsip
+        | Mengambil Snapshot Arsip
         |--------------------------------------------------------------------------
         */
 
@@ -64,12 +64,28 @@
             $dataArsip = json_decode($dataArsip, true) ?? [];
         }
 
+        if ($dataArsip instanceof \Illuminate\Support\Collection) {
+            $dataArsip = $dataArsip->toArray();
+        }
+
         if (is_object($dataArsip)) {
             $dataArsip = (array) $dataArsip;
         }
 
-        $namaPembuat = $arsip->pengguna?->nama_lengkap
-            ?? 'Pengguna tidak tersedia';
+        if (!is_array($dataArsip)) {
+            $dataArsip = [];
+        }
+
+        /*
+         * Nama pembuat mengutamakan data snapshot.
+         * Relasi pengguna digunakan sebagai fallback untuk arsip lama.
+         */
+
+        $namaPembuat = data_get(
+            $dataArsip,
+            'nama_pembuat',
+            $arsip->pengguna?->nama_lengkap ?? 'Pengguna tidak tersedia'
+        );
 
         /*
         |--------------------------------------------------------------------------
@@ -80,26 +96,56 @@
         $jenisLaporanTersimpan = data_get(
             $dataArsip,
             'jenis_laporan',
-            array_keys($namaKategori)
+            []
         );
 
         if (!is_array($jenisLaporanTersimpan)) {
-            $jenisLaporanTersimpan = array_keys($namaKategori);
+            $jenisLaporanTersimpan = [];
         }
 
         $jenisLaporanTersimpan = array_values(array_unique(
             array_filter(
                 $jenisLaporanTersimpan,
-                fn ($jenis) => array_key_exists($jenis, $namaKategori)
+                fn ($jenis) => is_string($jenis)
+                    && array_key_exists($jenis, $namaKategori)
             )
         ));
 
-        $tampilkanRingkasan = in_array('semua', $jenisLaporanTersimpan, true);
-        $tampilkanMasuk = in_array('masuk', $jenisLaporanTersimpan, true);
-        $tampilkanKeluar = in_array('keluar', $jenisLaporanTersimpan, true);
-        $tampilkanSupplier = in_array('supplier', $jenisLaporanTersimpan, true);
-        $tampilkanTerlaris = in_array('terlaris', $jenisLaporanTersimpan, true);
-        $tampilkanStok = in_array('stok', $jenisLaporanTersimpan, true);
+        $tampilkanRingkasan = in_array(
+            'semua',
+            $jenisLaporanTersimpan,
+            true
+        );
+
+        $tampilkanMasuk = in_array(
+            'masuk',
+            $jenisLaporanTersimpan,
+            true
+        );
+
+        $tampilkanKeluar = in_array(
+            'keluar',
+            $jenisLaporanTersimpan,
+            true
+        );
+
+        $tampilkanSupplier = in_array(
+            'supplier',
+            $jenisLaporanTersimpan,
+            true
+        );
+
+        $tampilkanTerlaris = in_array(
+            'terlaris',
+            $jenisLaporanTersimpan,
+            true
+        );
+
+        $tampilkanStok = in_array(
+            'stok',
+            $jenisLaporanTersimpan,
+            true
+        );
 
         $daftarKategoriCetak = collect($jenisLaporanTersimpan)
             ->map(fn ($jenis) => $namaKategori[$jenis])
@@ -107,16 +153,43 @@
 
         /*
         |--------------------------------------------------------------------------
-        | Data Laporan
+        | Data Laporan dari Snapshot
         |--------------------------------------------------------------------------
         */
 
-        $riwayatMasuk = collect(data_get($dataArsip, 'riwayatMasuk', []));
-        $riwayatKeluar = collect(data_get($dataArsip, 'riwayatKeluar', []));
-        $barangTerlaris = collect(data_get($dataArsip, 'barangTerlaris', []));
-        $rekomendasiSupplier = collect(data_get($dataArsip, 'rekomendasiSupplier', []));
-        $stokAkhir = collect(data_get($dataArsip, 'stokAkhir', []));
-        $ringkasan = data_get($dataArsip, 'ringkasan', []);
+        $riwayatMasuk = collect(
+            data_get($dataArsip, 'riwayatMasuk', [])
+        );
+
+        $riwayatKeluar = collect(
+            data_get($dataArsip, 'riwayatKeluar', [])
+        );
+
+        $barangTerlaris = collect(
+            data_get($dataArsip, 'barangTerlaris', [])
+        );
+
+        $rekomendasiSupplier = collect(
+            data_get($dataArsip, 'rekomendasiSupplier', [])
+        );
+
+        $stokAkhir = collect(
+            data_get($dataArsip, 'stokAkhir', [])
+        );
+
+        $ringkasan = data_get(
+            $dataArsip,
+            'ringkasan',
+            []
+        );
+
+        if (is_object($ringkasan)) {
+            $ringkasan = (array) $ringkasan;
+        }
+
+        if (!is_array($ringkasan)) {
+            $ringkasan = [];
+        }
 
         /*
         |--------------------------------------------------------------------------
@@ -124,20 +197,36 @@
         |--------------------------------------------------------------------------
         */
 
-        $periodeAktif = data_get($dataArsip, 'periode', 'bulanan');
+        $periodeAktif = data_get(
+            $dataArsip,
+            'periode',
+            'bulanan'
+        );
 
         if (!in_array($periodeAktif, ['bulanan', 'tahunan'], true)) {
             $periodeAktif = 'bulanan';
         }
 
-        $bulan = (int) ($arsip->bulan ?? now()->month);
-        $tahun = (int) ($arsip->tahun ?? now()->year);
+        $bulan = (int) (
+            data_get($dataArsip, 'bulan')
+            ?? $arsip->bulan
+            ?? now()->month
+        );
+
+        $tahun = (int) (
+            data_get($dataArsip, 'tahun')
+            ?? $arsip->tahun
+            ?? now()->year
+        );
 
         if (!array_key_exists($bulan, $namaBulan)) {
             $bulan = now()->month;
         }
 
-        $periodeLaporan = data_get($dataArsip, 'periodeLabel');
+        $periodeLaporan = data_get(
+            $dataArsip,
+            'periodeLabel'
+        );
 
         if (!$periodeLaporan) {
             $periodeLaporan = $periodeAktif === 'tahunan'
@@ -151,13 +240,22 @@
         $tanggalPeriode = null;
 
         if ($dari && $sampai) {
-            $tanggalPeriode =
-                \Carbon\Carbon::parse($dari)->format('d/m/Y')
-                . ' - ' .
-                \Carbon\Carbon::parse($sampai)->format('d/m/Y');
+            try {
+                $tanggalPeriode =
+                    \Carbon\Carbon::parse($dari)->format('d/m/Y')
+                    . ' - ' .
+                    \Carbon\Carbon::parse($sampai)->format('d/m/Y');
+            } catch (\Throwable $e) {
+                $tanggalPeriode = null;
+            }
         }
 
-        $tanggalCetak = now()->translatedFormat('d F Y');
+        /*
+         * Menggunakan tanggal cetak dari controller.
+         * now() menjadi fallback jika variabel tidak tersedia.
+         */
+
+        $tanggalCetak = $tanggalCetak ?? now();
 
         /*
         |--------------------------------------------------------------------------
@@ -166,13 +264,34 @@
         */
 
         $formatRupiah = function ($nilai) {
-            return 'Rp ' . number_format((float) $nilai, 0, ',', '.');
+            return 'Rp ' . number_format(
+                (float) $nilai,
+                0,
+                ',',
+                '.'
+            );
+        };
+
+        $formatAngka = function ($nilai) {
+            return number_format(
+                (float) $nilai,
+                0,
+                ',',
+                '.'
+            );
         };
 
         $formatTanggal = function ($tanggal) {
-            return $tanggal
-                ? \Carbon\Carbon::parse($tanggal)->format('d/m/Y')
-                : '-';
+            if (!$tanggal) {
+                return '-';
+            }
+
+            try {
+                return \Carbon\Carbon::parse($tanggal)
+                    ->format('d/m/Y');
+            } catch (\Throwable $e) {
+                return '-';
+            }
         };
 
         /*
@@ -180,10 +299,6 @@
         | Navigasi Berdasarkan Role
         |--------------------------------------------------------------------------
         */
-
-        $urlLaporan = $roleGudang
-            ? route('laporan.index')
-            : null;
 
         $urlArsip = route('laporan.arsip.index');
 
@@ -336,7 +451,6 @@
         .report-main-link.active {
             color: var(--color-primary-content);
             background: var(--color-primary);
-            box-shadow: 0 3px 10px color-mix(in srgb, var(--color-primary) 20%, transparent);
         }
 
         .report-main-link svg {
@@ -580,7 +694,7 @@
             display: none;
         }
 
-        /* RESPONSIVE TABLET DAN MOBILE */
+        /* RESPONSIVE */
 
         @media (max-width: 768px) {
             .report-header {
@@ -669,16 +783,6 @@
                 height: 15px;
             }
 
-            .report-main-link {
-                min-height: 44px;
-                font-size: .74rem;
-            }
-
-            .report-main-link svg {
-                width: 16px;
-                height: 16px;
-            }
-
             .report-archive-info {
                 gap: 10px;
                 padding: 13px;
@@ -732,10 +836,6 @@
                 font-size: .68rem;
             }
 
-            .report-main-link {
-                font-size: .7rem;
-            }
-
             .report-archive-info {
                 padding: 11px;
             }
@@ -770,7 +870,7 @@
             .no-print,
             nav,
             aside,
-            header {
+            body > header {
                 display: none !important;
             }
 
@@ -941,7 +1041,7 @@
             </div>
         </section>
 
-        {{-- INFORMASI PERIODE --}}
+        {{-- PRATINJAU --}}
 
         <div class="report-period no-print">
             <div class="report-period-heading">
@@ -976,9 +1076,10 @@
                     <p>
                         <strong>Periode:</strong> {{ $periodeLaporan }}
                         &nbsp;&nbsp;
-                        <strong>Kategori:</strong> {{ $daftarKategoriCetak ?: '-' }}
+                        <strong>Kategori:</strong> {{ $daftarKategoriCetak }}
                         &nbsp;&nbsp;
-                        <strong>Tanggal Cetak:</strong> {{ $tanggalCetak }}
+                        <strong>Tanggal Cetak:</strong>
+                        {{ $tanggalCetak->translatedFormat('d F Y') }}
                     </p>
 
                     @if($tanggalPeriode)
@@ -1020,22 +1121,39 @@
                             @forelse($riwayatMasuk as $detail)
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
-                                    <td>{{ data_get($detail, 'id_barang_masuk', '-') }}</td>
-                                    <td>{{ $formatTanggal(data_get($detail, 'tanggal')) }}</td>
-                                    <td>{{ data_get($detail, 'barang.nama_barang', '-') }}</td>
-                                    <td>{{ data_get($detail, 'supplier.nama_supplier', '-') }}</td>
+
                                     <td>
-                                        {{ number_format((float) data_get($detail, 'jumlah', 0), 0, ',', '.') }}
+                                        {{ data_get($detail, 'id_barang_masuk', '-') }}
+                                    </td>
+
+                                    <td>
+                                        {{ $formatTanggal(data_get($detail, 'tanggal')) }}
+                                    </td>
+
+                                    <td>
+                                        {{ data_get($detail, 'barang.nama_barang', '-') }}
+                                    </td>
+
+                                    <td>
+                                        {{ data_get($detail, 'supplier.nama_supplier', '-') }}
+                                    </td>
+
+                                    <td>
+                                        {{ $formatAngka(data_get($detail, 'jumlah', 0)) }}
                                         Unit
                                     </td>
-                                    <td>{{ $formatRupiah(data_get($detail, 'harga_satuan', 0)) }}</td>
+
+                                    <td>
+                                        {{ $formatRupiah(data_get($detail, 'harga_satuan', 0)) }}
+                                    </td>
+
                                     <td>
                                         {{ $formatRupiah(
                                             data_get(
                                                 $detail,
                                                 'total_harga',
-                                                (float) data_get($detail, 'jumlah', 0) *
-                                                (float) data_get($detail, 'harga_satuan', 0)
+                                                (float) data_get($detail, 'jumlah', 0)
+                                                * (float) data_get($detail, 'harga_satuan', 0)
                                             )
                                         ) }}
                                     </td>
@@ -1074,14 +1192,27 @@
                             @forelse($riwayatKeluar as $detail)
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
-                                    <td>{{ data_get($detail, 'id_barang_keluar', '-') }}</td>
-                                    <td>{{ $formatTanggal(data_get($detail, 'tanggal')) }}</td>
-                                    <td>{{ data_get($detail, 'barang.nama_barang', '-') }}</td>
+
                                     <td>
-                                        {{ number_format((float) data_get($detail, 'jumlah', 0), 0, ',', '.') }}
+                                        {{ data_get($detail, 'id_barang_keluar', '-') }}
+                                    </td>
+
+                                    <td>
+                                        {{ $formatTanggal(data_get($detail, 'tanggal')) }}
+                                    </td>
+
+                                    <td>
+                                        {{ data_get($detail, 'barang.nama_barang', '-') }}
+                                    </td>
+
+                                    <td>
+                                        {{ $formatAngka(data_get($detail, 'jumlah', 0)) }}
                                         Unit
                                     </td>
-                                    <td>{{ data_get($detail, 'keterangan', '-') }}</td>
+
+                                    <td>
+                                        {{ data_get($detail, 'keterangan', '-') }}
+                                    </td>
                                 </tr>
                             @empty
                                 <tr>
@@ -1115,13 +1246,18 @@
                             @forelse($barangTerlaris as $item)
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
-                                    <td>{{ data_get($item, 'barang.nama_barang', '-') }}</td>
+
                                     <td>
-                                        {{ number_format((float) data_get($item, 'total_keluar', 0), 0, ',', '.') }}
+                                        {{ data_get($item, 'barang.nama_barang', '-') }}
+                                    </td>
+
+                                    <td>
+                                        {{ $formatAngka(data_get($item, 'total_keluar', 0)) }}
                                         Unit
                                     </td>
+
                                     <td>
-                                        {{ number_format((int) data_get($item, 'jumlah_transaksi', 0), 0, ',', '.') }}
+                                        {{ $formatAngka(data_get($item, 'jumlah_transaksi', 0)) }}
                                     </td>
                                 </tr>
                             @empty
@@ -1149,34 +1285,74 @@
                                 <th>Nama Barang</th>
                                 <th>Supplier</th>
                                 <th>Harga Terendah</th>
-                                <th>Rata-rata Harga</th>
-                                <th>Terakhir Masuk</th>
+                                <th>Tanggal Harga Tercatat</th>
                             </tr>
                         </thead>
 
                         <tbody>
                             @forelse($rekomendasiSupplier as $item)
+                                @php
+                                    /*
+                                     * Snapshot baru menggunakan atribut:
+                                     * harga dan tanggal_update.
+                                     *
+                                     * harga_terendah tetap didukung
+                                     * sebagai fallback untuk snapshot lama.
+                                     */
+
+                                    $hargaSupplier = data_get(
+                                        $item,
+                                        'harga',
+                                        data_get($item, 'harga_terendah', 0)
+                                    );
+
+                                    $tanggalHarga = data_get(
+                                        $item,
+                                        'tanggal_update'
+                                    );
+                                @endphp
+
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
-                                    <td>{{ data_get($item, 'barang.nama_barang', '-') }}</td>
-                                    <td>{{ data_get($item, 'supplier.nama_supplier', '-') }}</td>
-                                    <td>{{ $formatRupiah(data_get($item, 'harga_terendah', 0)) }}</td>
-                                    <td>{{ $formatRupiah(data_get($item, 'rata_rata_harga', 0)) }}</td>
-                                    <td>{{ $formatTanggal(data_get($item, 'terakhir_masuk')) }}</td>
+
+                                    <td>
+                                        {{ data_get($item, 'barang.nama_barang', '-') }}
+                                    </td>
+
+                                    <td>
+                                        {{ data_get($item, 'supplier.nama_supplier', '-') }}
+                                    </td>
+
+                                    <td>
+                                        {{ $formatRupiah($hargaSupplier) }}
+                                    </td>
+
+                                    <td>
+                                        {{ $formatTanggal($tanggalHarga) }}
+                                    </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" style="text-align:center">
+                                    <td colspan="5" style="text-align:center">
                                         Tidak ada data rekomendasi supplier.
                                     </td>
                                 </tr>
                             @endforelse
                         </tbody>
                     </table>
+
+                    <p style="font-size:9px; margin-top:6px;">
+                        Keterangan: Rekomendasi supplier berdasarkan harga
+                        terendah yang tercatat dalam sistem pada saat laporan
+                        disimpan. Harga yang ditampilkan merupakan data harga
+                        tercatat dan bukan konfirmasi penawaran harga terbaru
+                        dari supplier. Apabila terdapat harga terendah yang
+                        sama, seluruh supplier terkait ditampilkan.
+                    </p>
                 </div>
             @endif
 
-            {{-- STOK AKHIR --}}
+            {{-- DATA STOK --}}
 
             @if($tampilkanStok)
                 <div class="print-section">
@@ -1197,11 +1373,21 @@
                             @forelse($stokAkhir as $barang)
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
-                                    <td>{{ data_get($barang, 'id_barang', '-') }}</td>
-                                    <td>{{ data_get($barang, 'nama_barang', '-') }}</td>
-                                    <td>{{ data_get($barang, 'kategori', '-') }}</td>
+
                                     <td>
-                                        {{ number_format((float) data_get($barang, 'stok', 0), 0, ',', '.') }}
+                                        {{ data_get($barang, 'id_barang', '-') }}
+                                    </td>
+
+                                    <td>
+                                        {{ data_get($barang, 'nama_barang', '-') }}
+                                    </td>
+
+                                    <td>
+                                        {{ data_get($barang, 'kategori', '-') }}
+                                    </td>
+
+                                    <td>
+                                        {{ $formatAngka(data_get($barang, 'stok', 0)) }}
                                         Unit
                                     </td>
                                 </tr>
@@ -1228,7 +1414,7 @@
                             <tr>
                                 <th>Total Barang Masuk</th>
                                 <td>
-                                    {{ number_format((float) data_get($ringkasan, 'total_masuk_unit', 0), 0, ',', '.') }}
+                                    {{ $formatAngka(data_get($ringkasan, 'total_masuk_unit', 0)) }}
                                     Unit
                                 </td>
                             </tr>
@@ -1243,7 +1429,7 @@
                             <tr>
                                 <th>Total Barang Keluar</th>
                                 <td>
-                                    {{ number_format((float) data_get($ringkasan, 'total_keluar_unit', 0), 0, ',', '.') }}
+                                    {{ $formatAngka(data_get($ringkasan, 'total_keluar_unit', 0)) }}
                                     Unit
                                 </td>
                             </tr>
@@ -1251,7 +1437,7 @@
                             <tr>
                                 <th>Total Stok Akhir</th>
                                 <td>
-                                    {{ number_format((float) data_get($ringkasan, 'total_stok_akhir', 0), 0, ',', '.') }}
+                                    {{ $formatAngka(data_get($ringkasan, 'total_stok_akhir', 0)) }}
                                     Unit
                                 </td>
                             </tr>
@@ -1263,8 +1449,15 @@
             {{-- TANDA TANGAN --}}
 
             <div class="print-signature">
-                <p>Palembang, {{ $tanggalCetak }}</p>
-                <p class="signature-space">( ........................................ )</p>
+                <p>
+                    Palembang,
+                    {{ $tanggalCetak->translatedFormat('d F Y') }}
+                </p>
+
+                <p class="signature-space">
+                    ( ........................................ )
+                </p>
+
                 <p>Pemilik Usaha</p>
             </div>
 

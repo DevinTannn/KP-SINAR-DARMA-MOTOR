@@ -3,39 +3,33 @@
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
 
             {{-- HEADER --}}
-            <div class="mb-6">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-
-                    <div class="flex items-center gap-3">
-                        <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-primary/10 text-primary">
-                            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                      d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2m16-10a4 4 0 110-8 4 4 0 010 8zM9 11a4 4 0 100-8 4 4 0 000 8z"/>
-                            </svg>
-                        </div>
-
-                        <div>
-                            <h1 class="text-2xl font-bold text-base-content">
-                                Tambah Akun Pengguna
-                            </h1>
-                            <p class="text-sm text-base-content/60 mt-1">
-                                Buat akun login baru untuk Pemilik atau Gudang.
-                            </p>
-                        </div>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-primary/10 text-primary">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2m16-10a4 4 0 110-8 4 4 0 010 8zM9 11a4 4 0 100-8 4 4 0 000 8z"/>
+                        </svg>
                     </div>
 
                     <div>
-                        <a href="{{ route('pengguna.index') }}"
-                           class="btn btn-outline btn-primary btn-sm px-4">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                      d="M15 19l-7-7 7-7"/>
-                            </svg>
-                            Kembali ke Daftar
-                        </a>
+                        <h1 class="text-2xl font-bold text-base-content">
+                            Tambah Akun Pengguna
+                        </h1>
+                        <p class="text-sm text-base-content/60 mt-1">
+                            Buat akun login baru untuk Pemilik atau Gudang.
+                        </p>
                     </div>
-
                 </div>
+
+                <a href="{{ route('pengguna.index') }}"
+                   class="btn btn-outline btn-primary btn-sm px-4">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M15 19l-7-7 7-7"/>
+                    </svg>
+                    Kembali ke Daftar
+                </a>
             </div>
 
             {{-- ERROR VALIDATION --}}
@@ -57,7 +51,6 @@
                 </div>
             @endif
 
-            {{-- FORM CARD --}}
             <form action="{{ route('pengguna.store') }}"
                   method="POST"
                   class="bg-base-100 rounded-2xl border border-base-300 shadow-sm overflow-hidden">
@@ -75,9 +68,7 @@
                         </div>
 
                         <div>
-                            <h2 class="font-semibold text-base-content">
-                                Informasi Akun
-                            </h2>
+                            <h2 class="font-semibold text-base-content">Informasi Akun</h2>
                             <p class="text-xs text-base-content/60">
                                 Masukkan identitas dan informasi pengguna.
                             </p>
@@ -86,9 +77,9 @@
 
                     <div class="space-y-4">
 
-                        {{-- ID PENGGUNA DAN ROLE --}}
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
+                            {{-- ID PENGGUNA --}}
                             <div>
                                 <label for="id_pengguna" class="label">
                                     <span class="label-text font-medium">ID Pengguna</span>
@@ -112,6 +103,7 @@
                                 </p>
                             </div>
 
+                            {{-- ROLE --}}
                             <div>
                                 <label for="role" class="label">
                                     <span class="label-text font-medium">Role Pengguna</span>
@@ -151,7 +143,7 @@
                                    id="nama_lengkap"
                                    name="nama_lengkap"
                                    value="{{ old('nama_lengkap') }}"
-                                   maxlength="50"
+                                   maxlength="100"
                                    placeholder="Masukkan nama lengkap"
                                    class="input input-bordered input-sm w-full focus:border-primary @error('nama_lengkap') input-error @enderror"
                                    required>
@@ -171,7 +163,7 @@
                                    id="username"
                                    name="username"
                                    value="{{ old('username') }}"
-                                   maxlength="30"
+                                   maxlength="50"
                                    placeholder="Masukkan username unik"
                                    class="input input-bordered input-sm w-full font-mono focus:border-primary @error('username') input-error @enderror"
                                    required>
@@ -201,9 +193,7 @@
                         </div>
 
                         <div>
-                            <h2 class="font-semibold text-base-content">
-                                Keamanan Akun
-                            </h2>
+                            <h2 class="font-semibold text-base-content">Keamanan Akun</h2>
                             <p class="text-xs text-base-content/60">
                                 Buat password untuk akun pengguna.
                             </p>
@@ -221,6 +211,7 @@
                             <input type="password"
                                    id="password"
                                    name="password"
+                                   minlength="6"
                                    placeholder="Minimal 6 karakter"
                                    class="input input-bordered input-sm w-full focus:border-primary @error('password') input-error @enderror"
                                    required>
@@ -243,6 +234,7 @@
                             <input type="password"
                                    id="password_confirmation"
                                    name="password_confirmation"
+                                   minlength="6"
                                    placeholder="Ulangi password"
                                    class="input input-bordered input-sm w-full focus:border-primary"
                                    required>
@@ -264,9 +256,7 @@
                         </div>
 
                         <div>
-                            <h2 class="font-semibold text-base-content">
-                                Status Akun
-                            </h2>
+                            <h2 class="font-semibold text-base-content">Status Akun</h2>
                             <p class="text-xs text-base-content/60">
                                 Atur status akun setelah dibuat.
                             </p>
@@ -281,14 +271,12 @@
                             </p>
                         </div>
 
-                        <div class="shrink-0">
-                            <input type="checkbox"
-                                   name="is_active"
-                                   id="is_active"
-                                   value="1"
-                                   class="toggle toggle-primary"
-                                   @checked(old('is_active', true))>
-                        </div>
+                        <input type="checkbox"
+                               name="is_active"
+                               id="is_active"
+                               value="1"
+                               class="toggle toggle-primary"
+                               @checked(old('is_active', true))>
                     </div>
                 </div>
 

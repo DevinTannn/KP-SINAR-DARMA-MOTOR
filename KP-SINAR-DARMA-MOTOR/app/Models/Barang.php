@@ -8,8 +8,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Barang extends Model
 {
     protected $table = 'barang';
+
     protected $primaryKey = 'id_barang';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
 
     protected $fillable = [
@@ -27,13 +30,39 @@ class Barang extends Model
         ];
     }
 
+    /**
+     * Relasi ke transaksi barang masuk.
+     */
     public function barangMasuks(): HasMany
     {
-        return $this->hasMany(BarangMasuk::class, 'id_barang', 'id_barang');
+        return $this->hasMany(
+            BarangMasuk::class,
+            'id_barang',
+            'id_barang'
+        );
     }
 
+    /**
+     * Relasi ke transaksi barang keluar.
+     */
     public function barangKeluars(): HasMany
     {
-        return $this->hasMany(BarangKeluar::class, 'id_barang', 'id_barang');
+        return $this->hasMany(
+            BarangKeluar::class,
+            'id_barang',
+            'id_barang'
+        );
+    }
+
+    /**
+     * Relasi ke data harga supplier.
+     */
+    public function hargaSuppliers(): HasMany
+    {
+        return $this->hasMany(
+            HargaSupplier::class,
+            'id_barang',
+            'id_barang'
+        );
     }
 }

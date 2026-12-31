@@ -688,6 +688,21 @@
             display: flex;
             align-items: center;
             gap: 12px;
+            min-width: 0;
+        }
+
+        /* FIX IKON MODAL */
+
+        .archive-modal svg {
+            display: block;
+            width: 19px;
+            height: 19px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
         }
 
         .archive-modal-icon {
@@ -700,6 +715,44 @@
             border-radius: 12px;
             color: var(--color-primary);
             background: color-mix(in srgb, var(--color-primary) 11%, transparent);
+        }
+
+        .archive-modal-icon svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .archive-modal-close svg {
+            width: 17px;
+            height: 17px;
+        }
+
+        .archive-modal-note svg {
+            width: 17px;
+            height: 17px;
+        }
+
+        /* LOGO PERUSAHAAN */
+
+        .archive-modal-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            flex-shrink: 0;
+            padding: 5px;
+            overflow: hidden;
+            border: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+            border-radius: 12px;
+            background: var(--color-base-100);
+        }
+
+        .archive-modal-logo img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
         }
 
         .archive-modal-heading h2 {
@@ -925,7 +978,6 @@
                 text-align: center;
             }
 
-            /* Header tetap sejajar pada mobile */
             .report-header {
                 align-items: flex-start;
                 flex-direction: row;
@@ -1324,6 +1376,12 @@
                 font-size: .7rem;
             }
 
+            .archive-modal-logo {
+                width: 42px;
+                height: 42px;
+                padding: 4px;
+            }
+
             .archive-period-info {
                 align-items: flex-start;
                 flex-direction: column;
@@ -1516,10 +1574,10 @@
                     </div>
 
                     <div class="report-field" id="fieldBulan"
-                         style="{{ $periodeAktif === 'tahunan' ? 'display:none;' : '' }}">
+                        style="{{ $periodeAktif === 'tahunan' ? 'display:none;' : '' }}">
                         <label for="bulan">Bulan</label>
                         <select name="bulan" id="bulan" class="report-control"
-                                {{ $periodeAktif === 'tahunan' ? 'disabled' : '' }}>
+                            {{ $periodeAktif === 'tahunan' ? 'disabled' : '' }}>
                             @foreach($namaBulan as $angka => $nama)
                                 <option value="{{ $angka }}" {{ $bulanAktif === $angka ? 'selected' : '' }}>
                                     {{ $nama }}
@@ -1572,7 +1630,7 @@
             <div class="report-tabs">
                 @foreach($tabLaporan as $key => $tab)
                     <a href="{{ route('laporan.index', array_merge($urlFilter, ['mode' => 'laporan', 'jenis' => $key])) }}"
-                       class="report-tab {{ $jenisAktif === $key ? 'active' : '' }}">
+                        class="report-tab {{ $jenisAktif === $key ? 'active' : '' }}">
                         {!! $iconSvg($tab['icon']) !!}
                         <span>{{ $tab['label'] }}</span>
                     </a>
@@ -1681,7 +1739,7 @@
                         <div class="report-section-icon">{!! $iconSvg('truck') !!}</div>
                         <div>
                             <h3>Rekomendasi Supplier</h3>
-                            <p>Supplier dengan harga pembelian terendah berdasarkan periode laporan.</p>
+                            <p>Perbandingan harga pembelian terakhir dari setiap supplier.</p>
                         </div>
                     </div>
                 </div>
@@ -1695,20 +1753,28 @@
                                     <th>Nama Barang</th>
                                     <th>Supplier</th>
                                     <th class="text-right">Harga Terendah</th>
-                                    <th class="text-right">Rata-rata Harga</th>
-                                    <th class="text-center">Terakhir Masuk</th>
+                                    <th class="text-center">Tanggal Harga</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach($rekomendasiSupplier as $index => $item)
                                     <tr>
                                         <td data-label="No." class="text-center">{{ $index + 1 }}</td>
-                                        <td data-label="Nama Barang" class="font-semibold">{{ $item->barang->nama_barang ?? '-' }}</td>
-                                        <td data-label="Supplier">{{ $item->supplier->nama_supplier ?? '-' }}</td>
-                                        <td data-label="Harga Terendah" class="text-right">Rp{{ number_format($item->harga_terendah ?? 0, 0, ',', '.') }}</td>
-                                        <td data-label="Rata-rata Harga" class="text-right">Rp{{ number_format($item->rata_rata_harga ?? 0, 0, ',', '.') }}</td>
-                                        <td data-label="Terakhir Masuk" class="text-center">
-                                            {{ $item->terakhir_masuk ? \Carbon\Carbon::parse($item->terakhir_masuk)->format('d/m/Y') : '-' }}
+                                        <td data-label="Nama Barang" class="font-semibold">
+                                            {{ $item->barang->nama_barang ?? '-' }}
+                                        </td>
+                                        <td data-label="Supplier">
+                                            {{ $item->supplier->nama_supplier ?? '-' }}
+                                        </td>
+                                        <td data-label="Harga Terendah" class="text-right">
+                                            <span class="report-badge">
+                                                Rp{{ number_format($item->harga ?? 0, 0, ',', '.') }}
+                                            </span>
+                                        </td>
+                                        <td data-label="Tanggal Harga" class="text-center">
+                                            {{ $item->tanggal_update
+                                                ? \Carbon\Carbon::parse($item->tanggal_update)->format('d/m/Y')
+                                                : '-' }}
                                         </td>
                                     </tr>
                                 @endforeach
@@ -1717,8 +1783,8 @@
                     @else
                         <div class="report-empty">
                             <div class="report-empty-icon">{!! $iconSvg('empty') !!}</div>
-                            <h4>Belum Ada Data Supplier</h4>
-                            <p>Data harga supplier belum tersedia pada periode ini.</p>
+                            <h4>Belum Ada Rekomendasi Supplier</h4>
+                            <p>Data harga pembelian supplier belum tersedia.</p>
                         </div>
                     @endif
                 </div>
@@ -1878,8 +1944,8 @@
         {{-- TOMBOL BUKA MODAL --}}
         <div class="report-archive-action no-print">
             <button type="button"
-                    class="report-btn report-btn-primary"
-                    id="btnBukaModalArsip">
+                class="report-btn report-btn-primary"
+                id="btnBukaModalArsip">
                 {!! $iconSvg('save') !!}
                 Simpan ke Arsip
             </button>
@@ -1889,18 +1955,24 @@
 
     {{-- MODAL SIMPAN LAPORAN --}}
     <div class="archive-modal no-print"
-         id="modalArsip"
-         aria-hidden="true">
+        id="modalArsip"
+        aria-hidden="true">
 
         <div class="archive-modal-dialog"
-             role="dialog"
-             aria-modal="true"
-             aria-labelledby="judulModalArsip">
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="judulModalArsip">
 
+            {{-- HEADER MODAL DENGAN LOGO --}}
             <div class="archive-modal-header">
                 <div class="archive-modal-heading">
-                    <div class="archive-modal-icon">
-                        {!! $iconSvg('save') !!}
+
+                    <div class="archive-modal-logo">
+                        <img
+                            src="{{ asset('logo.png') }}"
+                            alt="Logo Sinar Darma Motor"
+                            onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=&quot;font-weight:800;font-size:12px;&quot;>SDM</span>';"
+                        >
                     </div>
 
                     <div>
@@ -1910,16 +1982,16 @@
                 </div>
 
                 <button type="button"
-                        class="archive-modal-close"
-                        id="btnTutupModalArsip"
-                        aria-label="Tutup modal">
+                    class="archive-modal-close"
+                    id="btnTutupModalArsip"
+                    aria-label="Tutup modal">
                     {!! $iconSvg('close') !!}
                 </button>
             </div>
 
             <form action="{{ route('laporan.store') }}"
-                  method="POST"
-                  id="formSimpanArsip">
+                method="POST"
+                id="formSimpanArsip">
 
                 @csrf
 
@@ -1934,96 +2006,39 @@
                         <h3>Kategori Laporan</h3>
 
                         <div class="archive-category-actions">
-                            <button type="button" id="btnPilihSemua">
-                                Pilih Semua
-                            </button>
-
-                            <button type="button" id="btnBatalkanSemua">
-                                Batalkan
-                            </button>
+                            <button type="button" id="btnPilihSemua">Pilih Semua</button>
+                            <button type="button" id="btnBatalkanSemua">Batalkan</button>
                         </div>
                     </div>
 
                     <div class="archive-category-list">
+                        @php
+                            $kategoriArsip = [
+                                ['value' => 'semua', 'title' => 'Ringkasan', 'description' => 'Rekapitulasi informasi persediaan.'],
+                                ['value' => 'masuk', 'title' => 'Barang Masuk', 'description' => 'Riwayat transaksi barang masuk.'],
+                                ['value' => 'keluar', 'title' => 'Barang Keluar', 'description' => 'Riwayat transaksi barang keluar.'],
+                                ['value' => 'supplier', 'title' => 'Rekomendasi Supplier', 'description' => 'Perbandingan harga pembelian terakhir supplier.'],
+                                ['value' => 'terlaris', 'title' => 'Barang Terlaris', 'description' => 'Peringkat barang berdasarkan jumlah keluar.'],
+                                ['value' => 'stok', 'title' => 'Stok Akhir', 'description' => 'Informasi stok akhir seluruh barang.'],
+                            ];
+                        @endphp
 
-                        <label class="archive-category-option">
-                            <input type="checkbox"
-                                   name="jenis_laporan[]"
-                                   value="semua"
-                                   class="kategori-arsip"
-                                   checked>
+                        @foreach($kategoriArsip as $kategoriItem)
+                            <label class="archive-category-option">
+                                <input
+                                    type="checkbox"
+                                    name="jenis_laporan[]"
+                                    value="{{ $kategoriItem['value'] }}"
+                                    class="kategori-arsip"
+                                    checked
+                                >
 
-                            <span class="archive-category-text">
-                                <strong>Ringkasan</strong>
-                                <small>Rekapitulasi informasi persediaan.</small>
-                            </span>
-                        </label>
-
-                        <label class="archive-category-option">
-                            <input type="checkbox"
-                                   name="jenis_laporan[]"
-                                   value="masuk"
-                                   class="kategori-arsip"
-                                   checked>
-
-                            <span class="archive-category-text">
-                                <strong>Barang Masuk</strong>
-                                <small>Riwayat transaksi barang masuk.</small>
-                            </span>
-                        </label>
-
-                        <label class="archive-category-option">
-                            <input type="checkbox"
-                                   name="jenis_laporan[]"
-                                   value="keluar"
-                                   class="kategori-arsip"
-                                   checked>
-
-                            <span class="archive-category-text">
-                                <strong>Barang Keluar</strong>
-                                <small>Riwayat transaksi barang keluar.</small>
-                            </span>
-                        </label>
-
-                        <label class="archive-category-option">
-                            <input type="checkbox"
-                                   name="jenis_laporan[]"
-                                   value="supplier"
-                                   class="kategori-arsip"
-                                   checked>
-
-                            <span class="archive-category-text">
-                                <strong>Rekomendasi Supplier</strong>
-                                <small>Perbandingan harga supplier.</small>
-                            </span>
-                        </label>
-
-                        <label class="archive-category-option">
-                            <input type="checkbox"
-                                   name="jenis_laporan[]"
-                                   value="terlaris"
-                                   class="kategori-arsip"
-                                   checked>
-
-                            <span class="archive-category-text">
-                                <strong>Barang Terlaris</strong>
-                                <small>Peringkat barang berdasarkan jumlah keluar.</small>
-                            </span>
-                        </label>
-
-                        <label class="archive-category-option">
-                            <input type="checkbox"
-                                   name="jenis_laporan[]"
-                                   value="stok"
-                                   class="kategori-arsip"
-                                   checked>
-
-                            <span class="archive-category-text">
-                                <strong>Stok Akhir</strong>
-                                <small>Informasi stok akhir seluruh barang.</small>
-                            </span>
-                        </label>
-
+                                <span class="archive-category-text">
+                                    <strong>{{ $kategoriItem['title'] }}</strong>
+                                    <small>{{ $kategoriItem['description'] }}</small>
+                                </span>
+                            </label>
+                        @endforeach
                     </div>
 
                     <div class="archive-selected-count" id="jumlahKategoriTerpilih">
@@ -2032,7 +2047,6 @@
 
                     <div class="archive-modal-note">
                         {!! $iconSvg('empty') !!}
-
                         <span>
                             Data yang disimpan akan menjadi snapshot laporan pada periode ini.
                             Kategori yang tidak dipilih tidak akan ditampilkan pada detail maupun hasil cetak arsip.
@@ -2049,14 +2063,14 @@
 
                 <div class="archive-modal-footer">
                     <button type="button"
-                            class="report-btn"
-                            id="btnBatalSimpanArsip">
+                        class="report-btn"
+                        id="btnBatalSimpanArsip">
                         Batal
                     </button>
 
                     <button type="submit"
-                            class="report-btn report-btn-primary"
-                            id="btnKonfirmasiSimpan">
+                        class="report-btn report-btn-primary"
+                        id="btnKonfirmasiSimpan">
                         {!! $iconSvg('save') !!}
                         Simpan Laporan
                     </button>
@@ -2069,18 +2083,12 @@
     <script>
         document.addEventListener('DOMContentLoaded', function () {
 
-            /*
-            |--------------------------------------------------------------------------
-            | FILTER PERIODE
-            |--------------------------------------------------------------------------
-            */
-
+            // FILTER PERIODE
             const periodeSelect = document.getElementById('periode');
             const fieldBulan = document.getElementById('fieldBulan');
             const bulanSelect = document.getElementById('bulan');
 
             if (periodeSelect && fieldBulan && bulanSelect) {
-
                 function aturFilterPeriode() {
                     const periode = periodeSelect.value;
 
@@ -2094,100 +2102,56 @@
                 }
 
                 periodeSelect.addEventListener('change', aturFilterPeriode);
-
                 aturFilterPeriode();
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | MODAL SIMPAN ARSIP
-            |--------------------------------------------------------------------------
-            */
-
+            // MODAL SIMPAN ARSIP
             const modal = document.getElementById('modalArsip');
             const btnBuka = document.getElementById('btnBukaModalArsip');
             const btnTutup = document.getElementById('btnTutupModalArsip');
             const btnBatal = document.getElementById('btnBatalSimpanArsip');
-
             const btnPilihSemua = document.getElementById('btnPilihSemua');
             const btnBatalkanSemua = document.getElementById('btnBatalkanSemua');
-
             const form = document.getElementById('formSimpanArsip');
             const jumlahKategori = document.getElementById('jumlahKategoriTerpilih');
             const tombolSimpan = document.getElementById('btnKonfirmasiSimpan');
 
-            // Pastikan seluruh elemen modal tersedia.
             if (
-                !modal ||
-                !btnBuka ||
-                !btnTutup ||
-                !btnBatal ||
-                !btnPilihSemua ||
-                !btnBatalkanSemua ||
-                !form ||
-                !jumlahKategori ||
-                !tombolSimpan
+                !modal || !btnBuka || !btnTutup || !btnBatal ||
+                !btnPilihSemua || !btnBatalkanSemua ||
+                !form || !jumlahKategori || !tombolSimpan
             ) {
                 return;
             }
 
-            const kategori = Array.from(
-                modal.querySelectorAll('.kategori-arsip')
-            );
-
+            const kategori = Array.from(modal.querySelectorAll('.kategori-arsip'));
             let elemenSebelumnyaFokus = null;
 
-            /*
-            |--------------------------------------------------------------------------
-            | PERBARUI JUMLAH KATEGORI
-            |--------------------------------------------------------------------------
-            */
-
             function perbaruiJumlahKategori() {
-                const jumlah = kategori.filter(function (item) {
-                    return item.checked;
-                }).length;
+                const jumlah = kategori.filter(item => item.checked).length;
 
                 jumlahKategori.textContent =
                     jumlah + ' dari ' + kategori.length + ' kategori dipilih';
 
                 tombolSimpan.disabled = jumlah === 0;
-
                 tombolSimpan.style.opacity = jumlah === 0 ? '.5' : '1';
-
-                tombolSimpan.style.cursor =
-                    jumlah === 0 ? 'not-allowed' : 'pointer';
+                tombolSimpan.style.cursor = jumlah === 0 ? 'not-allowed' : 'pointer';
             }
-
-            /*
-            |--------------------------------------------------------------------------
-            | BUKA MODAL
-            |--------------------------------------------------------------------------
-            */
 
             function bukaModal() {
                 elemenSebelumnyaFokus = document.activeElement;
 
                 modal.classList.add('show');
                 modal.setAttribute('aria-hidden', 'false');
-
                 document.body.style.overflow = 'hidden';
 
                 perbaruiJumlahKategori();
-
                 btnTutup.focus();
             }
-
-            /*
-            |--------------------------------------------------------------------------
-            | TUTUP MODAL
-            |--------------------------------------------------------------------------
-            */
 
             function tutupModal() {
                 modal.classList.remove('show');
                 modal.setAttribute('aria-hidden', 'true');
-
                 document.body.style.overflow = '';
 
                 if (
@@ -2198,23 +2162,9 @@
                 }
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | EVENT TOMBOL MODAL
-            |--------------------------------------------------------------------------
-            */
-
             btnBuka.addEventListener('click', bukaModal);
-
             btnTutup.addEventListener('click', tutupModal);
-
             btnBatal.addEventListener('click', tutupModal);
-
-            /*
-            |--------------------------------------------------------------------------
-            | KLIK AREA LUAR MODAL
-            |--------------------------------------------------------------------------
-            */
 
             modal.addEventListener('click', function (event) {
                 if (event.target === modal) {
@@ -2222,77 +2172,32 @@
                 }
             });
 
-            /*
-            |--------------------------------------------------------------------------
-            | TOMBOL ESCAPE
-            |--------------------------------------------------------------------------
-            */
-
             document.addEventListener('keydown', function (event) {
-                if (
-                    event.key === 'Escape' &&
-                    modal.classList.contains('show')
-                ) {
+                if (event.key === 'Escape' && modal.classList.contains('show')) {
                     tutupModal();
                 }
             });
 
-            /*
-            |--------------------------------------------------------------------------
-            | PILIH SEMUA KATEGORI
-            |--------------------------------------------------------------------------
-            */
-
             btnPilihSemua.addEventListener('click', function () {
-                kategori.forEach(function (item) {
-                    item.checked = true;
-                });
-
+                kategori.forEach(item => item.checked = true);
                 perbaruiJumlahKategori();
             });
-
-            /*
-            |--------------------------------------------------------------------------
-            | BATALKAN SEMUA PILIHAN
-            |--------------------------------------------------------------------------
-            */
 
             btnBatalkanSemua.addEventListener('click', function () {
-                kategori.forEach(function (item) {
-                    item.checked = false;
-                });
-
+                kategori.forEach(item => item.checked = false);
                 perbaruiJumlahKategori();
             });
 
-            /*
-            |--------------------------------------------------------------------------
-            | PERUBAHAN CHECKBOX
-            |--------------------------------------------------------------------------
-            */
-
-            kategori.forEach(function (item) {
+            kategori.forEach(item => {
                 item.addEventListener('change', perbaruiJumlahKategori);
             });
 
-            /*
-            |--------------------------------------------------------------------------
-            | VALIDASI FORM SIMPAN ARSIP
-            |--------------------------------------------------------------------------
-            */
-
             form.addEventListener('submit', function (event) {
-                const terpilih = kategori.filter(function (item) {
-                    return item.checked;
-                });
+                const terpilih = kategori.filter(item => item.checked);
 
                 if (terpilih.length === 0) {
                     event.preventDefault();
-
-                    alert(
-                        'Pilih minimal satu kategori laporan sebelum menyimpan.'
-                    );
-
+                    alert('Pilih minimal satu kategori laporan sebelum menyimpan.');
                     return;
                 }
 
@@ -2300,9 +2205,7 @@
                 tombolSimpan.textContent = 'Menyimpan...';
             });
 
-            // Atur kondisi awal jumlah kategori.
             perbaruiJumlahKategori();
-
         });
     </script>
 </x-layout>

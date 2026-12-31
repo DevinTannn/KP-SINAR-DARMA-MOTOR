@@ -9,10 +9,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('barang_keluar', function (Blueprint $table) {
-            $table->char('id_barang_keluar', 5)->primary();
-            $table->char('id_pengguna', 5)->nullable();
+            $table->char('id_barang_keluar', 6)->primary();
+
+            $table->char('id_pengguna', 6)->nullable();
             $table->date('tanggal');
             $table->string('keterangan', 255)->nullable();
+
             $table->timestamps();
 
             $table->foreign('id_pengguna')

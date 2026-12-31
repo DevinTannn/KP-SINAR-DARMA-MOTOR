@@ -9,11 +9,14 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('barang', function (Blueprint $table) {
-            $table->char('id_barang', 5)->primary();
+            $table->string('id_barang', 10)->primary();
+
             $table->string('nama_barang', 120);
             $table->string('merek', 80)->nullable();
             $table->string('kategori', 80)->nullable();
+
             $table->integer('stok')->default(0);
+
             $table->timestamps();
         });
     }

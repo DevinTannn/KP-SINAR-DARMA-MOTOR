@@ -27,6 +27,9 @@ class BarangMasuk extends Model
         'tanggal' => 'date',
     ];
 
+    /**
+     * Relasi ke detail barang masuk.
+     */
     public function details(): HasMany
     {
         return $this->hasMany(
@@ -36,6 +39,9 @@ class BarangMasuk extends Model
         );
     }
 
+    /**
+     * Relasi ke supplier.
+     */
     public function supplier(): BelongsTo
     {
         return $this->belongsTo(
@@ -45,6 +51,9 @@ class BarangMasuk extends Model
         );
     }
 
+    /**
+     * Relasi ke pengguna yang mencatat transaksi.
+     */
     public function pengguna(): BelongsTo
     {
         return $this->belongsTo(

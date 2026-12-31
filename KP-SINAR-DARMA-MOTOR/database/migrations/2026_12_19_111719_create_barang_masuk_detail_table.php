@@ -11,8 +11,8 @@ return new class extends Migration
         Schema::create('barang_masuk_detail', function (Blueprint $table) {
             $table->id('id_detail_masuk');
 
-            $table->string('id_barang_masuk', 5);
-            $table->string('id_barang', 5);
+            $table->string('id_barang_masuk', 6);
+            $table->string('id_barang', 10);
 
             $table->integer('jumlah');
             $table->decimal('harga_satuan', 12, 2);
@@ -22,11 +22,14 @@ return new class extends Migration
             $table->foreign('id_barang_masuk')
                 ->references('id_barang_masuk')
                 ->on('barang_masuk')
-                ->cascadeOnDelete();
+                ->cascadeOnDelete()
+                ->cascadeOnUpdate();
 
             $table->foreign('id_barang')
                 ->references('id_barang')
-                ->on('barang');
+                ->on('barang')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
         });
     }
 

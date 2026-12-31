@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('pengguna', function (Blueprint $table) {
-            $table->char('id_pengguna', 5)->primary();
+            $table->char('id_pengguna', 6)->primary();
             $table->string('username', 50)->unique();
             $table->string('password');
             $table->string('nama_lengkap', 100);

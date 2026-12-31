@@ -17,22 +17,36 @@ class Laporan extends Model
         'tahun',
         'nama_laporan',
         'data_laporan',
+        'status_verifikasi',
+        'ditolak',
+        'catatan_verifikasi',
+        'diperiksa_oleh',
+        'diperiksa_pada',
     ];
 
     protected $casts = [
         'bulan' => 'integer',
         'tahun' => 'integer',
         'data_laporan' => 'array',
+        'status_verifikasi' => 'boolean',
+        'ditolak' => 'boolean',
+        'diperiksa_pada' => 'datetime',
     ];
 
-    /**
-     * Relasi pengguna yang membuat laporan.
-     */
     public function pengguna(): BelongsTo
     {
         return $this->belongsTo(
             Pengguna::class,
             'id_pengguna',
+            'id_pengguna'
+        );
+    }
+
+    public function pemeriksa(): BelongsTo
+    {
+        return $this->belongsTo(
+            Pengguna::class,
+            'diperiksa_oleh',
             'id_pengguna'
         );
     }
