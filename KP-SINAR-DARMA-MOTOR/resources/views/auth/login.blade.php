@@ -54,6 +54,16 @@
             outline: none;
         }
 
+        .input-login.is-invalid {
+            border-color: #dc2626;
+            background: #fffafa;
+        }
+
+        .input-login.is-invalid:focus {
+            border-color: #dc2626;
+            box-shadow: 0 0 0 4px rgba(220, 38, 38, .10);
+        }
+
         .login-button {
             transition: all .2s ease;
         }
@@ -65,6 +75,45 @@
 
         .login-button:active {
             transform: scale(.99);
+        }
+
+        /* Notifikasi Validasi Login */
+        .login-validation-alert {
+            display: none;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+            border: 1px solid #fecaca;
+            border-radius: 12px;
+            background: #fef2f2;
+            color: #b91c1c;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .login-validation-alert.show {
+            display: flex;
+            animation: alertFadeIn .2s ease;
+        }
+
+        .login-validation-alert svg {
+            width: 19px;
+            height: 19px;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        @keyframes alertFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         /* Tampilan Desktop */
@@ -331,6 +380,17 @@
                 font-size: 11px;
             }
 
+            .login-validation-alert {
+                padding: 9px 11px;
+                margin-bottom: 12px;
+                font-size: 11px;
+            }
+
+            .login-validation-alert svg {
+                width: 17px;
+                height: 17px;
+            }
+
             .desktop-form {
                 gap: 12px;
             }
@@ -454,6 +514,11 @@
             }
 
             .desktop-alert {
+                margin-bottom: 8px;
+                padding: 7px 9px;
+            }
+
+            .login-validation-alert {
                 margin-bottom: 8px;
                 padding: 7px 9px;
             }
@@ -715,7 +780,7 @@
                 </p>
             </div>
 
-            <!-- Pesan Kesalahan -->
+            <!-- Pesan Kesalahan Laravel -->
             @if ($errors->any())
                 <div role="alert" class="desktop-alert flex gap-3 p-3 mb-4 rounded-xl bg-red-50 border border-red-200 text-red-700">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0"
@@ -741,8 +806,37 @@
                 </div>
             @endif
 
+            <!-- Notifikasi Validasi Login -->
+            <div id="loginValidationAlert"
+                class="login-validation-alert"
+                role="alert"
+                aria-live="assertive">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M12 9v4m0 4h.01M10.3 3.86L1.82 18a2 2 0 001.7 3h16.96a2 2 0 001.7-3L13.7 3.86a2 2 0 00-3.4 0z" />
+                </svg>
+
+                <div>
+                    <p class="font-bold">Data Belum Lengkap</p>
+                    <p id="loginValidationMessage">
+                        Nama pengguna dan kata sandi wajib diisi.
+                    </p>
+                </div>
+            </div>
+
             <!-- Form Masuk -->
-            <form action="{{ route('login.submit') }}" method="POST" class="desktop-form flex flex-col space-y-5">
+            <form
+                action="{{ route('login.submit') }}"
+                method="POST"
+                class="desktop-form flex flex-col space-y-5"
+                id="loginForm"
+                novalidate>
+
                 @csrf
 
                 <!-- Nama Pengguna -->
@@ -803,8 +897,8 @@
                             type="button"
                             id="togglePassword"
                             class="absolute inset-y-0 right-0 px-4 flex items-center text-slate-400 hover:text-blue-700"
-                            aria-label="Tampilkan kata sandi"
-                        >
+                            aria-label="Tampilkan kata sandi">
+
                             <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg"
                                 class="w-5 h-5" fill="none"
                                 viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
@@ -819,8 +913,8 @@
                 <!-- Tombol Masuk -->
                 <button
                     type="submit"
-                    class="login-button w-full h-12 mt-2 rounded-xl bg-gradient-to-r from-blue-700 to-blue-600 hover:from-blue-800 hover:to-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-200 flex items-center justify-center gap-2"
-                >
+                    class="login-button w-full h-12 mt-2 rounded-xl bg-gradient-to-r from-blue-700 to-blue-600 hover:from-blue-800 hover:to-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-200 flex items-center justify-center gap-2">
+
                     Masuk ke Sistem
 
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5"
@@ -867,33 +961,110 @@
 </main>
 
 <script>
-    const togglePassword = document.getElementById('togglePassword');
-    const passwordInput = document.getElementById('password');
-    const eyeIcon = document.getElementById('eyeIcon');
+    document.addEventListener('DOMContentLoaded', function () {
 
-    if (togglePassword && passwordInput && eyeIcon) {
-        togglePassword.addEventListener('click', function () {
-            const isHidden = passwordInput.type === 'password';
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('password');
+        const eyeIcon = document.getElementById('eyeIcon');
 
-            passwordInput.type = isHidden ? 'text' : 'password';
+        const loginForm = document.getElementById('loginForm');
+        const usernameInput = document.getElementById('username');
 
-            togglePassword.setAttribute(
-                'aria-label',
-                isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'
-            );
+        const validationAlert = document.getElementById('loginValidationAlert');
+        const validationMessage = document.getElementById('loginValidationMessage');
 
-            eyeIcon.innerHTML = isHidden
-                ? `
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.9 5.2A9.7 9.7 0 0112 5c6 0 9.5 7 9.5 7a16 16 0 01-3.1 3.9M6.2 6.2C3.8 7.8 2.5 12 2.5 12s3.5 7 9.5 7c1.2 0 2.3-.3 3.3-.7" />
-                `
-                : `
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z" />
-                    <circle cx="12" cy="12" r="3" />
-                `;
-        });
-    }
+        // Tampilkan / sembunyikan password
+        if (togglePassword && passwordInput && eyeIcon) {
+            togglePassword.addEventListener('click', function () {
+
+                const isHidden = passwordInput.type === 'password';
+
+                passwordInput.type = isHidden ? 'text' : 'password';
+
+                togglePassword.setAttribute(
+                    'aria-label',
+                    isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'
+                );
+
+                eyeIcon.innerHTML = isHidden
+                    ? `
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.9 5.2A9.7 9.7 0 0112 5c6 0 9.5 7 9.5 7a16 16 0 01-3.1 3.9M6.2 6.2C3.8 7.8 2.5 12 2.5 12s3.5 7 9.5 7c1.2 0 2.3-.3 3.3-.7" />
+                    `
+                    : `
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z" />
+                        <circle cx="12" cy="12" r="3" />
+                    `;
+            });
+        }
+
+        // Validasi form login
+        if (loginForm && usernameInput && passwordInput && validationAlert) {
+
+            loginForm.addEventListener('submit', function (event) {
+
+                const usernameEmpty = usernameInput.value.trim() === '';
+                const passwordEmpty = passwordInput.value.trim() === '';
+
+                // Periksa apakah ada kolom yang belum diisi
+                if (usernameEmpty || passwordEmpty) {
+
+                    event.preventDefault();
+
+                    let message = '';
+
+                    if (usernameEmpty && passwordEmpty) {
+                        message = 'Nama pengguna dan kata sandi wajib diisi.';
+                    } else if (usernameEmpty) {
+                        message = 'Nama pengguna wajib diisi.';
+                    } else {
+                        message = 'Kata sandi wajib diisi.';
+                    }
+
+                    validationMessage.textContent = message;
+
+                    validationAlert.classList.add('show');
+
+                    // Tandai kolom yang kosong
+                    usernameInput.classList.toggle('is-invalid', usernameEmpty);
+                    passwordInput.classList.toggle('is-invalid', passwordEmpty);
+
+                    // Arahkan fokus ke kolom pertama yang kosong
+                    if (usernameEmpty) {
+                        usernameInput.focus();
+                    } else {
+                        passwordInput.focus();
+                    }
+
+                    return;
+                }
+
+                // Jika kedua kolom sudah terisi
+                validationAlert.classList.remove('show');
+
+                usernameInput.classList.remove('is-invalid');
+                passwordInput.classList.remove('is-invalid');
+            });
+
+            // Hilangkan notifikasi ketika pengguna mulai mengetik
+            usernameInput.addEventListener('input', function () {
+                usernameInput.classList.remove('is-invalid');
+
+                if (usernameInput.value.trim() !== '' && passwordInput.value.trim() !== '') {
+                    validationAlert.classList.remove('show');
+                }
+            });
+
+            passwordInput.addEventListener('input', function () {
+                passwordInput.classList.remove('is-invalid');
+
+                if (usernameInput.value.trim() !== '' && passwordInput.value.trim() !== '') {
+                    validationAlert.classList.remove('show');
+                }
+            });
+        }
+    });
 </script>
 
 </body>
