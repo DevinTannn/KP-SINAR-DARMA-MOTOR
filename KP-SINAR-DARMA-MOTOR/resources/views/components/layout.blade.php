@@ -23,7 +23,7 @@
         })();
     </script>
 
-    <title>{{ $title ?? 'Sinar Darma Motor' }}</title>
+    <title>{{ $title ?? 'SinarOps — Sinar Darma Motor' }}</title>
 
     <link rel="icon" type="image/png" href="{{ asset('logo.png') }}">
 
@@ -490,7 +490,7 @@
             {{-- NAMA APLIKASI --}}
             <div class="navbar-brand px-2">
                 <span class="font-bold text-base-content">
-                    Sinar Darma Motor
+                    SinarOps
                 </span>
             </div>
 
@@ -532,7 +532,7 @@
 
         {{-- FOOTER --}}
         <footer class="border-t border-base-300 bg-base-100 px-4 py-4 text-center text-xs text-base-content/60">
-            © {{ date('Y') }} Sinar Darma Motor KM 5. All rights reserved.
+            © {{ date('Y') }} SinarOps · Sinar Darma Motor KM 5. All rights reserved.
         </footer>
 
     </div>
@@ -556,7 +556,7 @@
                 <div class="sidebar-logo p-1 shadow-sm">
                     <img
                         src="{{ asset('logo.png') }}"
-                        alt="Logo Sinar Darma Motor"
+                        alt="Logo SinarOps"
                         width="48"
                         height="48"
                         loading="eager"
@@ -567,11 +567,11 @@
 
                 <div class="sidebar-header-text">
                     <h1 class="sidebar-header-title text-base-content">
-                        Sinar Darma Motor
+                        SinarOps
                     </h1>
 
                     <p class="sidebar-header-subtitle">
-                        Sistem Informasi
+                        Sinar Darma Motor
                     </p>
                 </div>
 
@@ -952,7 +952,7 @@
             </h3>
 
             <p class="mt-2 text-sm leading-relaxed text-base-content/60">
-                Apakah Anda yakin ingin keluar dari sistem Sinar Darma Motor?
+                Apakah Anda yakin ingin keluar dari SinarOps?
             </p>
 
         </div>

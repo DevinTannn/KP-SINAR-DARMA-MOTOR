@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0f172a">
 
-    <title>Masuk - Sinar Darma Motor</title>
+    <title>Masuk - SinarOps</title>
     <link rel="icon" type="image/png" href="{{ asset('logo.png') }}">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -590,20 +590,20 @@
 
             <!-- Logo Desktop -->
             <div class="relative z-10 flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0 overflow-hidden">
+                <div class="w-11 h-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0 overflow-hidden p-1">
                     <img
                         src="{{ asset('logo.png') }}"
-                        alt="Logo Sinar Darma Motor"
+                        alt="Logo SinarOps"
                         class="w-full h-full object-contain"
                     >
                 </div>
 
                 <div>
                     <h1 class="font-bold tracking-wider text-lg">
-                        SINAR DARMA MOTOR
+                        SINAROPS
                     </h1>
                     <p class="text-xs text-blue-200 tracking-widest">
-                        KM 5 PALEMBANG
+                        SINAR DARMA MOTOR · KM 5 PALEMBANG
                     </p>
                 </div>
             </div>
@@ -686,7 +686,7 @@
             <!-- Keterangan bawah -->
             <div class="relative z-10 border-t border-white/15 pt-4">
                 <p class="text-xs text-blue-200/70">
-                    Sistem Pencatatan Barang Masuk & Keluar
+                    SinarOps · Sistem Pencatatan Barang Masuk &amp; Keluar
                 </p>
             </div>
 
@@ -697,20 +697,20 @@
 
             <!-- Logo Mobile -->
             <div class="mobile-logo flex lg:hidden items-center gap-3 mb-9">
-                <div class="mobile-logo-icon w-11 h-11 rounded-xl bg-blue-700 text-white flex items-center justify-center shadow-lg shadow-blue-200 overflow-hidden">
+                <div class="mobile-logo-icon w-11 h-11 rounded-xl bg-blue-700 text-white flex items-center justify-center shadow-lg shadow-blue-200 overflow-hidden p-1">
                     <img
                         src="{{ asset('logo.png') }}"
-                        alt="Logo Sinar Darma Motor"
+                        alt="Logo SinarOps"
                         class="w-full h-full object-contain"
                     >
                 </div>
 
                 <div>
                     <h1 class="font-bold text-base tracking-wide">
-                        SINAR DARMA MOTOR
+                        SINAROPS
                     </h1>
                     <p class="text-xs text-slate-500 tracking-wider">
-                        KM 5 PALEMBANG
+                        SINAR DARMA MOTOR · KM 5
                     </p>
                 </div>
             </div>
@@ -727,7 +727,7 @@
                 </h2>
 
                 <p class="text-sm text-slate-500 mt-3 leading-relaxed">
-                    Silakan masuk ke akun Anda untuk mulai mengelola persediaan barang.
+                    Silakan masuk ke akun SinarOps Anda untuk mulai mengelola persediaan barang.
                 </p>
             </div>
 
@@ -848,7 +848,7 @@
                     type="submit"
                     class="login-button w-full h-12 mt-2 rounded-xl bg-gradient-to-r from-blue-700 to-blue-600 hover:from-blue-800 hover:to-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-200 flex items-center justify-center gap-2"
                 >
-                    Masuk ke Sistem
+                    Masuk ke SinarOps
 
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5"
                         fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -869,7 +869,7 @@
 
                 <div>
                     <p class="text-xs font-bold text-slate-700">
-                        Akses Sistem Terlindungi
+                        Akses SinarOps Terlindungi
                     </p>
                     <p class="text-xs text-slate-500 mt-1 leading-relaxed">
                         Gunakan akun yang telah diberikan administrator.
@@ -884,10 +884,10 @@
     <!-- Hak Cipta -->
     <footer class="desktop-footer w-full max-w-6xl text-center px-3">
         <p class="text-xs text-slate-500">
-            © {{ date('Y') }} Sinar Darma Motor. Hak cipta dilindungi.
+            © {{ date('Y') }} SinarOps · Sinar Darma Motor. Hak cipta dilindungi.
         </p>
         <p class="text-[11px] text-slate-400 mt-1">
-            Sistem Pencatatan Barang Masuk & Keluar
+            Sistem Pencatatan Barang Masuk &amp; Keluar
         </p>
     </footer>
 
@@ -913,79 +913,41 @@
                 'aria-label',
                 isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'
             );
-
-            eyeIcon.innerHTML = isHidden
-                ? `
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.9 5.2A9.7 9.7 0 0112 5c6 0 9.5 7 9.5 7a16 16 0 01-3.1 3.9M6.2 6.2C3.8 7.8 2.5 12 2.5 12s3.5 7 9.5 7c1.2 0 2.3-.3 3.3-.7" />
-                `
-                : `
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z" />
-                    <circle cx="12" cy="12" r="3" />
-                `;
         });
     }
 
-    function showClientAlert(message) {
-        if (!clientAlert || !clientAlertMessage) return;
-        if (serverAlert) serverAlert.classList.add('hidden');
-        clientAlertMessage.textContent = message;
-        clientAlert.classList.remove('hidden');
-    }
-
-    function clearClientAlert() {
-        if (!clientAlert) return;
-        clientAlert.classList.add('hidden');
-    }
-
-    if (loginForm && usernameInput && passwordInput) {
+    if (loginForm && usernameInput && passwordInput && clientAlert && clientAlertMessage) {
         loginForm.addEventListener('submit', function (event) {
-            const usernameEmpty = usernameInput.value.trim() === '';
-            const passwordEmpty = passwordInput.value.trim() === '';
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value;
 
-            usernameInput.classList.toggle('input-error', usernameEmpty);
-            passwordInput.classList.toggle('input-error', passwordEmpty);
+            usernameInput.classList.remove('input-error');
+            passwordInput.classList.remove('input-error');
 
-            if (usernameEmpty && passwordEmpty) {
+            let message = '';
+
+            if (!username && !password) {
+                message = 'Nama pengguna dan kata sandi wajib diisi.';
+                usernameInput.classList.add('input-error');
+                passwordInput.classList.add('input-error');
+            } else if (!username) {
+                message = 'Nama pengguna wajib diisi.';
+                usernameInput.classList.add('input-error');
+            } else if (!password) {
+                message = 'Kata sandi wajib diisi.';
+                passwordInput.classList.add('input-error');
+            }
+
+            if (message) {
                 event.preventDefault();
-                showClientAlert('Nama pengguna dan kata sandi wajib diisi.');
-                usernameInput.focus();
-                return;
-            }
+                clientAlertMessage.textContent = message;
+                clientAlert.classList.remove('hidden');
 
-            if (usernameEmpty) {
-                event.preventDefault();
-                showClientAlert('Nama pengguna wajib diisi.');
-                usernameInput.focus();
-                return;
-            }
-
-            if (passwordEmpty) {
-                event.preventDefault();
-                showClientAlert('Kata sandi wajib diisi.');
-                passwordInput.focus();
-                return;
-            }
-
-            clearClientAlert();
-        });
-
-        usernameInput.addEventListener('input', function () {
-            if (usernameInput.value.trim() !== '') {
-                usernameInput.classList.remove('input-error');
-            }
-            if (usernameInput.value.trim() !== '' && passwordInput.value.trim() !== '') {
-                clearClientAlert();
-            }
-        });
-
-        passwordInput.addEventListener('input', function () {
-            if (passwordInput.value.trim() !== '') {
-                passwordInput.classList.remove('input-error');
-            }
-            if (usernameInput.value.trim() !== '' && passwordInput.value.trim() !== '') {
-                clearClientAlert();
+                if (serverAlert) {
+                    serverAlert.classList.add('hidden');
+                }
+            } else {
+                clientAlert.classList.add('hidden');
             }
         });
     }
