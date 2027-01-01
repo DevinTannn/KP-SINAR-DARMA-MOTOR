@@ -20,7 +20,7 @@
             <div class="relative z-10 flex items-center justify-between gap-3">
                 <div class="min-w-0">
                     <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-white/80 sm:text-xs">
-                        Sinar Darma Motor KM 5
+                        Sinar Ops &middot; Sinar Darma Motor KM 5
                     </p>
 
                     <h1 class="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
@@ -55,7 +55,7 @@
             </div>
 
             <div class="relative z-10 mt-4">
-                <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white">
+                <span class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3 py-1.5 text-xs font-semibold text-white">
                     <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
                     {{ Auth::user()->role }}
                 </span>
@@ -148,227 +148,12 @@
             </div>
         </section>
 
-        {{-- PERINGATAN DEAD STOCK --}}
-        <section class="overflow-hidden rounded-xl border border-base-300 bg-base-100 shadow-sm">
-
-            <div class="flex items-center justify-between gap-3 border-b border-base-300 p-4">
-                <div class="flex min-w-0 items-center gap-2">
-                    <span class="shrink-0 rounded-lg bg-amber-500/10 p-2 text-amber-600 dark:text-amber-400">
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                                d="M12 9v4m0 4h.01M10.3 3.86L1.82 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.86a2 2 0 00-3.4 0z"/>
-                        </svg>
-                    </span>
-
-                    <div class="min-w-0">
-                        <h2 class="text-sm font-bold text-base-content">
-                            Peringatan Dead Stock
-                        </h2>
-                        <p class="mt-1 text-xs text-base-content/50">
-                            Barang yang tidak mengalami pengeluaran selama minimal 3 bulan.
-                        </p>
-                    </div>
-                </div>
-
-                <span class="shrink-0 rounded-full bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
-                    {{ number_format($totalDeadStock ?? 0) }} Barang
-                </span>
-            </div>
-
-            @if(isset($deadStockItems) && $deadStockItems->count() > 0)
-
-                {{-- TABEL DESKTOP --}}
-                <div class="hidden overflow-x-auto sm:block">
-                    <table class="w-full text-left text-sm">
-                        <thead class="bg-base-200 text-xs text-base-content/60">
-                            <tr>
-                                <th class="px-4 py-3 font-semibold">No.</th>
-                                <th class="px-4 py-3 font-semibold">ID Barang</th>
-                                <th class="px-4 py-3 font-semibold">Nama Barang</th>
-                                <th class="px-4 py-3 text-center font-semibold">Stok</th>
-                                <th class="px-4 py-3 text-center font-semibold">Terakhir Keluar</th>
-                                <th class="px-4 py-3 text-center font-semibold">Status</th>
-                            </tr>
-                        </thead>
-
-                        <tbody class="divide-y divide-base-300">
-                            @foreach($deadStockItems as $index => $barang)
-                                @php
-                                    $terakhirKeluar = $barang->terakhir_keluar
-                                        ? \Carbon\Carbon::parse($barang->terakhir_keluar)
-                                        : null;
-
-                                    $lamaTidakKeluar = $terakhirKeluar
-                                        ? (int) floor($terakhirKeluar->diffInDays(now()) / 30.4375)
-                                        : null;
-
-                                    if (!$terakhirKeluar) {
-                                        $statusDeadStock = 'Belum Pernah Keluar';
-                                        $warnaDeadStock = 'bg-base-200 text-base-content/70';
-                                    } elseif ($lamaTidakKeluar >= 12) {
-                                        $statusDeadStock = '12 Bulan atau Lebih';
-                                        $warnaDeadStock = 'bg-red-500/10 text-red-600 dark:text-red-400';
-                                    } elseif ($lamaTidakKeluar >= 6) {
-                                        $statusDeadStock = '6 Bulan atau Lebih';
-                                        $warnaDeadStock = 'bg-orange-500/10 text-orange-600 dark:text-orange-400';
-                                    } else {
-                                        $statusDeadStock = '3 Bulan atau Lebih';
-                                        $warnaDeadStock = 'bg-amber-500/10 text-amber-600 dark:text-amber-400';
-                                    }
-                                @endphp
-
-                                <tr class="transition hover:bg-base-200/50">
-                                    <td class="px-4 py-3 text-base-content">
-                                        {{ $index + 1 }}
-                                    </td>
-
-                                    <td class="px-4 py-3 font-medium text-base-content">
-                                        {{ $barang->id_barang }}
-                                    </td>
-
-                                    <td class="px-4 py-3 text-base-content">
-                                        <div class="font-medium">
-                                            {{ $barang->nama_barang }}
-                                        </div>
-
-                                        @if($barang->merek)
-                                            <div class="mt-1 text-xs text-base-content/50">
-                                                {{ $barang->merek }}
-                                            </div>
-                                        @endif
-                                    </td>
-
-                                    <td class="px-4 py-3 text-center font-bold text-base-content">
-                                        {{ number_format($barang->stok) }}
-                                    </td>
-
-                                    <td class="px-4 py-3 text-center text-xs text-base-content/70">
-                                        @if($terakhirKeluar)
-                                            {{ $terakhirKeluar->locale('id')->translatedFormat('d M Y') }}
-                                        @else
-                                            Belum pernah
-                                        @endif
-                                    </td>
-
-                                    <td class="px-4 py-3 text-center">
-                                        <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold {{ $warnaDeadStock }}">
-                                            {{ $statusDeadStock }}
-                                        </span>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-
-                {{-- TAMPILAN MOBILE --}}
-                <div class="divide-y divide-base-300 sm:hidden">
-                    @foreach($deadStockItems as $barang)
-                        @php
-                            $terakhirKeluar = $barang->terakhir_keluar
-                                ? \Carbon\Carbon::parse($barang->terakhir_keluar)
-                                : null;
-
-                            $lamaTidakKeluar = $terakhirKeluar
-                                ? (int) floor($terakhirKeluar->diffInDays(now()) / 30.4375)
-                                : null;
-
-                            if (!$terakhirKeluar) {
-                                $statusDeadStock = 'Belum Pernah Keluar';
-                                $warnaDeadStock = 'bg-base-200 text-base-content/70';
-                            } elseif ($lamaTidakKeluar >= 12) {
-                                $statusDeadStock = '12 Bulan atau Lebih';
-                                $warnaDeadStock = 'bg-red-500/10 text-red-600 dark:text-red-400';
-                            } elseif ($lamaTidakKeluar >= 6) {
-                                $statusDeadStock = '6 Bulan atau Lebih';
-                                $warnaDeadStock = 'bg-orange-500/10 text-orange-600 dark:text-orange-400';
-                            } else {
-                                $statusDeadStock = '3 Bulan atau Lebih';
-                                $warnaDeadStock = 'bg-amber-500/10 text-amber-600 dark:text-amber-400';
-                            }
-                        @endphp
-
-                        <div class="space-y-2 p-4">
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="min-w-0">
-                                    <p class="truncate text-sm font-semibold text-base-content">
-                                        {{ $barang->nama_barang }}
-                                    </p>
-                                    <p class="mt-1 text-xs text-base-content/50">
-                                        {{ $barang->id_barang }}
-                                    </p>
-                                </div>
-
-                                <span class="shrink-0 rounded-lg bg-base-200 px-2.5 py-1.5 text-xs font-bold text-base-content">
-                                    {{ number_format($barang->stok) }} Unit
-                                </span>
-                            </div>
-
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <p class="text-xs text-base-content/60">
-                                    Terakhir keluar:
-                                    @if($terakhirKeluar)
-                                        {{ $terakhirKeluar->locale('id')->translatedFormat('d M Y') }}
-                                    @else
-                                        Belum pernah
-                                    @endif
-                                </p>
-
-                                <span class="inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold {{ $warnaDeadStock }}">
-                                    {{ $statusDeadStock }}
-                                </span>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-
-                {{-- INFORMASI DAN TOMBOL --}}
-                <div class="flex flex-col gap-3 border-t border-base-300 p-4 sm:flex-row sm:items-center sm:justify-between">
-                    <p class="text-xs text-base-content/50">
-                        Menampilkan maksimal 5 barang dari
-                        {{ number_format($totalDeadStock ?? 0) }} barang terindikasi.
-                    </p>
-
-                    <a href="{{ route('laporan.dead-stock') }}"
-                        class="inline-flex items-center justify-center gap-2 rounded-lg bg-base-200 px-4 py-2 text-xs font-semibold text-base-content transition hover:bg-base-300">
-                        Lihat Semua
-
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M5 12h14m-6-6l6 6-6 6"/>
-                        </svg>
-                    </a>
-                </div>
-
-            @else
-
-                {{-- TIDAK ADA PERINGATAN --}}
-                <div class="p-8 text-center">
-                    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M5 13l4 4L19 7"/>
-                        </svg>
-                    </div>
-
-                    <p class="mt-3 text-sm font-semibold text-base-content">
-                        Tidak Ada Peringatan Dead Stock
-                    </p>
-
-                    <p class="mt-1 text-xs text-base-content/50">
-                        Belum ada barang yang memenuhi kriteria tidak mengalami pengeluaran selama minimal 3 bulan.
-                    </p>
-                </div>
-
-            @endif
-        </section>
-
         {{-- AKSES CEPAT --}}
         <section>
             <div class="mb-3">
                 <h2 class="text-base font-bold text-base-content">Akses Cepat</h2>
                 <p class="text-xs text-base-content/60">
-                    Akses fitur yang sering digunakan.
+                    Akses fitur yang tersedia untuk Gudang.
                 </p>
             </div>
 
@@ -442,7 +227,22 @@
                     </span>
                     <span class="min-w-0">
                         <span class="block text-xs font-bold text-base-content">Laporan</span>
-                        <span class="block text-[10px] text-base-content/50">Buat dan kelola laporan</span>
+                        <span class="block text-[10px] text-base-content/50">Buat &amp; kelola laporan</span>
+                    </span>
+                </a>
+
+                {{-- ARSIP LAPORAN --}}
+                <a href="{{ route('laporan.arsip.index') }}"
+                    class="group flex min-w-0 items-center gap-3 rounded-xl border border-base-300 bg-base-100 p-3 shadow-sm transition hover:border-base-content/40 hover:shadow-md">
+                    <span class="shrink-0 rounded-lg bg-base-200 p-2.5 text-base-content">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                d="M4 4h16v4H4zM5 8v12h14V8M9 12h6m-6 4h6"/>
+                        </svg>
+                    </span>
+                    <span class="min-w-0">
+                        <span class="block text-xs font-bold text-base-content">Arsip Laporan</span>
+                        <span class="block text-[10px] text-base-content/50">Riwayat &amp; arsip</span>
                     </span>
                 </a>
 
@@ -466,6 +266,7 @@
 
             @if(isset($stokMenipis) && $stokMenipis->count() > 0)
 
+                {{-- TABEL DESKTOP --}}
                 <div class="hidden overflow-x-auto sm:block">
                     <table class="w-full text-left text-sm">
                         <thead class="bg-base-200 text-xs text-base-content/60">
@@ -500,6 +301,7 @@
                     </table>
                 </div>
 
+                {{-- TAMPILAN MOBILE --}}
                 <div class="divide-y divide-base-300 sm:hidden">
                     @foreach($stokMenipis as $barang)
                         <div class="flex items-center justify-between gap-3 p-4">
@@ -530,6 +332,179 @@
 
                     <p class="mt-3 text-sm font-semibold text-base-content">Tidak Ada Stok Menipis</p>
                     <p class="mt-1 text-xs text-base-content/50">Semua stok barang dalam kondisi aman.</p>
+                </div>
+            @endif
+        </section>
+
+        {{-- PERINGATAN DEAD STOCK --}}
+        <section class="overflow-hidden rounded-xl border border-base-300 bg-base-100 shadow-sm">
+            <div class="flex items-center justify-between gap-3 border-b border-base-300 p-4">
+                <div class="flex min-w-0 items-center gap-2">
+                    <span class="shrink-0 rounded-lg bg-amber-500/10 p-2 text-amber-600 dark:text-amber-400">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                d="M12 9v4m0 4h.01M10.3 3.86L1.82 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.86a2 2 0 00-3.4 0z"/>
+                        </svg>
+                    </span>
+
+                    <div class="min-w-0">
+                        <h2 class="text-sm font-bold text-base-content">Peringatan Dead Stock</h2>
+                        <p class="mt-1 text-xs text-base-content/50">
+                            Barang tanpa pengeluaran minimal 3 bulan.
+                        </p>
+                    </div>
+                </div>
+
+                <span class="shrink-0 rounded-lg bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
+                    {{ number_format($totalDeadStock ?? 0) }} Barang
+                </span>
+            </div>
+
+            @if(isset($deadStockItems) && $deadStockItems->count() > 0)
+
+                {{-- TABEL DESKTOP --}}
+                <div class="hidden overflow-x-auto sm:block">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-base-200 text-xs text-base-content/60">
+                            <tr>
+                                <th class="px-4 py-3 font-semibold">No.</th>
+                                <th class="px-4 py-3 font-semibold">ID Barang</th>
+                                <th class="px-4 py-3 font-semibold">Nama Barang</th>
+                                <th class="px-4 py-3 text-center font-semibold">Stok</th>
+                                <th class="px-4 py-3 text-center font-semibold">Terakhir Keluar</th>
+                                <th class="px-4 py-3 text-center font-semibold">Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody class="divide-y divide-base-300">
+                            @foreach($deadStockItems as $index => $barang)
+                                @php
+                                    $terakhirKeluar = $barang->terakhir_keluar
+                                        ? \Carbon\Carbon::parse($barang->terakhir_keluar)
+                                        : null;
+
+                                    $lamaTidakKeluar = $terakhirKeluar
+                                        ? (int) floor($terakhirKeluar->diffInDays(now()) / 30.4375)
+                                        : null;
+
+                                    if (!$terakhirKeluar) {
+                                        $statusDeadStock = 'Belum Keluar';
+                                        $warnaDeadStock = 'bg-base-200 text-base-content/70';
+                                    } elseif ($lamaTidakKeluar >= 12) {
+                                        $statusDeadStock = '¡Ý 12 Bulan';
+                                        $warnaDeadStock = 'bg-red-500/10 text-red-600 dark:text-red-400';
+                                    } elseif ($lamaTidakKeluar >= 6) {
+                                        $statusDeadStock = '¡Ý 6 Bulan';
+                                        $warnaDeadStock = 'bg-orange-500/10 text-orange-600 dark:text-orange-400';
+                                    } else {
+                                        $statusDeadStock = '¡Ý 3 Bulan';
+                                        $warnaDeadStock = 'bg-amber-500/10 text-amber-600 dark:text-amber-400';
+                                    }
+                                @endphp
+
+                                <tr class="transition hover:bg-base-200/50">
+                                    <td class="px-4 py-3 text-base-content">{{ $index + 1 }}</td>
+                                    <td class="px-4 py-3 font-medium text-base-content">{{ $barang->id_barang }}</td>
+                                    <td class="px-4 py-3 text-base-content">
+                                        <div class="font-medium">{{ $barang->nama_barang }}</div>
+                                        @if($barang->merek)
+                                            <div class="mt-0.5 text-xs text-base-content/50">{{ $barang->merek }}</div>
+                                        @endif
+                                    </td>
+                                    <td class="px-4 py-3 text-center font-bold text-base-content">
+                                        {{ number_format($barang->stok) }}
+                                    </td>
+                                    <td class="px-4 py-3 text-center text-xs text-base-content/70">
+                                        {{ $terakhirKeluar ? $terakhirKeluar->locale('id')->translatedFormat('d M Y') : 'Belum pernah' }}
+                                    </td>
+                                    <td class="px-4 py-3 text-center">
+                                        <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold {{ $warnaDeadStock }}">
+                                            {{ $statusDeadStock }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+
+                {{-- TAMPILAN MOBILE --}}
+                <div class="divide-y divide-base-300 sm:hidden">
+                    @foreach($deadStockItems as $barang)
+                        @php
+                            $terakhirKeluar = $barang->terakhir_keluar
+                                ? \Carbon\Carbon::parse($barang->terakhir_keluar)
+                                : null;
+
+                            $lamaTidakKeluar = $terakhirKeluar
+                                ? (int) floor($terakhirKeluar->diffInDays(now()) / 30.4375)
+                                : null;
+
+                            if (!$terakhirKeluar) {
+                                $statusDeadStock = 'Belum Keluar';
+                                $warnaDeadStock = 'bg-base-200 text-base-content/70';
+                            } elseif ($lamaTidakKeluar >= 12) {
+                                $statusDeadStock = '¡Ý 12 Bulan';
+                                $warnaDeadStock = 'bg-red-500/10 text-red-600 dark:text-red-400';
+                            } elseif ($lamaTidakKeluar >= 6) {
+                                $statusDeadStock = '¡Ý 6 Bulan';
+                                $warnaDeadStock = 'bg-orange-500/10 text-orange-600 dark:text-orange-400';
+                            } else {
+                                $statusDeadStock = '¡Ý 3 Bulan';
+                                $warnaDeadStock = 'bg-amber-500/10 text-amber-600 dark:text-amber-400';
+                            }
+                        @endphp
+
+                        <div class="space-y-2 p-4">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <p class="truncate text-sm font-semibold text-base-content">{{ $barang->nama_barang }}</p>
+                                    <p class="mt-1 text-xs text-base-content/50">{{ $barang->id_barang }}</p>
+                                </div>
+
+                                <span class="shrink-0 rounded-lg bg-base-200 px-2.5 py-1.5 text-xs font-bold text-base-content">
+                                    {{ number_format($barang->stok) }} Unit
+                                </span>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <p class="text-xs text-base-content/60">
+                                    Keluar: {{ $terakhirKeluar ? $terakhirKeluar->locale('id')->translatedFormat('d M Y') : 'Belum pernah' }}
+                                </p>
+
+                                <span class="inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold {{ $warnaDeadStock }}">
+                                    {{ $statusDeadStock }}
+                                </span>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+                <div class="flex flex-col gap-3 border-t border-base-300 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <p class="text-xs text-base-content/50">
+                        Menampilkan maksimal 5 dari {{ number_format($totalDeadStock ?? 0) }} barang.
+                    </p>
+
+                    <a href="{{ route('laporan.dead-stock') }}"
+                        class="inline-flex items-center justify-center gap-2 rounded-lg bg-base-200 px-4 py-2 text-xs font-semibold text-base-content transition hover:bg-base-300">
+                        Lihat Semua
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M5 12h14m-6-6l6 6-6 6"/>
+                        </svg>
+                    </a>
+                </div>
+
+            @else
+                <div class="p-8 text-center">
+                    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-base-200 text-base-content">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                    </div>
+
+                    <p class="mt-3 text-sm font-semibold text-base-content">Tidak Ada Dead Stock</p>
+                    <p class="mt-1 text-xs text-base-content/50">Tidak ada barang mengendap minimal 3 bulan.</p>
                 </div>
             @endif
         </section>
@@ -581,7 +556,7 @@
                                         data_get($masuk, 'supplier.nama_supplier')
                                         ?? data_get($masuk, 'nama_supplier')
                                         ?? data_get($masuk, 'id_supplier')
-                                        ?? 'Tidak diketahui';
+                                        ?? '-';
 
                                     $tanggalMasuk = data_get($masuk, 'tanggal');
                                     $jumlahMasuk = data_get($masuk, 'jumlah', 0);
@@ -593,7 +568,7 @@
 
                                         <p class="mt-1 truncate text-xs text-base-content/60">
                                             {{ data_get($masuk, 'id_barang_masuk', '-') }}
-                                            <span class="px-1">·</span>
+                                            <span class="px-1">¡¤</span>
                                             {{ $namaSupplierMasuk }}
                                         </p>
 

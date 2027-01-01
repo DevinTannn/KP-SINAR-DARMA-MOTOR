@@ -20,7 +20,7 @@
             <div class="relative z-10 flex items-center justify-between gap-3">
                 <div class="min-w-0">
                     <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-white/80 sm:text-xs">
-                        Sinar Ops · Sinar Darma Motor KM 5
+                        Sinar Ops &middot; Sinar Darma Motor KM 5
                     </p>
 
                     <h1 class="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
@@ -353,7 +353,7 @@
 
                                         <p class="mt-1 truncate text-xs text-base-content/60">
                                             {{ data_get($masuk, 'id_barang_masuk', '-') }}
-                                            <span class="px-1">·</span>
+                                            <span class="px-1">路</span>
                                             {{ $namaSupplierMasuk }}
                                         </p>
 
