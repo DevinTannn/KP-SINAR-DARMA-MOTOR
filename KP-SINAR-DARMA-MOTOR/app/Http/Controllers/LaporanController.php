@@ -24,6 +24,7 @@ class LaporanController extends Controller
         'keluar' => 'Barang Keluar',
         'supplier' => 'Rekomendasi Supplier',
         'terlaris' => 'Barang Terlaris',
+        'deadstock' => 'Barang Deadstock',
         'stok' => 'Data Barang',
     ];
 
@@ -224,6 +225,69 @@ class LaporanController extends Controller
 
     /*
     |--------------------------------------------------------------------------
+    | Barang Deadstock - Gudang
+    |--------------------------------------------------------------------------
+    */
+
+    private function getBarangDeadstock(
+        string $dari,
+        string $sampai,
+        $idBarang = null,
+        int $batasBulan = 3
+    ) {
+        $tanggalBatas = Carbon::parse($sampai)
+            ->subMonths($batasBulan)
+            ->toDateString();
+
+        $transaksiTerakhir = DB::table('barang_keluar_detail as detail')
+            ->join(
+                'barang_keluar as transaksi',
+                'detail.id_barang_keluar',
+                '=',
+                'transaksi.id_barang_keluar'
+            )
+            ->whereDate('transaksi.tanggal', '<=', $sampai)
+            ->select(
+                'detail.id_barang',
+                DB::raw('MAX(transaksi.tanggal) as terakhir_keluar')
+            )
+            ->groupBy('detail.id_barang');
+
+        return Barang::query()
+            ->leftJoinSub(
+                $transaksiTerakhir,
+                'transaksi_terakhir',
+                function ($join) {
+                    $join->on(
+                        'barang.id_barang',
+                        '=',
+                        'transaksi_terakhir.id_barang'
+                    );
+                }
+            )
+            ->where('barang.stok', '>', 0)
+            ->where(function ($q) use ($tanggalBatas) {
+                $q->whereNull('transaksi_terakhir.terakhir_keluar')
+                    ->orWhereDate(
+                        'transaksi_terakhir.terakhir_keluar',
+                        '<=',
+                        $tanggalBatas
+                    );
+            })
+            ->when($idBarang, function ($q) use ($idBarang) {
+                $q->where('barang.id_barang', $idBarang);
+            })
+            ->select(
+                'barang.*',
+                'transaksi_terakhir.terakhir_keluar'
+            )
+            ->orderBy('transaksi_terakhir.terakhir_keluar')
+            ->orderBy('barang.nama_barang')
+            ->get();
+    }
+
+    /*
+    |--------------------------------------------------------------------------
     | Rekomendasi Supplier
     |--------------------------------------------------------------------------
     */
@@ -296,6 +360,158 @@ class LaporanController extends Controller
 
     /*
     |--------------------------------------------------------------------------
+    | Laporan Indikasi Dead Stock - Pemilik
+    |--------------------------------------------------------------------------
+    */
+
+    public function deadStock(Request $request)
+    {
+        $this->pastikanAkses(['Pemilik']);
+
+        $validated = $request->validate([
+            'batas_bulan' => [
+                'nullable',
+                'integer',
+                'min:1',
+                'max:24',
+            ],
+            'q' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+        ]);
+
+        $batasBulan = (int) ($validated['batas_bulan'] ?? 3);
+        $kataKunci = trim($validated['q'] ?? '');
+
+        $tanggalBatas = now()
+            ->subMonths($batasBulan)
+            ->toDateString();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Mengambil Tanggal Barang Keluar Terakhir
+        |--------------------------------------------------------------------------
+        */
+
+        $transaksiTerakhir = DB::table('barang_keluar_detail as detail')
+            ->join(
+                'barang_keluar as transaksi',
+                'detail.id_barang_keluar',
+                '=',
+                'transaksi.id_barang_keluar'
+            )
+            ->select(
+                'detail.id_barang',
+                DB::raw('MAX(transaksi.tanggal) as terakhir_keluar')
+            )
+            ->groupBy('detail.id_barang');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Mengambil Barang yang Terindikasi Dead Stock
+        |--------------------------------------------------------------------------
+        */
+
+        $query = Barang::query()
+            ->leftJoinSub(
+                $transaksiTerakhir,
+                'transaksi_terakhir',
+                function ($join) {
+                    $join->on(
+                        'barang.id_barang',
+                        '=',
+                        'transaksi_terakhir.id_barang'
+                    );
+                }
+            )
+            ->where('barang.stok', '>', 0)
+            ->where(function ($q) use ($tanggalBatas) {
+                $q->whereNull('transaksi_terakhir.terakhir_keluar')
+                    ->orWhereDate(
+                        'transaksi_terakhir.terakhir_keluar',
+                        '<=',
+                        $tanggalBatas
+                    );
+            })
+            ->select(
+                'barang.*',
+                'transaksi_terakhir.terakhir_keluar'
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Pencarian Barang
+        |--------------------------------------------------------------------------
+        */
+
+        if ($kataKunci !== '') {
+            $query->where(function ($q) use ($kataKunci) {
+                $q->where(
+                    'barang.id_barang',
+                    'like',
+                    '%' . $kataKunci . '%'
+                )->orWhere(
+                    'barang.nama_barang',
+                    'like',
+                    '%' . $kataKunci . '%'
+                )->orWhere(
+                    'barang.merek',
+                    'like',
+                    '%' . $kataKunci . '%'
+                )->orWhere(
+                    'barang.kategori',
+                    'like',
+                    '%' . $kataKunci . '%'
+                );
+            });
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Menghitung Statistik Sebelum Pagination
+        |--------------------------------------------------------------------------
+        */
+
+        $totalDeadStock = (clone $query)
+            ->reorder()
+            ->count('barang.id_barang');
+
+        $totalStokDeadStock = (clone $query)
+            ->reorder()
+            ->sum('barang.stok');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Daftar Dead Stock
+        |--------------------------------------------------------------------------
+        */
+
+        $daftarDeadStock = (clone $query)
+            ->orderBy('transaksi_terakhir.terakhir_keluar')
+            ->orderBy('barang.nama_barang')
+            ->paginate(10)
+            ->withQueryString();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Data untuk Blade
+        |--------------------------------------------------------------------------
+        */
+
+        return view('laporan.pemilik.dead-stock', [
+            'daftarDeadStock' => $daftarDeadStock,
+            'totalDeadStock' => $totalDeadStock,
+            'totalStokDeadStock' => $totalStokDeadStock,
+            'batasBulan' => $batasBulan,
+            'kataKunci' => $kataKunci,
+            'tanggalBatas' => $tanggalBatas,
+        ]);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
     | Menyiapkan Data Laporan
     |--------------------------------------------------------------------------
     */
@@ -348,6 +564,12 @@ class LaporanController extends Controller
             $idBarang
         );
 
+        $barangDeadstock = $this->getBarangDeadstock(
+            $dari,
+            $sampai,
+            $idBarang
+        );
+
         $rekomendasiSupplier = $this->getRekomendasiSupplier(
             $dari,
             $sampai,
@@ -380,10 +602,34 @@ class LaporanController extends Controller
             'riwayatMasuk' => $riwayatMasuk,
             'riwayatKeluar' => $riwayatKeluar,
             'barangTerlaris' => $barangTerlaris,
+            'barangDeadstock' => $barangDeadstock,
             'rekomendasiSupplier' => $rekomendasiSupplier,
             'stokAkhir' => $stokAkhir,
             'ringkasan' => $ringkasan,
         ];
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Pemeriksaan Ketersediaan Data Laporan
+    |--------------------------------------------------------------------------
+    */
+
+    private function kategoriMemilikiData(string $jenis, array $dataLengkap): bool
+    {
+        return match ($jenis) {
+            'semua' => (float) ($dataLengkap['ringkasan']['total_masuk_unit'] ?? 0) > 0
+                || (float) ($dataLengkap['ringkasan']['total_keluar_unit'] ?? 0) > 0
+                || (float) ($dataLengkap['ringkasan']['total_stok_akhir'] ?? 0) > 0
+                || (float) ($dataLengkap['ringkasan']['total_masuk_nilai'] ?? 0) > 0,
+            'masuk' => !empty($dataLengkap['riwayatMasuk']) && count($dataLengkap['riwayatMasuk']) > 0,
+            'keluar' => !empty($dataLengkap['riwayatKeluar']) && count($dataLengkap['riwayatKeluar']) > 0,
+            'supplier' => !empty($dataLengkap['rekomendasiSupplier']) && count($dataLengkap['rekomendasiSupplier']) > 0,
+            'terlaris' => !empty($dataLengkap['barangTerlaris']) && count($dataLengkap['barangTerlaris']) > 0,
+            'deadstock' => !empty($dataLengkap['barangDeadstock']) && count($dataLengkap['barangDeadstock']) > 0,
+            'stok' => !empty($dataLengkap['stokAkhir']) && count($dataLengkap['stokAkhir']) > 0,
+            default => false,
+        };
     }
 
     /*
@@ -462,6 +708,7 @@ class LaporanController extends Controller
             'riwayatMasuk',
             'riwayatKeluar',
             'barangTerlaris',
+            'barangDeadstock',
             'rekomendasiSupplier',
             'stokAkhir',
         ] as $key) {
@@ -517,7 +764,7 @@ class LaporanController extends Controller
             ],
 
             'id_barang' => 'nullable|string|exists:barang,id_barang',
-            'jenis' => 'nullable|in:semua,masuk,keluar,terlaris,supplier,stok',
+            'jenis' => 'nullable|in:semua,masuk,keluar,terlaris,deadstock,supplier,stok',
         ]);
 
         $periode = $validated['periode'] ?? 'bulanan';
@@ -592,7 +839,7 @@ class LaporanController extends Controller
                 'required',
                 'string',
                 'distinct',
-                'in:semua,masuk,keluar,supplier,terlaris,stok',
+                'in:semua,masuk,keluar,supplier,terlaris,deadstock,stok',
             ],
         ]);
 
@@ -612,21 +859,29 @@ class LaporanController extends Controller
 
         abort_unless($pengguna, 401);
 
-        DB::transaction(function () use (
+        $dataLengkap = $this->siapkanDataLaporan(
             $periode,
             $bulan,
             $tahun,
+            $idBarang
+        );
+
+        $kategoriKosong = collect($jenisLaporan)
+            ->reject(fn ($jenis) => $this->kategoriMemilikiData($jenis, $dataLengkap))
+            ->values();
+
+        if ($kategoriKosong->isNotEmpty()) {
+            return back()
+                ->withInput()
+                ->with('error', 'Laporan tidak memiliki data.');
+        }
+
+        DB::transaction(function () use (
+            $dataLengkap,
             $idBarang,
             $jenisLaporan,
             $pengguna
         ) {
-            $dataLengkap = $this->siapkanDataLaporan(
-                $periode,
-                $bulan,
-                $tahun,
-                $idBarang
-            );
-
             $dataArsip = [
                 'periode' => $dataLengkap['periode'],
                 'periodeLabel' => $dataLengkap['periodeLabel'],
@@ -658,6 +913,10 @@ class LaporanController extends Controller
 
             if (in_array('terlaris', $jenisLaporan, true)) {
                 $dataArsip['barangTerlaris'] = $dataLengkap['barangTerlaris'];
+            }
+
+            if (in_array('deadstock', $jenisLaporan, true)) {
+                $dataArsip['barangDeadstock'] = $dataLengkap['barangDeadstock'];
             }
 
             if (in_array('stok', $jenisLaporan, true)) {
@@ -738,12 +997,6 @@ class LaporanController extends Controller
 
         $tahunMaksimal = max(self::TAHUN_AWAL, now()->year);
 
-        /*
-        |--------------------------------------------------------------------------
-        | Validasi Filter
-        |--------------------------------------------------------------------------
-        */
-
         $validated = $request->validate([
             'q' => ['nullable', 'string', 'max:255'],
             'cari' => ['nullable', 'string', 'max:255'],
@@ -776,30 +1029,17 @@ class LaporanController extends Controller
         $tahun = $validated['tahun'] ?? null;
         $status = $validated['status'] ?? 'semua';
 
-        /*
-        |--------------------------------------------------------------------------
-        | Query Daftar Arsip
-        |--------------------------------------------------------------------------
-        */
-
         $query = Laporan::with([
             'pengguna',
             'pemeriksa',
         ]);
 
-        // Pemilik tidak melihat arsip yang ditolak.
         if ($role === 'Pemilik') {
             $query->where(function ($q) {
                 $q->where('ditolak', false)
                     ->orWhereNull('ditolak');
             });
         }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Pencarian
-        |--------------------------------------------------------------------------
-        */
 
         if ($kataKunci !== '') {
             $query->where(function ($q) use ($kataKunci) {
@@ -823,35 +1063,16 @@ class LaporanController extends Controller
             });
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Filter Bulan
-        |--------------------------------------------------------------------------
-        */
-
         if (!empty($bulan)) {
             $query->where('bulan', $bulan);
         }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Filter Tahun Penyimpanan Arsip
-        |--------------------------------------------------------------------------
-        */
 
         if (!empty($tahun)) {
             $query->whereYear('created_at', $tahun);
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Filter Status
-        |--------------------------------------------------------------------------
-        */
-
         if ($status === 'terverifikasi') {
             $query->where('status_verifikasi', true);
-
         } elseif ($status === 'menunggu') {
             $query->where(function ($q) {
                 $q->where('status_verifikasi', false)
@@ -861,27 +1082,14 @@ class LaporanController extends Controller
                 $q->where('ditolak', false)
                     ->orWhereNull('ditolak');
             });
-
         } elseif ($status === 'ditolak' && $role === 'Gudang') {
             $query->where('ditolak', true);
         }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Daftar Arsip dan Pagination
-        |--------------------------------------------------------------------------
-        */
 
         $daftarArsip = $query
             ->orderByDesc('created_at')
             ->paginate(10)
             ->withQueryString();
-
-        /*
-        |--------------------------------------------------------------------------
-        | Dropdown Tahun Dinamis
-        |--------------------------------------------------------------------------
-        */
 
         $queryTahun = Laporan::query()
             ->whereNotNull('created_at')
@@ -902,12 +1110,6 @@ class LaporanController extends Controller
             ->pluck('tahun')
             ->map(fn ($item) => (int) $item)
             ->values();
-
-        /*
-        |--------------------------------------------------------------------------
-        | Statistik Arsip
-        |--------------------------------------------------------------------------
-        */
 
         $queryTotal = Laporan::query();
 
@@ -937,12 +1139,6 @@ class LaporanController extends Controller
 
         $totalDitolak = Laporan::where('ditolak', true)->count();
 
-        /*
-        |--------------------------------------------------------------------------
-        | Data untuk Blade
-        |--------------------------------------------------------------------------
-        */
-
         $data = [
             'daftarArsip' => $daftarArsip,
             'laporans' => $daftarArsip,
@@ -953,12 +1149,10 @@ class LaporanController extends Controller
             'totalMenunggu' => $totalBelumDiverifikasi,
             'totalDitolak' => $totalDitolak,
 
-            // Variabel tahun untuk Blade.
             'daftarTahun' => $daftarTahun,
             'tahunTersedia' => $daftarTahun,
             'tahunList' => $daftarTahun,
 
-            // Nilai filter.
             'filterCari' => $kataKunci,
             'filterBulan' => $bulan,
             'filterTahun' => $tahun,

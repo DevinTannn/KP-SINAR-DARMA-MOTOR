@@ -51,22 +51,27 @@ class SupplierController extends Controller
         $validated = $request->validate([
             'id_supplier'   => ['required', 'string', 'max:6', 'unique:supplier,id_supplier'],
             'nama_supplier' => ['required', 'string', 'max:50'],
-            'no_telp'       => ['nullable', 'string', 'max:20'],
-            'alamat'        => ['nullable', 'string', 'max:255'],
+            'no_telp'       => ['required', 'string', 'max:20', 'regex:/^08[0-9]{8,13}$/'],
+            'alamat'        => ['required', 'string', 'max:255'],
         ], [
             'id_supplier.required'   => 'Kode supplier wajib diisi.',
             'id_supplier.max'        => 'Kode supplier maksimal 6 karakter.',
             'id_supplier.unique'     => 'Kode supplier sudah digunakan.',
             'nama_supplier.required' => 'Nama supplier wajib diisi.',
             'nama_supplier.max'      => 'Nama supplier maksimal 50 karakter.',
+            'no_telp.required'       => 'Nomor telepon wajib diisi.',
+            'no_telp.max'            => 'Nomor telepon maksimal 20 karakter.',
+            'no_telp.regex'          => 'Nomor telepon harus berformat 08XXXXXXXXXX (10-15 digit).',
+            'alamat.required'        => 'Alamat supplier wajib diisi.',
+            'alamat.max'             => 'Alamat maksimal 255 karakter.',
         ]);
 
         DB::transaction(function () use ($validated) {
             $supplier = Supplier::create([
                 'id_supplier'   => strtoupper($validated['id_supplier']),
-                'nama_supplier' => $validated['nama_supplier'],
-                'nomor_telepon' => $validated['no_telp'] ?? null,
-                'alamat'        => $validated['alamat'] ?? null,
+                'nama_supplier' => trim($validated['nama_supplier']),
+                'nomor_telepon' => trim($validated['no_telp']),
+                'alamat'        => trim($validated['alamat']),
             ]);
 
             LogAktivitas::catat(
@@ -103,28 +108,35 @@ class SupplierController extends Controller
 
         $validated = $request->validate([
             'nama_supplier' => ['required', 'string', 'max:50'],
-            'no_telp'       => ['nullable', 'string', 'max:20'],
-            'alamat'        => ['nullable', 'string', 'max:255'],
+            'no_telp'       => ['required', 'string', 'max:20', 'regex:/^08[0-9]{8,13}$/'],
+            'alamat'        => ['required', 'string', 'max:255'],
         ], [
             'nama_supplier.required' => 'Nama supplier wajib diisi.',
             'nama_supplier.max'      => 'Nama supplier maksimal 50 karakter.',
+            'no_telp.required'       => 'Nomor telepon wajib diisi.',
+            'no_telp.max'            => 'Nomor telepon maksimal 20 karakter.',
+            'no_telp.regex'          => 'Nomor telepon harus berformat 08XXXXXXXXXX (10-15 digit).',
+            'alamat.required'        => 'Alamat supplier wajib diisi.',
+            'alamat.max'             => 'Alamat maksimal 255 karakter.',
         ]);
 
-        $dataLama = $supplier->toArray();
+        DB::transaction(function () use ($supplier, $validated) {
+            $dataLama = $supplier->toArray();
 
-        $supplier->update([
-            'nama_supplier' => $validated['nama_supplier'],
-            'nomor_telepon' => $validated['no_telp'] ?? null,
-            'alamat'        => $validated['alamat'] ?? null,
-        ]);
+            $supplier->update([
+                'nama_supplier' => trim($validated['nama_supplier']),
+                'nomor_telepon' => trim($validated['no_telp']),
+                'alamat'        => trim($validated['alamat']),
+            ]);
 
-        LogAktivitas::catat(
-            'Update',
-            'Supplier',
-            'Memperbarui data supplier ' . $supplier->nama_supplier,
-            $dataLama,
-            $supplier->fresh()->toArray()
-        );
+            LogAktivitas::catat(
+                'Update',
+                'Supplier',
+                'Memperbarui data supplier ' . $supplier->nama_supplier,
+                $dataLama,
+                $supplier->fresh()->toArray()
+            );
+        });
 
         return redirect()->route('supplier.index')
             ->with('success', 'Data supplier berhasil diperbarui.');

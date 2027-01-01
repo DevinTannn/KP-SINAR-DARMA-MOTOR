@@ -145,6 +145,67 @@
             </div>
         </section>
 
+        {{-- LAPORAN SINGKAT --}}
+        <section class="overflow-hidden rounded-xl border border-base-300 bg-base-100 shadow-sm">
+            <div class="flex flex-col gap-2 border-b border-base-300 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 class="text-sm font-bold text-base-content sm:text-base">Laporan Singkat</h2>
+                    <p class="mt-0.5 text-xs text-base-content/55">
+                        Ringkasan mutasi persediaan periode {{ \Carbon\Carbon::now()->locale('id')->translatedFormat('F Y') }}.
+                    </p>
+                </div>
+
+                <a href="{{ route('laporan.arsip.index') }}"
+                    class="inline-flex w-fit items-center gap-1.5 rounded-lg border border-base-300 bg-base-200/70 px-3 py-1.5 text-xs font-semibold text-base-content transition hover:border-base-content/40">
+                    Buka Arsip Laporan
+                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 divide-y divide-base-300 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                <div class="flex items-center justify-between gap-3 p-4 sm:block">
+                    <div class="min-w-0">
+                        <p class="text-xs font-medium text-base-content/60">Total Masuk Bulan Ini</p>
+                        <p class="mt-0.5 text-[11px] text-base-content/50 sm:hidden">Akumulasi unit diterima</p>
+                    </div>
+                    <div class="text-right sm:mt-2 sm:text-left">
+                        <p class="text-lg font-bold text-base-content sm:text-xl">
+                            {{ number_format($totalMasukBulanIni ?? ($barangMasukHariIni ?? 0)) }} <span class="text-xs font-normal text-base-content/60">Unit</span>
+                        </p>
+                        <p class="hidden text-[11px] text-base-content/50 sm:block">Akumulasi unit diterima</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 p-4 sm:block">
+                    <div class="min-w-0">
+                        <p class="text-xs font-medium text-base-content/60">Total Keluar Bulan Ini</p>
+                        <p class="mt-0.5 text-[11px] text-base-content/50 sm:hidden">Akumulasi unit dikeluarkan</p>
+                    </div>
+                    <div class="text-right sm:mt-2 sm:text-left">
+                        <p class="text-lg font-bold text-base-content sm:text-xl">
+                            {{ number_format($totalKeluarBulanIni ?? ($barangKeluarHariIni ?? 0)) }} <span class="text-xs font-normal text-base-content/60">Unit</span>
+                        </p>
+                        <p class="hidden text-[11px] text-base-content/50 sm:block">Akumulasi unit dikeluarkan</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 p-4 sm:block">
+                    <div class="min-w-0">
+                        <p class="text-xs font-medium text-base-content/60">Item Perlu Perhatian</p>
+                        <p class="mt-0.5 text-[11px] text-base-content/50 sm:hidden">Stok menipis atau habis</p>
+                    </div>
+                    <div class="text-right sm:mt-2 sm:text-left">
+                        <p class="text-lg font-bold text-amber-600 dark:text-amber-400 sm:text-xl">
+                            {{ number_format(isset($stokMenipis) ? $stokMenipis->count() : 0) }} <span class="text-xs font-normal text-base-content/60">Barang</span>
+                        </p>
+                        <p class="hidden text-[11px] text-base-content/50 sm:block">Stok menipis atau habis</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         {{-- AKSES CEPAT --}}
         <section>
             <div class="mb-3">
@@ -154,11 +215,11 @@
                 </p>
             </div>
 
-            <div class="grid grid-cols-2 gap-3 lg:grid-cols-3">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
 
                 {{-- ARSIP LAPORAN --}}
                 <a href="{{ route('laporan.arsip.index') }}"
-                    class="group flex min-w-0 items-center gap-3 rounded-xl border border-base-300 bg-base-100 p-3 shadow-sm transition hover:border-base-content/40 hover:shadow-md">
+                    class="group flex min-w-0 items-center gap-3 rounded-xl border border-base-300 bg-base-100 p-3.5 shadow-sm transition hover:border-base-content/40 hover:shadow-md">
                     <span class="shrink-0 rounded-lg bg-base-200 p-2.5 text-base-content">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
@@ -167,14 +228,14 @@
                     </span>
 
                     <span class="min-w-0">
-                        <span class="block text-xs font-bold text-base-content">Arsip Laporan</span>
-                        <span class="block text-[10px] text-base-content/50">Lihat riwayat arsip laporan</span>
+                        <span class="block truncate text-xs font-bold text-base-content sm:text-sm">Arsip Laporan</span>
+                        <span class="block truncate text-[11px] text-base-content/50">Lihat riwayat arsip laporan</span>
                     </span>
                 </a>
 
                 {{-- PENGGUNA --}}
                 <a href="{{ route('pengguna.index') }}"
-                    class="group flex min-w-0 items-center gap-3 rounded-xl border border-base-300 bg-base-100 p-3 shadow-sm transition hover:border-base-content/40 hover:shadow-md">
+                    class="group flex min-w-0 items-center gap-3 rounded-xl border border-base-300 bg-base-100 p-3.5 shadow-sm transition hover:border-base-content/40 hover:shadow-md">
                     <span class="shrink-0 rounded-lg bg-base-200 p-2.5 text-base-content">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
@@ -183,14 +244,14 @@
                     </span>
 
                     <span class="min-w-0">
-                        <span class="block text-xs font-bold text-base-content">Pengguna</span>
-                        <span class="block text-[10px] text-base-content/50">Kelola akun pengguna</span>
+                        <span class="block truncate text-xs font-bold text-base-content sm:text-sm">Pengguna</span>
+                        <span class="block truncate text-[11px] text-base-content/50">Kelola akun pengguna</span>
                     </span>
                 </a>
 
                 {{-- LOG AKTIVITAS --}}
                 <a href="{{ route('log-aktivitas.index') }}"
-                    class="group flex min-w-0 items-center gap-3 rounded-xl border border-base-300 bg-base-100 p-3 shadow-sm transition hover:border-base-content/40 hover:shadow-md">
+                    class="group flex min-w-0 items-center gap-3 rounded-xl border border-base-300 bg-base-100 p-3.5 shadow-sm transition hover:border-base-content/40 hover:shadow-md">
                     <span class="shrink-0 rounded-lg bg-base-200 p-2.5 text-base-content">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
@@ -199,8 +260,8 @@
                     </span>
 
                     <span class="min-w-0">
-                        <span class="block text-xs font-bold text-base-content">Log Aktivitas</span>
-                        <span class="block text-[10px] text-base-content/50">Riwayat aktivitas sistem</span>
+                        <span class="block truncate text-xs font-bold text-base-content sm:text-sm">Log Aktivitas</span>
+                        <span class="block truncate text-[11px] text-base-content/50">Riwayat aktivitas sistem</span>
                     </span>
                 </a>
 

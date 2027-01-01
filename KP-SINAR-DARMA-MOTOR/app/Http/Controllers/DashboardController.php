@@ -128,6 +128,74 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
+        /*
+        |--------------------------------------------------------------------------
+        | Peringatan Dead Stock
+        |--------------------------------------------------------------------------
+        | Barang masih memiliki stok, tetapi tidak mengalami transaksi keluar
+        | selama minimal 3 bulan.
+        */
+
+        $tanggalBatasDeadStock = now()
+            ->subMonths(3)
+            ->toDateString();
+
+        // Mengambil tanggal transaksi barang keluar terakhir per barang
+        $transaksiKeluarTerakhir = DB::table('barang_keluar_detail as detail')
+            ->join(
+                'barang_keluar as transaksi',
+                'detail.id_barang_keluar',
+                '=',
+                'transaksi.id_barang_keluar'
+            )
+            ->select(
+                'detail.id_barang',
+                DB::raw('MAX(transaksi.tanggal) as terakhir_keluar')
+            )
+            ->groupBy('detail.id_barang');
+
+        // Query barang yang terindikasi dead stock
+        $queryDeadStock = Barang::query()
+            ->leftJoinSub(
+                $transaksiKeluarTerakhir,
+                'transaksi_terakhir',
+                function ($join) {
+                    $join->on(
+                        'barang.id_barang',
+                        '=',
+                        'transaksi_terakhir.id_barang'
+                    );
+                }
+            )
+            ->where('barang.stok', '>', 0)
+            ->where(function ($query) use ($tanggalBatasDeadStock) {
+                $query->whereNull('transaksi_terakhir.terakhir_keluar')
+                    ->orWhereDate(
+                        'transaksi_terakhir.terakhir_keluar',
+                        '<=',
+                        $tanggalBatasDeadStock
+                    );
+            })
+            ->select(
+                'barang.id_barang',
+                'barang.nama_barang',
+                'barang.stok',
+                'barang.merek',
+                'barang.kategori',
+                'transaksi_terakhir.terakhir_keluar'
+            );
+
+        // Jumlah seluruh barang yang terindikasi dead stock
+        $totalDeadStock = (clone $queryDeadStock)
+            ->count('barang.id_barang');
+
+        // Lima barang dead stock untuk ditampilkan di dashboard
+        $deadStockItems = (clone $queryDeadStock)
+            ->orderBy('transaksi_terakhir.terakhir_keluar')
+            ->orderBy('barang.nama_barang')
+            ->limit(5)
+            ->get();
+
         // Menentukan dashboard berdasarkan role pengguna
         $user = Auth::user();
 
@@ -157,7 +225,9 @@ class DashboardController extends Controller
                 'daftarBarang',
                 'stokMenipis',
                 'recentMasuk',
-                'recentKeluar'
+                'recentKeluar',
+                'totalDeadStock',
+                'deadStockItems'
             ));
         }
 

@@ -32,6 +32,7 @@
             'keluar' => ['label' => 'Barang Keluar', 'icon' => 'package-up'],
             'supplier' => ['label' => 'Supplier', 'icon' => 'truck'],
             'terlaris' => ['label' => 'Barang Terlaris', 'icon' => 'trend'],
+            'deadstock' => ['label' => 'Barang Deadstock', 'icon' => 'alert-box'],
             'stok' => ['label' => 'Stok Akhir', 'icon' => 'boxes'],
         ];
 
@@ -62,6 +63,24 @@
 
         $daftarTahun = $daftarTahun ?? range(2026, now()->year);
 
+        $ketersediaanKategori = [
+            'semua' => (float) $totalMasuk > 0
+                || (float) $totalKeluar > 0
+                || (float) $totalStok > 0
+                || (float) $nilaiMasuk > 0,
+            'masuk' => isset($riwayatMasuk) && $riwayatMasuk->count() > 0,
+            'keluar' => isset($riwayatKeluar) && $riwayatKeluar->count() > 0,
+            'supplier' => isset($rekomendasiSupplier) && $rekomendasiSupplier->count() > 0,
+            'terlaris' => isset($barangTerlaris) && $barangTerlaris->count() > 0,
+            'deadstock' => isset($barangDeadstock) && $barangDeadstock->count() > 0,
+            'stok' => isset($stokAkhir) && $stokAkhir->count() > 0,
+        ];
+
+        $adaDataLaporan = collect($ketersediaanKategori)->contains(true);
+
+        $kategoriDipilihSebelumnya = old('jenis_laporan');
+        $adaOldInput = is_array($kategoriDipilihSebelumnya);
+
         $iconSvg = function ($nama) {
             $icons = [
                 'chart' => '<svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-5 5"/></svg>',
@@ -69,6 +88,7 @@
                 'package-up' => '<svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M12 12V3"/><path d="m8 7 4-4 4 4"/></svg>',
                 'truck' => '<svg viewBox="0 0 24 24"><path d="M3 6h11v11H3z"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="17.5" cy="18" r="1.5"/></svg>',
                 'trend' => '<svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/><path d="M15 6h5v5"/></svg>',
+                'alert-box' => '<svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>',
                 'boxes' => '<svg viewBox="0 0 24 24"><path d="m12 3 8 4.5-8 4.5-8-4.5L12 3Z"/><path d="M4 12v5l8 4 8-4v-5"/><path d="M12 12v9"/><path d="m16 5 4 2.5v5L16 15"/></svg>',
                 'print' => '<svg viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/><path d="M18 12h.01"/></svg>',
                 'folder' => '<svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/></svg>',
@@ -108,6 +128,35 @@
             stroke-linecap: round;
             stroke-linejoin: round;
             flex-shrink: 0;
+        }
+
+        .report-alert {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 13px 16px;
+            margin-bottom: 18px;
+            border-radius: 12px;
+            font-size: .84rem;
+            font-weight: 600;
+            line-height: 1.45;
+        }
+
+        .report-alert-error {
+            background: color-mix(in srgb, var(--color-error) 12%, var(--color-base-100));
+            border: 1px solid color-mix(in srgb, var(--color-error) 35%, transparent);
+            color: var(--color-error);
+        }
+
+        .report-alert-success {
+            background: color-mix(in srgb, var(--color-success) 12%, var(--color-base-100));
+            border: 1px solid color-mix(in srgb, var(--color-success) 35%, transparent);
+            color: var(--color-success);
+        }
+
+        .report-alert ul {
+            margin: 0;
+            padding-left: 18px;
         }
 
         /* NAVIGASI UTAMA */
@@ -622,8 +671,16 @@
 
         .report-archive-action {
             display: flex;
-            justify-content: flex-end;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
             margin: 22px 0;
+        }
+
+        .report-archive-hint {
+            font-size: .78rem;
+            color: var(--color-error);
+            font-weight: 600;
         }
 
         /* MODAL SIMPAN ARSIP */
@@ -691,8 +748,6 @@
             min-width: 0;
         }
 
-        /* FIX IKON MODAL */
-
         .archive-modal svg {
             display: block;
             width: 19px;
@@ -705,23 +760,6 @@
             flex-shrink: 0;
         }
 
-        .archive-modal-icon {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 44px;
-            height: 44px;
-            flex-shrink: 0;
-            border-radius: 12px;
-            color: var(--color-primary);
-            background: color-mix(in srgb, var(--color-primary) 11%, transparent);
-        }
-
-        .archive-modal-icon svg {
-            width: 22px;
-            height: 22px;
-        }
-
         .archive-modal-close svg {
             width: 17px;
             height: 17px;
@@ -731,8 +769,6 @@
             width: 17px;
             height: 17px;
         }
-
-        /* LOGO PERUSAHAAN */
 
         .archive-modal-logo {
             display: flex;
@@ -788,6 +824,23 @@
 
         .archive-modal-body {
             padding: 20px 22px;
+        }
+
+        .archive-modal-alert {
+            display: none;
+            padding: 10px 12px;
+            margin-bottom: 14px;
+            border-radius: 10px;
+            background: color-mix(in srgb, var(--color-error) 12%, var(--color-base-100));
+            border: 1px solid color-mix(in srgb, var(--color-error) 35%, transparent);
+            color: var(--color-error);
+            font-size: .76rem;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
+        .archive-modal-alert.show {
+            display: block;
         }
 
         .archive-period-info {
@@ -875,6 +928,11 @@
             background: color-mix(in srgb, var(--color-primary) 8%, transparent);
         }
 
+        .archive-category-option.is-empty {
+            opacity: .62;
+            border-style: dashed;
+        }
+
         .archive-category-option input {
             width: 17px;
             height: 17px;
@@ -899,6 +957,17 @@
             font-size: .68rem;
             opacity: .55;
             line-height: 1.35;
+        }
+
+        .archive-empty-tag {
+            display: inline-block;
+            margin-top: 4px;
+            padding: 2px 6px;
+            border-radius: 5px;
+            background: color-mix(in srgb, var(--color-error) 14%, transparent);
+            color: var(--color-error);
+            font-size: .64rem;
+            font-weight: 700;
         }
 
         .archive-modal-note {
@@ -936,10 +1005,8 @@
         .archive-selected-count {
             margin-top: 11px;
             font-size: .73rem;
-            opacity: .6;
+            opacity: .65;
         }
-
-        /* TABLET */
 
         @media (max-width: 1024px) {
             .report-summary-grid {
@@ -951,588 +1018,44 @@
             }
         }
 
-        /* MOBILE */
-
         @media (max-width: 640px) {
-            .report-page {
-                width: 100%;
-                max-width: 100%;
-                min-width: 0;
-                padding: 0;
-                overflow: visible;
-            }
-
-            .report-main-nav {
-                gap: 5px;
-                padding: 6px;
-                margin-bottom: 17px;
-                border-radius: 12px;
-            }
-
-            .report-main-link {
-                flex-direction: column;
-                gap: 5px;
-                min-height: 62px;
-                padding: 8px 3px;
-                font-size: .7rem;
-                text-align: center;
-            }
-
-            .report-header {
-                align-items: flex-start;
-                flex-direction: row;
-                margin-bottom: 17px;
-            }
-
-            .report-heading {
-                gap: 11px;
-            }
-
-            .report-heading-icon {
-                width: 41px;
-                height: 41px;
-                border-radius: 10px;
-            }
-
-            .report-heading-icon svg {
-                width: 21px;
-                height: 21px;
-            }
-
-            .report-heading-text {
-                min-width: 0;
-            }
-
-            .report-heading h1 {
-                font-size: 1.3rem;
-            }
-
-            .report-heading p {
-                font-size: .76rem;
-                line-height: 1.5;
-            }
-
-            .report-filter {
-                width: 100%;
-                padding: 13px;
-                margin-bottom: 18px;
-            }
-
-            .report-filter-heading {
-                gap: 9px;
-                margin-bottom: 15px;
-            }
-
-            .report-filter-heading h2 {
-                font-size: .9rem;
-            }
-
-            .report-filter-heading p {
-                font-size: .7rem;
-            }
-
-            .report-filter-grid {
-                grid-template-columns: minmax(0, 1fr);
-                gap: 12px;
-            }
-
-            .report-field {
-                width: 100%;
-                min-width: 0;
-            }
-
-            .report-field label {
-                font-size: .75rem;
-            }
-
-            .report-control {
-                width: 100%;
-                min-width: 0;
-                min-height: 43px;
-                font-size: .8rem;
-            }
-
-            .report-filter-actions {
-                display: grid;
-                grid-template-columns: minmax(0, 1fr) minmax(0, .75fr);
-                gap: 7px;
-                width: 100%;
-            }
-
-            .report-filter-actions .report-btn {
-                width: 100%;
-                min-width: 0;
-                min-height: 43px;
-                padding: 8px 5px;
-                gap: 5px;
-                font-size: .7rem;
-                white-space: normal;
-            }
-
-            .report-period {
-                align-items: flex-start;
-                flex-direction: column;
-                gap: 9px;
-                margin-bottom: 14px;
-            }
-
-            .report-period h2 {
-                font-size: .95rem;
-            }
-
-            .report-period p {
-                font-size: .72rem;
-            }
-
-            .report-period-label {
-                max-width: 100%;
-                padding: 7px 10px;
-                font-size: .73rem;
-            }
-
-            .report-tabs-wrapper {
-                width: 100%;
-                max-width: 100%;
-                overflow: visible;
-                margin-bottom: 17px;
-            }
-
-            .report-tabs {
-                display: grid;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 8px;
-                width: 100%;
-                padding: 0;
-                overflow: visible;
-                border-bottom: none;
-            }
-
-            .report-tab {
-                display: flex;
-                align-items: center;
-                justify-content: flex-start;
-                gap: 9px;
-                width: 100%;
-                min-width: 0;
-                min-height: 48px;
-                padding: 10px 11px;
-                border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
-                border-radius: 10px;
-                background: var(--color-base-100);
-                font-size: .72rem;
-                white-space: normal;
-                line-height: 1.3;
-                opacity: 1;
-            }
-
-            .report-tab svg {
-                width: 18px;
-                height: 18px;
-                flex-shrink: 0;
-            }
-
-            .report-tab.active {
-                color: var(--color-primary);
-                background: color-mix(in srgb, var(--color-primary) 9%, var(--color-base-100));
-                border-color: var(--color-primary);
-            }
-
-            .report-summary-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 9px;
-                margin-bottom: 17px;
-            }
-
-            .report-summary-card {
-                min-width: 0;
-                padding: 11px;
-                border-radius: 11px;
-            }
-
-            .report-summary-top {
-                align-items: flex-start;
-                gap: 5px;
-                margin-bottom: 10px;
-            }
-
-            .report-summary-label {
-                min-width: 0;
-                font-size: .67rem;
-                line-height: 1.4;
-            }
-
-            .report-summary-icon {
-                width: 29px;
-                height: 29px;
-            }
-
-            .report-summary-icon svg {
-                width: 16px;
-                height: 16px;
-            }
-
-            .report-summary-value {
-                font-size: 1.12rem;
-                line-height: 1.3;
-                overflow-wrap: anywhere;
-            }
-
-            .report-summary-description {
-                font-size: .62rem;
-                line-height: 1.4;
-            }
-
-            .report-card {
-                width: 100%;
-                min-width: 0;
-                margin-bottom: 14px;
-                border-radius: 12px;
-            }
-
-            .report-card-header {
-                padding: 12px;
-            }
-
-            .report-card-title {
-                gap: 9px;
-            }
-
-            .report-card-title h3 {
-                font-size: .83rem;
-            }
-
-            .report-card-title p {
-                font-size: .68rem;
-                line-height: 1.4;
-            }
-
-            .report-section-icon {
-                width: 33px;
-                height: 33px;
-            }
-
-            .report-section-icon svg {
-                width: 17px;
-                height: 17px;
-            }
-
-            .report-table-wrapper {
-                width: 100%;
-                min-width: 0;
-                padding: 10px;
-                overflow: visible;
-            }
-
-            .report-table {
-                display: block;
-                width: 100%;
-                min-width: 0;
-                border-collapse: separate;
-                border-spacing: 0;
-                white-space: normal;
-                font-size: .76rem;
-            }
-
-            .report-table thead {
-                display: none;
-            }
-
-            .report-table tbody {
-                display: grid;
-                grid-template-columns: minmax(0, 1fr);
-                gap: 11px;
-                width: 100%;
-            }
-
-            .report-table tbody tr {
-                display: block;
-                width: 100%;
-                min-width: 0;
-                padding: 10px 12px;
-                background: var(--color-base-100);
-                border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
-                border-radius: 11px;
-            }
-
-            .report-table tbody tr:hover {
-                background: var(--color-base-100);
-            }
-
-            .report-table tbody td {
-                display: flex;
-                align-items: flex-start;
-                justify-content: space-between;
-                gap: 12px;
-                width: 100%;
-                min-width: 0;
-                padding: 9px 0;
-                border-bottom: 1px solid color-mix(in srgb, currentColor 8%, transparent);
-                text-align: right;
-                white-space: normal;
-                overflow-wrap: anywhere;
-                word-break: break-word;
-                line-height: 1.45;
-            }
-
-            .report-table tbody td:last-child {
-                border-bottom: none;
-            }
-
-            .report-table tbody td::before {
-                content: attr(data-label);
-                flex: 0 0 42%;
-                max-width: 42%;
-                color: color-mix(in srgb, var(--color-base-content) 62%, transparent);
-                font-size: .7rem;
-                font-weight: 650;
-                text-align: left;
-                overflow-wrap: anywhere;
-            }
-
-            .report-table tbody td > * {
-                max-width: 58%;
-                overflow-wrap: anywhere;
-            }
-
-            .report-table tbody td.text-center,
-            .report-table tbody td.text-right {
-                text-align: right;
-            }
-
-            .report-table tbody td .report-badge {
-                display: inline-flex;
-                max-width: 58%;
-                white-space: normal;
-                text-align: right;
-                justify-content: flex-end;
-            }
-
-            .report-table tbody td[data-label="No."] {
-                justify-content: flex-start;
-                padding-bottom: 9px;
-                margin-bottom: 2px;
-                color: var(--color-primary);
-                font-size: .72rem;
-                font-weight: 750;
-            }
-
-            .report-table tbody td[data-label="No."]::before {
-                flex: 0 0 auto;
-                max-width: none;
-                color: var(--color-primary);
-                content: "Data ke-";
-            }
-
-            .report-empty {
-                padding: 25px 12px;
-            }
-
-            .report-empty h4 {
-                font-size: .82rem;
-            }
-
-            .report-empty p {
-                font-size: .7rem;
-                line-height: 1.5;
-            }
-
             .report-archive-action {
-                width: 100%;
-                margin: 17px 0;
-            }
-
-            .report-archive-action .report-btn {
-                display: flex;
-                width: 100%;
-                min-height: 45px;
-                justify-content: center;
-                font-size: .78rem;
-            }
-
-            .archive-modal {
-                align-items: flex-end;
-                padding: 10px;
-            }
-
-            .archive-modal-dialog {
-                max-width: 100%;
-                max-height: 88vh;
-                border-radius: 18px 18px 14px 14px;
-            }
-
-            .archive-modal-header {
-                padding: 17px 16px 14px;
-            }
-
-            .archive-modal-body {
-                padding: 16px;
-            }
-
-            .archive-modal-heading h2 {
-                font-size: .95rem;
-            }
-
-            .archive-modal-heading p {
-                font-size: .7rem;
-            }
-
-            .archive-modal-logo {
-                width: 42px;
-                height: 42px;
-                padding: 4px;
-            }
-
-            .archive-period-info {
-                align-items: flex-start;
-                flex-direction: column;
-                gap: 5px;
-                padding: 11px;
+                align-items: stretch;
             }
 
             .archive-category-list {
                 grid-template-columns: minmax(0, 1fr);
-                gap: 8px;
-            }
-
-            .archive-category-option {
-                min-height: 53px;
-                padding: 9px 11px;
-            }
-
-            .archive-modal-footer {
-                padding: 13px 16px 16px;
-            }
-
-            .archive-modal-footer button {
-                flex: 1;
-                min-width: 0;
-            }
-        }
-
-        @media (max-width: 380px) {
-            .report-filter-actions {
-                grid-template-columns: minmax(0, 1fr);
-            }
-
-            .report-filter-actions .report-btn {
-                min-height: 42px;
-            }
-
-            .report-summary-grid {
-                gap: 7px;
-            }
-
-            .report-summary-card {
-                padding: 9px;
-            }
-
-            .report-summary-label {
-                font-size: .63rem;
-            }
-
-            .report-summary-value {
-                font-size: 1rem;
-            }
-
-            .report-tabs {
-                gap: 6px;
-            }
-
-            .report-tab {
-                min-height: 45px;
-                padding: 8px;
-                gap: 6px;
-                font-size: .67rem;
-            }
-
-            .report-table-wrapper {
-                padding: 7px;
-            }
-
-            .report-table tbody tr {
-                padding: 9px;
-            }
-
-            .report-table tbody td {
-                gap: 7px;
-                font-size: .71rem;
-            }
-
-            .report-table tbody td::before {
-                flex-basis: 40%;
-                max-width: 40%;
-                font-size: .65rem;
-            }
-
-            .report-table tbody td > * {
-                max-width: 60%;
-            }
-
-            .report-main-link {
-                font-size: .64rem;
-            }
-        }
-
-        /* CETAK LAPORAN */
-
-        @media print {
-            .no-print,
-            .report-filter,
-            .report-tabs-wrapper,
-            .report-archive-action,
-            .archive-modal {
-                display: none !important;
-            }
-
-            .report-page {
-                color: #000 !important;
-                overflow: visible;
-            }
-
-            .report-card,
-            .report-summary-card {
-                border: 1px solid #ddd !important;
-                box-shadow: none !important;
-                break-inside: avoid;
-            }
-
-            .report-table {
-                display: table !important;
-                width: 100% !important;
-                min-width: 0 !important;
-                white-space: normal !important;
-                font-size: 10px !important;
-            }
-
-            .report-table thead {
-                display: table-header-group !important;
-            }
-
-            .report-table tbody {
-                display: table-row-group !important;
-            }
-
-            .report-table tbody tr {
-                display: table-row !important;
-                padding: 0 !important;
-                border: none !important;
-            }
-
-            .report-table tbody td {
-                display: table-cell !important;
-                padding: 7px !important;
-                border-bottom: 1px solid #ddd !important;
-                text-align: left !important;
-            }
-
-            .report-table tbody td::before {
-                display: none !important;
-                content: none !important;
             }
         }
     </style>
 
     <div class="report-page">
+
+        {{-- NOTIFIKASI FLASH / VALIDASI --}}
+        @if(session('error'))
+            <div class="report-alert report-alert-error no-print" role="alert">
+                {!! $iconSvg('alert-box') !!}
+                <span>{{ session('error') }}</span>
+            </div>
+        @endif
+
+        @if(session('success'))
+            <div class="report-alert report-alert-success no-print" role="status">
+                {!! $iconSvg('check') !!}
+                <span>{{ session('success') }}</span>
+            </div>
+        @endif
+
+        @if($errors->any())
+            <div class="report-alert report-alert-error no-print" role="alert">
+                {!! $iconSvg('alert-box') !!}
+                <ul>
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
         {{-- HEADER --}}
         <div class="report-header">
@@ -1725,6 +1248,62 @@
                             <div class="report-empty-icon">{!! $iconSvg('empty') !!}</div>
                             <h4>Belum Ada Data Barang Terlaris</h4>
                             <p>Data barang keluar belum tersedia pada periode ini.</p>
+                        </div>
+                    @endif
+                </div>
+            </section>
+        @endif
+
+        {{-- BARANG DEADSTOCK --}}
+        @if(in_array($jenisAktif, ['semua', 'deadstock']))
+            <section class="report-card">
+                <div class="report-card-header">
+                    <div class="report-card-title">
+                        <div class="report-section-icon">{!! $iconSvg('alert-box') !!}</div>
+                        <div>
+                            <h3>Barang Deadstock</h3>
+                            <p>Daftar barang dengan stok tersedia yang tidak memiliki transaksi keluar pada periode ini.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="report-table-wrapper">
+                    @if(isset($barangDeadstock) && $barangDeadstock->count())
+                        <table class="report-table">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">No.</th>
+                                    <th>Kode Barang</th>
+                                    <th>Nama Barang</th>
+                                    <th>Kategori</th>
+                                    <th class="text-center">Keluar Terakhir</th>
+                                    <th class="text-right">Stok Mengendap</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($barangDeadstock as $index => $item)
+                                    <tr>
+                                        <td data-label="No." class="text-center">{{ $index + 1 }}</td>
+                                        <td data-label="Kode Barang">{{ $item->id_barang }}</td>
+                                        <td data-label="Nama Barang" class="font-semibold">{{ $item->nama_barang ?? '-' }}</td>
+                                        <td data-label="Kategori">{{ $item->kategori ?? '-' }}</td>
+                                        <td data-label="Keluar Terakhir" class="text-center">
+                                            {{ !empty($item->terakhir_keluar)
+                                                ? \Carbon\Carbon::parse($item->terakhir_keluar)->format('d/m/Y')
+                                                : 'Belum Pernah Keluar' }}
+                                        </td>
+                                        <td data-label="Stok Mengendap" class="text-right">
+                                            <span class="report-badge">{{ number_format($item->stok ?? 0, 0, ',', '.') }}</span>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    @else
+                        <div class="report-empty">
+                            <div class="report-empty-icon">{!! $iconSvg('empty') !!}</div>
+                            <h4>Tidak Ada Barang Deadstock</h4>
+                            <p>Seluruh barang berstok memiliki pergerakan transaksi pada periode ini.</p>
                         </div>
                     @endif
                 </div>
@@ -1945,10 +1524,16 @@
         <div class="report-archive-action no-print">
             <button type="button"
                 class="report-btn report-btn-primary"
-                id="btnBukaModalArsip">
+                id="btnBukaModalArsip"
+                {{ !$adaDataLaporan ? 'disabled' : '' }}>
                 {!! $iconSvg('save') !!}
                 Simpan ke Arsip
             </button>
+            @unless($adaDataLaporan)
+                <div class="report-archive-hint">
+                    Laporan tidak memiliki data sehingga tidak dapat disimpan ke arsip.
+                </div>
+            @endunless
         </div>
 
     </div>
@@ -1963,10 +1548,8 @@
             aria-modal="true"
             aria-labelledby="judulModalArsip">
 
-            {{-- HEADER MODAL DENGAN LOGO --}}
             <div class="archive-modal-header">
                 <div class="archive-modal-heading">
-
                     <div class="archive-modal-logo">
                         <img
                             src="{{ asset('logo.png') }}"
@@ -1997,6 +1580,8 @@
 
                 <div class="archive-modal-body">
 
+                    <div class="archive-modal-alert" id="alertModalArsip" role="alert"></div>
+
                     <div class="archive-period-info">
                         <span>Periode laporan</span>
                         <strong>{{ $periodeLaporan }}</strong>
@@ -2019,37 +1604,49 @@
                                 ['value' => 'keluar', 'title' => 'Barang Keluar', 'description' => 'Riwayat transaksi barang keluar.'],
                                 ['value' => 'supplier', 'title' => 'Rekomendasi Supplier', 'description' => 'Perbandingan harga pembelian terakhir supplier.'],
                                 ['value' => 'terlaris', 'title' => 'Barang Terlaris', 'description' => 'Peringkat barang berdasarkan jumlah keluar.'],
+                                ['value' => 'deadstock', 'title' => 'Barang Deadstock', 'description' => 'Daftar barang berstok yang tidak terjual/keluar.'],
                                 ['value' => 'stok', 'title' => 'Stok Akhir', 'description' => 'Informasi stok akhir seluruh barang.'],
                             ];
                         @endphp
 
                         @foreach($kategoriArsip as $kategoriItem)
-                            <label class="archive-category-option">
+                            @php
+                                $val = $kategoriItem['value'];
+                                $punyaData = $ketersediaanKategori[$val] ?? false;
+                                $isChecked = $adaOldInput
+                                    ? in_array($val, $kategoriDipilihSebelumnya, true)
+                                    : $punyaData;
+                            @endphp
+                            <label class="archive-category-option {{ !$punyaData ? 'is-empty' : '' }}">
                                 <input
                                     type="checkbox"
                                     name="jenis_laporan[]"
-                                    value="{{ $kategoriItem['value'] }}"
+                                    value="{{ $val }}"
                                     class="kategori-arsip"
-                                    checked
+                                    data-title="{{ $kategoriItem['title'] }}"
+                                    data-has-data="{{ $punyaData ? '1' : '0' }}"
+                                    {{ $isChecked ? 'checked' : '' }}
                                 >
 
                                 <span class="archive-category-text">
                                     <strong>{{ $kategoriItem['title'] }}</strong>
                                     <small>{{ $kategoriItem['description'] }}</small>
+                                    @unless($punyaData)
+                                        <span class="archive-empty-tag">Data kosong</span>
+                                    @endunless
                                 </span>
                             </label>
                         @endforeach
                     </div>
 
                     <div class="archive-selected-count" id="jumlahKategoriTerpilih">
-                        6 dari 6 kategori dipilih
+                        0 dari 7 kategori dipilih
                     </div>
 
                     <div class="archive-modal-note">
                         {!! $iconSvg('empty') !!}
                         <span>
-                            Data yang disimpan akan menjadi snapshot laporan pada periode ini.
-                            Kategori yang tidak dipilih tidak akan ditampilkan pada detail maupun hasil cetak arsip.
+                            Laporan tidak dapat disimpan jika tidak ada kategori yang diceklis atau kategori terpilih tidak memiliki data.
                         </span>
                     </div>
                 </div>
@@ -2115,37 +1712,87 @@
             const form = document.getElementById('formSimpanArsip');
             const jumlahKategori = document.getElementById('jumlahKategoriTerpilih');
             const tombolSimpan = document.getElementById('btnKonfirmasiSimpan');
+            const alertModal = document.getElementById('alertModalArsip');
+            const adaDataLaporanGlobal = @json($adaDataLaporan);
 
             if (
                 !modal || !btnBuka || !btnTutup || !btnBatal ||
                 !btnPilihSemua || !btnBatalkanSemua ||
-                !form || !jumlahKategori || !tombolSimpan
+                !form || !jumlahKategori || !tombolSimpan || !alertModal
             ) {
                 return;
             }
 
             const kategori = Array.from(modal.querySelectorAll('.kategori-arsip'));
+            const teksTombolSimpanDefault = tombolSimpan.innerHTML;
             let elemenSebelumnyaFokus = null;
 
-            function perbaruiJumlahKategori() {
-                const jumlah = kategori.filter(item => item.checked).length;
+            function tampilkanAlertModal(pesan) {
+                alertModal.textContent = pesan;
+                alertModal.classList.add('show');
+            }
+
+            function sembunyikanAlertModal() {
+                alertModal.textContent = '';
+                alertModal.classList.remove('show');
+            }
+
+            function evaluasiChecklist() {
+                const terpilih = kategori.filter(item => item.checked);
+                const terpilihKosong = terpilih.filter(item => item.dataset.hasData !== '1');
+                const terpilihValid = terpilih.filter(item => item.dataset.hasData === '1');
 
                 jumlahKategori.textContent =
-                    jumlah + ' dari ' + kategori.length + ' kategori dipilih';
+                    terpilih.length + ' dari ' + kategori.length + ' kategori dipilih' +
+                    (terpilihKosong.length > 0 ? ' (' + terpilihKosong.length + ' data kosong)' : '');
 
-                tombolSimpan.disabled = jumlah === 0;
-                tombolSimpan.style.opacity = jumlah === 0 ? '.5' : '1';
-                tombolSimpan.style.cursor = jumlah === 0 ? 'not-allowed' : 'pointer';
+                if (!adaDataLaporanGlobal) {
+                    tombolSimpan.disabled = true;
+                    tampilkanAlertModal('Laporan tidak memiliki data pada periode ini sehingga tidak dapat disimpan.');
+                    return { valid: false, alasan: 'kosong_semua' };
+                }
+
+                if (terpilih.length === 0) {
+                    tombolSimpan.disabled = true;
+                    tampilkanAlertModal('Pilih minimal satu kategori laporan yang memiliki data sebelum menyimpan.');
+                    return { valid: false, alasan: 'tidak_diceklis' };
+                }
+
+                if (terpilihKosong.length > 0) {
+                    const daftarKosong = terpilihKosong
+                        .map(item => item.dataset.title || item.value)
+                        .join(', ');
+                    tombolSimpan.disabled = true;
+                    tampilkanAlertModal(
+                        'Kategori terpilih tidak memiliki data (' + daftarKosong + '). Hapus centang kategori kosong atau pilih kategori yang memiliki data.'
+                    );
+                    return { valid: false, alasan: 'kategori_kosong' };
+                }
+
+                if (terpilihValid.length === 0) {
+                    tombolSimpan.disabled = true;
+                    tampilkanAlertModal('Laporan tidak memiliki data.');
+                    return { valid: false, alasan: 'kosong_semua' };
+                }
+
+                tombolSimpan.disabled = false;
+                sembunyikanAlertModal();
+                return { valid: true, alasan: null };
             }
 
             function bukaModal() {
+                if (!adaDataLaporanGlobal) {
+                    alert('Laporan tidak memiliki data sehingga tidak dapat disimpan.');
+                    return;
+                }
+
                 elemenSebelumnyaFokus = document.activeElement;
 
                 modal.classList.add('show');
                 modal.setAttribute('aria-hidden', 'false');
                 document.body.style.overflow = 'hidden';
 
-                perbaruiJumlahKategori();
+                evaluasiChecklist();
                 btnTutup.focus();
             }
 
@@ -2179,25 +1826,30 @@
             });
 
             btnPilihSemua.addEventListener('click', function () {
-                kategori.forEach(item => item.checked = true);
-                perbaruiJumlahKategori();
+                kategori.forEach(item => {
+                    item.checked = item.dataset.hasData === '1';
+                });
+                const status = evaluasiChecklist();
+                if (!status.valid && status.alasan === 'kosong_semua') {
+                    tampilkanAlertModal('Seluruh kategori tidak memiliki data sehingga tidak dapat dipilih.');
+                }
             });
 
             btnBatalkanSemua.addEventListener('click', function () {
                 kategori.forEach(item => item.checked = false);
-                perbaruiJumlahKategori();
+                evaluasiChecklist();
             });
 
             kategori.forEach(item => {
-                item.addEventListener('change', perbaruiJumlahKategori);
+                item.addEventListener('change', evaluasiChecklist);
             });
 
             form.addEventListener('submit', function (event) {
-                const terpilih = kategori.filter(item => item.checked);
+                const status = evaluasiChecklist();
 
-                if (terpilih.length === 0) {
+                if (!status.valid) {
                     event.preventDefault();
-                    alert('Pilih minimal satu kategori laporan sebelum menyimpan.');
+                    tombolSimpan.innerHTML = teksTombolSimpanDefault;
                     return;
                 }
 
@@ -2205,7 +1857,7 @@
                 tombolSimpan.textContent = 'Menyimpan...';
             });
 
-            perbaruiJumlahKategori();
+            evaluasiChecklist();
         });
     </script>
 </x-layout>

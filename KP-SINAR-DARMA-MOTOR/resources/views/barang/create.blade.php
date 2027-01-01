@@ -21,7 +21,18 @@
             </div>
         </div>
 
-        {{-- Error Umum --}}
+        {{-- Notifikasi Error Client-Side (saat submit belum lengkap) --}}
+        <div id="clientFormAlert" role="alert" class="hidden alert alert-warning rounded-xl text-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 4h.01M10.29 3.86l-8.1 14.02A2 2 0 003.92 21h16.16a2 2 0 001.73-3.12l-8.1-14.02a2 2 0 00-3.46 0z" />
+            </svg>
+            <div>
+                <p class="font-semibold">Data barang belum lengkap:</p>
+                <ul id="clientFormAlertList" class="list-disc list-inside mt-1"></ul>
+            </div>
+        </div>
+
+        {{-- Error Umum (Server-Side) --}}
         @if ($errors->any())
             <div role="alert" class="alert alert-error rounded-xl text-sm">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -62,7 +73,7 @@
                 </div>
             </div>
 
-            <form action="{{ route('barang.store') }}" method="POST">
+            <form id="formTambahBarang" action="{{ route('barang.store') }}" method="POST" novalidate>
                 @csrf
 
                 <div class="p-5 sm:p-6 space-y-5">
@@ -124,6 +135,10 @@
                             autofocus
                         />
 
+                        <p id="notif_nama_barang" class="hidden text-error text-xs mt-1.5 font-medium">
+                            Nama barang belum diisi.
+                        </p>
+
                         @error('nama_barang')
                             <span class="text-error text-xs mt-1">{{ $message }}</span>
                         @enderror
@@ -151,6 +166,10 @@
                                 class="input input-bordered w-full h-12 focus:outline-none focus:border-primary @error('merek') input-error @enderror"
                                 required
                             />
+
+                            <p id="notif_merek" class="hidden text-error text-xs mt-1.5 font-medium">
+                                Merek barang belum diisi.
+                            </p>
 
                             @error('merek')
                                 <span class="text-error text-xs mt-1">{{ $message }}</span>
@@ -185,6 +204,10 @@
                                 <option value="Aki">
                             </datalist>
 
+                            <p id="notif_kategori" class="hidden text-error text-xs mt-1.5 font-medium">
+                                Kategori barang belum diisi.
+                            </p>
+
                             @error('kategori')
                                 <span class="text-error text-xs mt-1">{{ $message }}</span>
                             @enderror
@@ -207,20 +230,26 @@
                             name="stok"
                             value="{{ old('stok', 0) }}"
                             min="0"
+                            step="1"
+                            inputmode="numeric"
                             placeholder="Masukkan jumlah stok"
-                            class="input input-bordered w-full h-12 focus:outline-none focus:border-primary @error('stok') input-error @enderror"
+                            class="input input-bordered w-full h-12 font-mono focus:outline-none focus:border-primary @error('stok') input-error @enderror"
                             required
                         />
+
+                        <label class="label pt-1">
+                            <span class="label-text-alt text-base-content/60">
+                                Masukkan jumlah stok awal barang yang tersedia (minimal 0).
+                            </span>
+                        </label>
+
+                        <p id="notif_stok" class="hidden text-error text-xs mt-1 font-medium">
+                            Stok awal belum diisi.
+                        </p>
 
                         @error('stok')
                             <span class="text-error text-xs mt-1">{{ $message }}</span>
                         @enderror
-
-                        <label class="label pt-1">
-                            <span class="label-text-alt text-base-content/60">
-                                Masukkan jumlah stok awal barang yang tersedia.
-                            </span>
-                        </label>
                     </div>
 
                 </div>
@@ -258,4 +287,132 @@
         </div>
 
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('formTambahBarang');
+            const namaInput = document.getElementById('nama_barang');
+            const merekInput = document.getElementById('merek');
+            const kategoriInput = document.getElementById('kategori');
+            const stokInput = document.getElementById('stok');
+
+            const notifNama = document.getElementById('notif_nama_barang');
+            const notifMerek = document.getElementById('notif_merek');
+            const notifKategori = document.getElementById('notif_kategori');
+            const notifStok = document.getElementById('notif_stok');
+
+            const clientAlert = document.getElementById('clientFormAlert');
+            const clientAlertList = document.getElementById('clientFormAlertList');
+
+            function setFieldError(input, notifEl, message) {
+                if (!input || !notifEl) return;
+                if (message) {
+                    input.classList.add('input-error');
+                    notifEl.textContent = message;
+                    notifEl.classList.remove('hidden');
+                } else {
+                    input.classList.remove('input-error');
+                    notifEl.classList.add('hidden');
+                }
+            }
+
+            function validasiNama(showEmpty = true) {
+                const val = (namaInput?.value || '').trim();
+                if (val === '') {
+                    if (showEmpty) {
+                        setFieldError(namaInput, notifNama, 'Nama barang belum diisi.');
+                        return 'Nama barang belum diisi.';
+                    }
+                    setFieldError(namaInput, notifNama, '');
+                    return null;
+                }
+                setFieldError(namaInput, notifNama, '');
+                return null;
+            }
+
+            function validasiMerek(showEmpty = true) {
+                const val = (merekInput?.value || '').trim();
+                if (val === '') {
+                    if (showEmpty) {
+                        setFieldError(merekInput, notifMerek, 'Merek barang belum diisi.');
+                        return 'Merek barang belum diisi.';
+                    }
+                    setFieldError(merekInput, notifMerek, '');
+                    return null;
+                }
+                setFieldError(merekInput, notifMerek, '');
+                return null;
+            }
+
+            function validasiKategori(showEmpty = true) {
+                const val = (kategoriInput?.value || '').trim();
+                if (val === '') {
+                    if (showEmpty) {
+                        setFieldError(kategoriInput, notifKategori, 'Kategori barang belum diisi.');
+                        return 'Kategori barang belum diisi.';
+                    }
+                    setFieldError(kategoriInput, notifKategori, '');
+                    return null;
+                }
+                setFieldError(kategoriInput, notifKategori, '');
+                return null;
+            }
+
+            function validasiStok(showEmpty = true) {
+                const raw = (stokInput?.value ?? '').toString().trim();
+                if (raw === '') {
+                    if (showEmpty) {
+                        setFieldError(stokInput, notifStok, 'Stok awal belum diisi.');
+                        return 'Stok awal belum diisi.';
+                    }
+                    setFieldError(stokInput, notifStok, '');
+                    return null;
+                }
+
+                const angka = Number(raw);
+                if (!Number.isFinite(angka) || !Number.isInteger(angka) || angka < 0) {
+                    const msg = 'Stok awal harus berupa angka bulat minimal 0.';
+                    setFieldError(stokInput, notifStok, msg);
+                    return msg;
+                }
+
+                setFieldError(stokInput, notifStok, '');
+                return null;
+            }
+
+            namaInput?.addEventListener('input', () => validasiNama(false));
+            namaInput?.addEventListener('blur', () => validasiNama(true));
+
+            merekInput?.addEventListener('input', () => validasiMerek(false));
+            merekInput?.addEventListener('blur', () => validasiMerek(true));
+
+            kategoriInput?.addEventListener('input', () => validasiKategori(false));
+            kategoriInput?.addEventListener('change', () => validasiKategori(false));
+            kategoriInput?.addEventListener('blur', () => validasiKategori(true));
+
+            stokInput?.addEventListener('input', () => validasiStok(false));
+            stokInput?.addEventListener('blur', () => validasiStok(true));
+
+            form?.addEventListener('submit', function (e) {
+                const errors = [
+                    validasiNama(true),
+                    validasiMerek(true),
+                    validasiKategori(true),
+                    validasiStok(true),
+                ].filter(Boolean);
+
+                if (errors.length > 0) {
+                    e.preventDefault();
+                    if (clientAlert && clientAlertList) {
+                        clientAlertList.innerHTML = errors.map(err => `<li>${err}</li>`).join('');
+                        clientAlert.classList.remove('hidden');
+                        clientAlert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                    return;
+                }
+
+                clientAlert?.classList.add('hidden');
+            });
+        });
+    </script>
 </x-layout>

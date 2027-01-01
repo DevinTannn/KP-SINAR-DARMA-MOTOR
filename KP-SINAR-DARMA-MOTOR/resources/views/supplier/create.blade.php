@@ -25,7 +25,22 @@
             </div>
         </div>
 
-        {{-- Error Umum --}}
+        {{-- Notifikasi Error Client-Side (saat submit belum lengkap) --}}
+        <div id="clientFormAlert" role="alert" class="hidden alert alert-warning rounded-xl text-sm">
+            <svg xmlns="http://www.w3.org/2000/svg"
+                class="w-5 h-5 shrink-0" fill="none"
+                viewBox="0 0 24 24" stroke="currentColor"
+                stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 9v3m0 4h.01M10.29 3.86l-8.1 14.02A2 2 0 003.92 21h16.16a2 2 0 001.73-3.12l-8.1-14.02a2 2 0 00-3.46 0z" />
+            </svg>
+            <div>
+                <p class="font-semibold">Data supplier belum lengkap:</p>
+                <ul id="clientFormAlertList" class="list-disc list-inside mt-1"></ul>
+            </div>
+        </div>
+
+        {{-- Error Umum (Server-Side) --}}
         @if ($errors->any())
             <div role="alert" class="alert alert-error rounded-xl text-sm">
                 <svg xmlns="http://www.w3.org/2000/svg"
@@ -76,7 +91,7 @@
                 </div>
             </div>
 
-            <form action="{{ route('supplier.store') }}" method="POST">
+            <form id="formTambahSupplier" action="{{ route('supplier.store') }}" method="POST" novalidate>
                 @csrf
 
                 <div class="p-5 sm:p-6 space-y-5">
@@ -144,6 +159,10 @@
                             autofocus
                         />
 
+                        <p id="notif_nama_supplier" class="hidden text-error text-xs mt-1.5 font-medium">
+                            Nama supplier belum diisi.
+                        </p>
+
                         @error('nama_supplier')
                             <span class="text-error text-xs mt-1">
                                 {{ $message }}
@@ -157,20 +176,33 @@
                             <span class="label-text font-semibold">
                                 Nomor Telepon
                             </span>
-                            <span class="text-base-content/50 text-xs">
-                                Opsional
+                            <span class="text-error text-xs">
+                                Wajib diisi (Format: 08XXXXXXXXXX)
                             </span>
                         </label>
 
                         <input
-                            type="text"
+                            type="tel"
                             id="no_telp"
                             name="no_telp"
                             value="{{ old('no_telp') }}"
-                            maxlength="20"
-                            placeholder="Contoh: 081234567890"
+                            inputmode="numeric"
+                            pattern="08[0-9]{8,13}"
+                            maxlength="15"
+                            placeholder="08XXXXXXXXXX"
                             class="input input-bordered w-full h-12 font-mono focus:outline-none focus:border-primary @error('no_telp') input-error @enderror"
+                            required
                         />
+
+                        <label class="label pt-1">
+                            <span class="label-text-alt text-base-content/60">
+                                Hanya angka, diawali 08 (10–15 digit).
+                            </span>
+                        </label>
+
+                        <p id="notif_no_telp" class="hidden text-error text-xs mt-1 font-medium">
+                            Nomor telepon belum diisi.
+                        </p>
 
                         @error('no_telp')
                             <span class="text-error text-xs mt-1">
@@ -185,8 +217,8 @@
                             <span class="label-text font-semibold">
                                 Alamat
                             </span>
-                            <span class="text-base-content/50 text-xs">
-                                Opsional
+                            <span class="text-error text-xs">
+                                Wajib diisi
                             </span>
                         </label>
 
@@ -197,7 +229,12 @@
                             maxlength="255"
                             placeholder="Masukkan alamat lengkap supplier"
                             class="textarea textarea-bordered w-full focus:outline-none focus:border-primary @error('alamat') textarea-error @enderror"
+                            required
                         >{{ old('alamat') }}</textarea>
+
+                        <p id="notif_alamat" class="hidden text-error text-xs mt-1.5 font-medium">
+                            Alamat supplier belum diisi.
+                        </p>
 
                         @error('alamat')
                             <span class="text-error text-xs mt-1">
@@ -252,4 +289,139 @@
         </div>
 
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('formTambahSupplier');
+            const namaInput = document.getElementById('nama_supplier');
+            const telpInput = document.getElementById('no_telp');
+            const alamatInput = document.getElementById('alamat');
+
+            const notifNama = document.getElementById('notif_nama_supplier');
+            const notifTelp = document.getElementById('notif_no_telp');
+            const notifAlamat = document.getElementById('notif_alamat');
+
+            const clientAlert = document.getElementById('clientFormAlert');
+            const clientAlertList = document.getElementById('clientFormAlertList');
+
+            function setFieldError(input, notifEl, errorClass, message) {
+                if (!input || !notifEl) return;
+                if (message) {
+                    input.classList.add(errorClass);
+                    notifEl.textContent = message;
+                    notifEl.classList.remove('hidden');
+                } else {
+                    input.classList.remove(errorClass);
+                    notifEl.classList.add('hidden');
+                }
+            }
+
+            function formatNomor08(rawValue) {
+                let digits = rawValue.replace(/\D+/g, '');
+                if (digits === '') return '';
+
+                if (digits.startsWith('628')) {
+                    digits = '0' + digits.slice(2);
+                } else if (digits.startsWith('62')) {
+                    digits = '08' + digits.slice(2);
+                }
+
+                if (digits === '0') return '0';
+                if (!digits.startsWith('08')) {
+                    digits = digits.startsWith('8')
+                        ? '0' + digits
+                        : '08' + digits.replace(/^0+/, '');
+                }
+
+                return digits.slice(0, 15);
+            }
+
+            function validasiNama(showEmpty = true) {
+                const val = (namaInput?.value || '').trim();
+                if (val === '') {
+                    if (showEmpty) {
+                        setFieldError(namaInput, notifNama, 'input-error', 'Nama supplier belum diisi.');
+                        return 'Nama supplier belum diisi.';
+                    }
+                    setFieldError(namaInput, notifNama, 'input-error', '');
+                    return null;
+                }
+                setFieldError(namaInput, notifNama, 'input-error', '');
+                return null;
+            }
+
+            function validasiTelp(showEmpty = true) {
+                if (!telpInput) return null;
+                const formatted = formatNomor08(telpInput.value);
+                if (telpInput.value !== formatted) {
+                    telpInput.value = formatted;
+                }
+
+                if (formatted === '') {
+                    if (showEmpty) {
+                        setFieldError(telpInput, notifTelp, 'input-error', 'Nomor telepon belum diisi.');
+                        return 'Nomor telepon belum diisi.';
+                    }
+                    setFieldError(telpInput, notifTelp, 'input-error', '');
+                    return null;
+                }
+
+                if (!/^08[0-9]{8,13}$/.test(formatted)) {
+                    const msg = 'Nomor telepon harus berformat 08XXXXXXXXXX (10–15 digit).';
+                    setFieldError(telpInput, notifTelp, 'input-error', msg);
+                    return msg;
+                }
+
+                setFieldError(telpInput, notifTelp, 'input-error', '');
+                return null;
+            }
+
+            function validasiAlamat(showEmpty = true) {
+                const val = (alamatInput?.value || '').trim();
+                if (val === '') {
+                    if (showEmpty) {
+                        setFieldError(alamatInput, notifAlamat, 'textarea-error', 'Alamat supplier belum diisi.');
+                        return 'Alamat supplier belum diisi.';
+                    }
+                    setFieldError(alamatInput, notifAlamat, 'textarea-error', '');
+                    return null;
+                }
+                setFieldError(alamatInput, notifAlamat, 'textarea-error', '');
+                return null;
+            }
+
+            namaInput?.addEventListener('input', () => validasiNama(false));
+            namaInput?.addEventListener('blur', () => validasiNama(true));
+
+            telpInput?.addEventListener('input', () => validasiTelp(false));
+            telpInput?.addEventListener('blur', () => validasiTelp(true));
+
+            alamatInput?.addEventListener('input', () => validasiAlamat(false));
+            alamatInput?.addEventListener('blur', () => validasiAlamat(true));
+
+            if (telpInput?.value) {
+                telpInput.value = formatNomor08(telpInput.value);
+            }
+
+            form?.addEventListener('submit', function (e) {
+                const errors = [
+                    validasiNama(true),
+                    validasiTelp(true),
+                    validasiAlamat(true),
+                ].filter(Boolean);
+
+                if (errors.length > 0) {
+                    e.preventDefault();
+                    if (clientAlert && clientAlertList) {
+                        clientAlertList.innerHTML = errors.map(err => `<li>${err}</li>`).join('');
+                        clientAlert.classList.remove('hidden');
+                        clientAlert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                    return;
+                }
+
+                clientAlert?.classList.add('hidden');
+            });
+        });
+    </script>
 </x-layout>

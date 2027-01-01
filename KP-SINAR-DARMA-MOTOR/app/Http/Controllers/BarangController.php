@@ -47,11 +47,16 @@ class BarangController extends Controller
         return view('barang.create', compact('nextId'));
     }
 
-    private function generateIdBarang()
+    private function generateIdBarang(bool $lock = false): string
     {
-        $last = Barang::where('id_barang', 'like', 'BR%')
-            ->orderByRaw('CAST(SUBSTRING(id_barang, 3) AS UNSIGNED) DESC')
-            ->first();
+        $query = Barang::where('id_barang', 'like', 'BR%')
+            ->orderByRaw('CAST(SUBSTRING(id_barang, 3) AS UNSIGNED) DESC');
+
+        if ($lock) {
+            $query->lockForUpdate();
+        }
+
+        $last = $query->first();
 
         $num = $last
             ? ((int) substr($last->id_barang, 2)) + 1
@@ -69,21 +74,25 @@ class BarangController extends Controller
             'stok'        => ['required', 'integer', 'min:0'],
         ], [
             'nama_barang.required' => 'Nama barang wajib diisi.',
+            'nama_barang.max'      => 'Nama barang maksimal 50 karakter.',
             'merek.required'       => 'Merek barang wajib diisi.',
+            'merek.max'            => 'Merek barang maksimal 50 karakter.',
             'kategori.required'    => 'Kategori barang wajib diisi.',
+            'kategori.max'         => 'Kategori barang maksimal 50 karakter.',
             'stok.required'        => 'Stok barang wajib diisi.',
+            'stok.integer'         => 'Stok awal harus berupa angka bulat.',
             'stok.min'             => 'Stok awal tidak boleh kurang dari 0.',
         ]);
 
         DB::transaction(function () use ($validated) {
-            $nextId = $this->generateIdBarang();
+            $nextId = $this->generateIdBarang(true);
 
             $barang = Barang::create([
                 'id_barang'   => $nextId,
-                'nama_barang' => $validated['nama_barang'],
-                'merek'       => $validated['merek'],
-                'kategori'    => $validated['kategori'],
-                'stok'        => $validated['stok'],
+                'nama_barang' => trim($validated['nama_barang']),
+                'merek'       => trim($validated['merek']),
+                'kategori'    => trim($validated['kategori']),
+                'stok'        => (int) $validated['stok'],
             ]);
 
             LogAktivitas::catat(
@@ -113,23 +122,34 @@ class BarangController extends Controller
             'stok'        => ['required', 'integer', 'min:0'],
         ], [
             'nama_barang.required' => 'Nama barang wajib diisi.',
+            'nama_barang.max'      => 'Nama barang maksimal 50 karakter.',
             'merek.required'       => 'Merek barang wajib diisi.',
+            'merek.max'            => 'Merek barang maksimal 50 karakter.',
             'kategori.required'    => 'Kategori barang wajib diisi.',
+            'kategori.max'         => 'Kategori barang maksimal 50 karakter.',
             'stok.required'        => 'Stok barang wajib diisi.',
+            'stok.integer'         => 'Stok harus berupa angka bulat.',
             'stok.min'             => 'Stok tidak boleh kurang dari 0.',
         ]);
 
-        $dataLama = $barang->getOriginal();
+        DB::transaction(function () use ($barang, $validated) {
+            $dataLama = $barang->getOriginal();
 
-        $barang->update($validated);
+            $barang->update([
+                'nama_barang' => trim($validated['nama_barang']),
+                'merek'       => trim($validated['merek']),
+                'kategori'    => trim($validated['kategori']),
+                'stok'        => (int) $validated['stok'],
+            ]);
 
-        LogAktivitas::catat(
-            'Update',
-            'Barang',
-            'Memperbarui data barang ' . $barang->nama_barang,
-            $dataLama,
-            $barang->fresh()->toArray()
-        );
+            LogAktivitas::catat(
+                'Update',
+                'Barang',
+                'Memperbarui data barang ' . $barang->nama_barang,
+                $dataLama,
+                $barang->fresh()->toArray()
+            );
+        });
 
         return redirect()->route('barang.index')
             ->with('success', 'Data barang berhasil diperbarui.');

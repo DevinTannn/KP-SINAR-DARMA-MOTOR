@@ -10,6 +10,10 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             PenggunaSeeder::class,
+            BarangSeeder::class,
+            SupplierSeeder::class,
+            BarangMasukSeeder::class,
+            BarangKeluarSeeder::class,
         ]);
     }
 }

@@ -10,6 +10,14 @@
             $laporan->pengguna?->nama_lengkap ?? '-'
         );
 
+        $ringkasan = $ringkasan ?? [];
+        $riwayatMasuk = $riwayatMasuk ?? collect();
+        $riwayatKeluar = $riwayatKeluar ?? collect();
+        $rekomendasiSupplier = $rekomendasiSupplier ?? collect();
+        $barangTerlaris = $barangTerlaris ?? collect();
+        $barangDeadstock = $barangDeadstock ?? collect();
+        $stokAkhir = $stokAkhir ?? collect();
+
         $formatTanggal = function ($tanggal) {
             if (!$tanggal) {
                 return '-';
@@ -32,7 +40,8 @@
             'keluar' => 'Barang Keluar',
             'supplier' => 'Rekomendasi Supplier',
             'terlaris' => 'Barang Terlaris',
-            'stok' => 'Data Barang',
+            'deadstock' => 'Barang Deadstock',
+            'stok' => 'Stok Akhir',
         ];
     @endphp
 
@@ -71,12 +80,14 @@
                     </a>
 
                     <a href="{{ route('laporan.arsip.cetak', $laporan->id_laporan) }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
                         class="btn btn-primary btn-sm sm:btn-md gap-2">
                         <svg xmlns="http://www.w3.org/2000/svg"
                             class="w-4 h-4" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h-2"/>
+                                d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M6 14h12v7H6z"/>
                         </svg>
@@ -707,6 +718,125 @@
                         @empty
                             <p class="text-center text-sm text-base-content/50 py-8">
                                 Tidak ada data barang terlaris.
+                            </p>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+        @endif
+
+        {{-- BARANG DEADSTOCK --}}
+        @if (in_array('deadstock', $jenis_laporan, true))
+            <div class="card bg-base-100 border border-base-300 shadow-sm">
+                <div class="card-body p-0">
+                    <div class="p-4 sm:p-5 border-b border-base-300">
+                        <h2 class="text-base sm:text-lg font-semibold">
+                            Barang Deadstock
+                        </h2>
+                        <p class="text-xs sm:text-sm text-base-content/60 mt-1">
+                            Daftar barang berstok yang tidak memiliki transaksi keluar pada snapshot arsip ini.
+                        </p>
+                    </div>
+
+                    {{-- DESKTOP --}}
+                    <div class="hidden md:block p-3 lg:p-5">
+                        <div class="rounded-lg border border-base-300 overflow-hidden">
+                            <table class="table table-zebra w-full table-fixed">
+                                <colgroup>
+                                    <col style="width: 7%">
+                                    <col style="width: 18%">
+                                    <col style="width: 31%">
+                                    <col style="width: 16%">
+                                    <col style="width: 14%">
+                                    <col style="width: 14%">
+                                </colgroup>
+                                <thead>
+                                    <tr class="bg-base-200 text-xs lg:text-sm">
+                                        <th>No.</th>
+                                        <th>ID Barang</th>
+                                        <th>Nama Barang</th>
+                                        <th>Kategori</th>
+                                        <th>Keluar Terakhir</th>
+                                        <th>Stok Mengendap</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @forelse ($barangDeadstock as $item)
+                                        <tr class="text-xs lg:text-sm">
+                                            <td>{{ $loop->iteration }}</td>
+                                            <td class="whitespace-normal break-all">
+                                                {{ $item->id_barang ?? '-' }}
+                                            </td>
+                                            <td class="font-medium whitespace-normal break-words">
+                                                {{ $item->nama_barang ?? '-' }}
+                                            </td>
+                                            <td class="whitespace-normal break-words">
+                                                {{ $item->kategori ?? '-' }}
+                                            </td>
+                                            <td class="whitespace-nowrap">
+                                                {{ !empty($item->terakhir_keluar) ? $formatTanggal($item->terakhir_keluar) : 'Belum Pernah Keluar' }}
+                                            </td>
+                                            <td>
+                                                {{ number_format($item->stok ?? 0, 0, ',', '.') }}
+                                            </td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="6" class="text-center py-8 text-base-content/50">
+                                                Tidak ada data barang deadstock.
+                                            </td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    {{-- MOBILE --}}
+                    <div class="md:hidden p-4 space-y-3">
+                        @forelse ($barangDeadstock as $item)
+                            <div class="border border-base-300 rounded-xl p-4 space-y-3">
+                                <div class="flex justify-between items-start gap-3">
+                                    <div class="min-w-0">
+                                        <p class="text-xs text-base-content/50">Nama Barang</p>
+                                        <h3 class="font-semibold text-sm mt-1 break-words">
+                                            {{ $item->nama_barang ?? '-' }}
+                                        </h3>
+                                        <p class="text-xs text-base-content/50 mt-1 break-all">
+                                            ID: {{ $item->id_barang ?? '-' }}
+                                        </p>
+                                    </div>
+                                    <span class="badge badge-primary badge-outline shrink-0">
+                                        {{ $loop->iteration }}
+                                    </span>
+                                </div>
+
+                                <div class="divider my-0"></div>
+
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <p class="text-xs text-base-content/50">Kategori</p>
+                                        <p class="text-sm font-medium mt-1 break-words">
+                                            {{ $item->kategori ?? '-' }}
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs text-base-content/50">Stok Mengendap</p>
+                                        <p class="text-sm font-semibold mt-1">
+                                            {{ number_format($item->stok ?? 0, 0, ',', '.') }} unit
+                                        </p>
+                                    </div>
+                                    <div class="col-span-2">
+                                        <p class="text-xs text-base-content/50">Keluar Terakhir</p>
+                                        <p class="text-sm font-medium mt-1">
+                                            {{ !empty($item->terakhir_keluar) ? $formatTanggal($item->terakhir_keluar) : 'Belum Pernah Keluar' }}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        @empty
+                            <p class="text-center text-sm text-base-content/50 py-8">
+                                Tidak ada data barang deadstock.
                             </p>
                         @endforelse
                     </div>

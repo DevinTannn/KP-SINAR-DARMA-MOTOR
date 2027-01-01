@@ -60,24 +60,34 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:Gudang')->group(function () {
 
         // BARANG
+        Route::get('/barang', [BarangController::class, 'index'])
+            ->name('barang.index');
         Route::resource('barang', BarangController::class)
             ->except(['index', 'show']);
 
-
         // SUPPLIER
+        Route::get('/supplier', [SupplierController::class, 'index'])
+            ->name('supplier.index');
+        Route::get('/supplier/{supplier}', [SupplierController::class, 'show'])
+            ->name('supplier.show');
         Route::resource('supplier', SupplierController::class)
             ->except(['index', 'show']);
 
-
         // BARANG MASUK
+        Route::get('/barang-masuk', [BarangMasukController::class, 'index'])
+            ->name('barang-masuk.index');
+        Route::get('/barang-masuk/{barangMasuk}', [BarangMasukController::class, 'show'])
+            ->name('barang-masuk.show');
         Route::resource('barang-masuk', BarangMasukController::class)
             ->except(['index', 'show']);
 
-
         // BARANG KELUAR
+        Route::get('/barang-keluar', [BarangKeluarController::class, 'index'])
+            ->name('barang-keluar.index');
+        Route::get('/barang-keluar/{barangKeluar}', [BarangKeluarController::class, 'show'])
+            ->name('barang-keluar.show');
         Route::resource('barang-keluar', BarangKeluarController::class)
             ->except(['index', 'show']);
-
 
         // ======================================
         // LAPORAN
@@ -89,6 +99,12 @@ Route::middleware('auth')->group(function () {
         Route::post('/laporan', [LaporanController::class, 'store'])
             ->name('laporan.store');
 
+        // ======================================
+        // DEAD STOCK
+        // ======================================
+
+        Route::get('/laporan/dead-stock', [LaporanController::class, 'deadStock'])
+            ->name('laporan.dead-stock');
 
         // ======================================
         // HAPUS ARSIP LAPORAN
@@ -101,65 +117,18 @@ Route::middleware('auth')->group(function () {
 
 
     // ==========================================
-    // GUDANG DAN PEMILIK
+    // GUDANG DAN PEMILIK (ARSIP LAPORAN)
     // ==========================================
 
     Route::middleware('role:Gudang,Pemilik')->group(function () {
-
-        // ======================================
-        // BARANG
-        // ======================================
-
-        Route::get('/barang', [BarangController::class, 'index'])
-            ->name('barang.index');
-
-
-        // ======================================
-        // SUPPLIER
-        // ======================================
-
-        Route::get('/supplier', [SupplierController::class, 'index'])
-            ->name('supplier.index');
-
-        Route::get('/supplier/{supplier}', [SupplierController::class, 'show'])
-            ->name('supplier.show');
-
-
-        // ======================================
-        // BARANG MASUK
-        // ======================================
-
-        Route::get('/barang-masuk', [BarangMasukController::class, 'index'])
-            ->name('barang-masuk.index');
-
-        Route::get('/barang-masuk/{barangMasuk}', [BarangMasukController::class, 'show'])
-            ->name('barang-masuk.show');
-
-
-        // ======================================
-        // BARANG KELUAR
-        // ======================================
-
-        Route::get('/barang-keluar', [BarangKeluarController::class, 'index'])
-            ->name('barang-keluar.index');
-
-        Route::get('/barang-keluar/{barangKeluar}', [BarangKeluarController::class, 'show'])
-            ->name('barang-keluar.show');
-
-
-        // ======================================
-        // ARSIP LAPORAN
-        // ======================================
 
         // DAFTAR ARSIP
         Route::get('/laporan/arsip', [LaporanController::class, 'arsip'])
             ->name('laporan.arsip.index');
 
-
         // CETAK ARSIP
         Route::get('/laporan/arsip/{id}/cetak', [LaporanController::class, 'cetakArsip'])
             ->name('laporan.arsip.cetak');
-
 
         // DETAIL ARSIP
         Route::get('/laporan/arsip/{id}', [LaporanController::class, 'showArsip'])
@@ -181,14 +150,12 @@ Route::middleware('auth')->group(function () {
         Route::patch('/laporan/arsip/{id}/verifikasi', [LaporanController::class, 'verifikasiArsip'])
             ->name('laporan.arsip.verifikasi');
 
-
         // ======================================
         // PENOLAKAN ARSIP LAPORAN
         // ======================================
 
         Route::patch('/laporan/arsip/{id}/tolak', [LaporanController::class, 'tolakArsip'])
             ->name('laporan.arsip.tolak');
-
 
         // ======================================
         // PENGELOLAAN PENGGUNA
@@ -198,7 +165,6 @@ Route::middleware('auth')->group(function () {
             ->name('pengguna.toggle-status');
 
         Route::resource('pengguna', PenggunaController::class);
-
 
         // ======================================
         // LOG AKTIVITAS

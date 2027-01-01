@@ -58,6 +58,19 @@
             </a>
         </div>
 
+        <!-- Notifikasi Error Client-Side (saat submit belum lengkap) -->
+        <div id="clientFormAlert" role="alert" class="hidden alert alert-warning rounded-xl shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0"
+                fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 9v3m0 4h.01M10.29 3.86l-8.1 14.02A2 2 0 003.92 21h16.16a2 2 0 001.73-3.12l-8.1-14.02a2 2 0 00-3.46 0z" />
+            </svg>
+            <div>
+                <p class="font-semibold">Periksa kembali data barang masuk:</p>
+                <ul id="clientFormAlertList" class="list-disc list-inside mt-1 text-sm"></ul>
+            </div>
+        </div>
+
         <!-- Error Validasi -->
         @if ($errors->any())
             <div role="alert" class="alert alert-error rounded-xl shadow-sm">
@@ -75,6 +88,7 @@
         <form action="{{ route('barang-masuk.store') }}"
             method="POST"
             id="formBarangMasuk"
+            novalidate
             class="space-y-6">
 
             @csrf
@@ -128,6 +142,10 @@
                             required
                         />
 
+                        <p id="notif_tanggal" class="hidden text-error text-xs mt-1 font-medium">
+                            Tanggal masuk belum diisi.
+                        </p>
+
                         @error('tanggal')
                             <span class="text-error text-xs mt-1">{{ $message }}</span>
                         @enderror
@@ -158,6 +176,10 @@
                                 </option>
                             @endforeach
                         </select>
+
+                        <p id="notif_supplier" class="hidden text-error text-xs mt-1 font-medium">
+                            Supplier belum dipilih.
+                        </p>
 
                         @error('id_supplier')
                             <span class="text-error text-xs mt-1">{{ $message }}</span>
@@ -198,7 +220,8 @@
 
                     @foreach ($oldItems as $index => $item)
                         @php
-                            $selectedBarang = $barangById->get($item['id_barang'] ?? '');
+                            $oldIdBarang = $item['id_barang'] ?? '';
+                            $selectedBarang = $barangById->get($oldIdBarang);
                             $selectedKategori = $selectedBarang?->kategori ?? '';
                             $selectedMerek = $selectedBarang?->merek ?? '';
                         @endphp
@@ -207,7 +230,7 @@
 
                             <div class="flex items-center justify-between gap-3">
                                 <div class="flex items-center gap-2">
-                                    <span class="badge badge-primary badge-outline">
+                                    <span class="badge badge-primary badge-outline nomor-badge">
                                         {{ $loop->iteration }}
                                     </span>
                                     <span class="font-semibold text-sm">
@@ -247,6 +270,10 @@
                                         </option>
                                     @endforeach
                                 </select>
+
+                                <p class="hidden text-error text-xs mt-1 font-medium notif-kategori">
+                                    Kategori barang belum dipilih.
+                                </p>
                             </div>
 
                             <!-- Merek -->
@@ -264,6 +291,10 @@
                                 >
                                     <option value="">Pilih merek</option>
                                 </select>
+
+                                <p class="hidden text-error text-xs mt-1 font-medium notif-merek">
+                                    Merek barang belum dipilih.
+                                </p>
                             </div>
 
                             <!-- Nama Barang -->
@@ -276,16 +307,26 @@
 
                                 <select
                                     name="items[{{ $index }}][id_barang]"
+                                    data-old-barang="{{ $oldIdBarang }}"
                                     class="select select-bordered w-full pilih-barang"
                                     required
                                     @disabled(!$selectedMerek)
                                 >
                                     <option value="">Pilih nama barang</option>
+                                    @if ($selectedBarang)
+                                        <option value="{{ $selectedBarang->id_barang }}" selected>
+                                            {{ $selectedBarang->nama_barang }} ({{ $selectedBarang->id_barang }}) | Stok: {{ $selectedBarang->stok }}
+                                        </option>
+                                    @endif
                                 </select>
 
                                 <span class="text-xs text-base-content/50 mt-1 info-stok">
                                     Pilih barang untuk melihat stok tersedia.
                                 </span>
+
+                                <p class="hidden text-error text-xs mt-1 font-medium notif-barang">
+                                    Nama barang belum dipilih.
+                                </p>
                             </div>
 
                             <!-- Jumlah dan Harga -->
@@ -314,6 +355,10 @@
                                             Unit
                                         </span>
                                     </div>
+
+                                    <p class="hidden text-error text-xs mt-1 font-medium notif-jumlah">
+                                        Jumlah masuk belum diisi.
+                                    </p>
                                 </div>
 
                                 <div class="form-control">
@@ -339,6 +384,10 @@
                                             required
                                         />
                                     </div>
+
+                                    <p class="hidden text-error text-xs mt-1 font-medium notif-harga">
+                                        Harga satuan belum diisi.
+                                    </p>
                                 </div>
 
                             </div>
@@ -439,6 +488,10 @@
                         <option value="{{ $kategori }}">{{ $kategori }}</option>
                     @endforeach
                 </select>
+
+                <p class="hidden text-error text-xs mt-1 font-medium notif-kategori">
+                    Kategori barang belum dipilih.
+                </p>
             </div>
 
             <!-- Merek -->
@@ -451,6 +504,10 @@
                     required disabled>
                     <option value="">Pilih merek</option>
                 </select>
+
+                <p class="hidden text-error text-xs mt-1 font-medium notif-merek">
+                    Merek barang belum dipilih.
+                </p>
             </div>
 
             <!-- Nama Barang -->
@@ -460,6 +517,7 @@
                 </label>
 
                 <select
+                    name="items[INDEX][id_barang]"
                     class="select select-bordered w-full pilih-barang"
                     required
                     disabled>
@@ -469,6 +527,10 @@
                 <span class="text-xs text-base-content/50 mt-1 info-stok">
                     Pilih barang untuk melihat stok tersedia.
                 </span>
+
+                <p class="hidden text-error text-xs mt-1 font-medium notif-barang">
+                    Nama barang belum dipilih.
+                </p>
             </div>
 
             <!-- Jumlah dan Harga -->
@@ -495,6 +557,10 @@
                             Unit
                         </span>
                     </div>
+
+                    <p class="hidden text-error text-xs mt-1 font-medium notif-jumlah">
+                        Jumlah masuk belum diisi.
+                    </p>
                 </div>
 
                 <div class="form-control">
@@ -517,6 +583,10 @@
                             required
                         />
                     </div>
+
+                    <p class="hidden text-error text-xs mt-1 font-medium notif-harga">
+                        Harga satuan belum diisi.
+                    </p>
                 </div>
 
             </div>
@@ -539,6 +609,12 @@
             const jumlahItem = document.getElementById('jumlahItem');
             const form = document.getElementById('formBarangMasuk');
             const tombolSimpan = document.getElementById('tombolSimpan');
+            const tanggalInput = document.getElementById('tanggal');
+            const supplierSelect = document.getElementById('id_supplier');
+            const notifTanggal = document.getElementById('notif_tanggal');
+            const notifSupplier = document.getElementById('notif_supplier');
+            const clientAlert = document.getElementById('clientFormAlert');
+            const clientAlertList = document.getElementById('clientFormAlertList');
 
             const daftarDataBarang = @json($barangData);
 
@@ -550,6 +626,57 @@
                     }),
                 0
             );
+
+            function setControlError(control, notifEl, errorClass, message) {
+                if (!control || !notifEl) return;
+                if (message) {
+                    control.classList.add(errorClass);
+                    notifEl.textContent = message;
+                    notifEl.classList.remove('hidden');
+                } else {
+                    control.classList.remove(errorClass);
+                    notifEl.classList.add('hidden');
+                }
+            }
+
+            function validasiHeader(showEmpty = true) {
+                const errors = [];
+
+                const valTanggal = (tanggalInput?.value || '').trim();
+                if (!valTanggal) {
+                    if (showEmpty) {
+                        const msg = 'Tanggal masuk belum diisi.';
+                        setControlError(tanggalInput, notifTanggal, 'input-error', msg);
+                        errors.push(msg);
+                    } else {
+                        setControlError(tanggalInput, notifTanggal, 'input-error', '');
+                    }
+                } else {
+                    const maxDate = tanggalInput?.getAttribute('max');
+                    if (maxDate && valTanggal > maxDate) {
+                        const msg = 'Tanggal masuk tidak boleh melebihi hari ini.';
+                        setControlError(tanggalInput, notifTanggal, 'input-error', msg);
+                        errors.push(msg);
+                    } else {
+                        setControlError(tanggalInput, notifTanggal, 'input-error', '');
+                    }
+                }
+
+                const valSupplier = (supplierSelect?.value || '').trim();
+                if (!valSupplier) {
+                    if (showEmpty) {
+                        const msg = 'Supplier belum dipilih.';
+                        setControlError(supplierSelect, notifSupplier, 'select-error', msg);
+                        errors.push(msg);
+                    } else {
+                        setControlError(supplierSelect, notifSupplier, 'select-error', '');
+                    }
+                } else {
+                    setControlError(supplierSelect, notifSupplier, 'select-error', '');
+                }
+
+                return errors;
+            }
 
             function formatRupiah(angka) {
                 return new Intl.NumberFormat('id-ID', {
@@ -703,31 +830,149 @@
                 });
             }
 
+            function validasiRow(row, barangDipilihSet = null, showEmpty = true) {
+                const nomor = row.querySelector('.nomor-item')?.textContent || '1';
+                const kategori = row.querySelector('.pilih-kategori');
+                const merek = row.querySelector('.pilih-merek');
+                const select = row.querySelector('.pilih-barang');
+                const jumlah = row.querySelector('.jumlah-barang');
+                const harga = row.querySelector('.harga-barang');
+
+                const notifKategori = row.querySelector('.notif-kategori');
+                const notifMerek = row.querySelector('.notif-merek');
+                const notifBarang = row.querySelector('.notif-barang');
+                const notifJumlah = row.querySelector('.notif-jumlah');
+                const notifHarga = row.querySelector('.notif-harga');
+
+                const rowErrors = [];
+
+                if (!kategori.value) {
+                    if (showEmpty) {
+                        const msg = 'Kategori barang belum dipilih.';
+                        setControlError(kategori, notifKategori, 'select-error', msg);
+                        rowErrors.push(`Barang #${nomor}: ${msg}`);
+                    } else {
+                        setControlError(kategori, notifKategori, 'select-error', '');
+                    }
+                } else {
+                    setControlError(kategori, notifKategori, 'select-error', '');
+                }
+
+                if (!merek.value) {
+                    if (showEmpty) {
+                        const msg = 'Merek barang belum dipilih.';
+                        setControlError(merek, notifMerek, 'select-error', msg);
+                        rowErrors.push(`Barang #${nomor}: ${msg}`);
+                    } else {
+                        setControlError(merek, notifMerek, 'select-error', '');
+                    }
+                } else {
+                    setControlError(merek, notifMerek, 'select-error', '');
+                }
+
+                if (!select.value) {
+                    if (showEmpty) {
+                        const msg = 'Nama barang belum dipilih.';
+                        setControlError(select, notifBarang, 'select-error', msg);
+                        rowErrors.push(`Barang #${nomor}: ${msg}`);
+                    } else {
+                        setControlError(select, notifBarang, 'select-error', '');
+                    }
+                } else if (barangDipilihSet && barangDipilihSet.has(select.value)) {
+                    const msg = 'Barang yang sama tidak boleh dipilih lebih dari satu kali.';
+                    setControlError(select, notifBarang, 'select-error', msg);
+                    rowErrors.push(`Barang #${nomor}: ${msg}`);
+                } else {
+                    setControlError(select, notifBarang, 'select-error', '');
+                    barangDipilihSet?.add(select.value);
+                }
+
+                const rawJumlah = (jumlah.value ?? '').toString().trim();
+                const numJumlah = Number(rawJumlah);
+                if (rawJumlah === '') {
+                    if (showEmpty) {
+                        const msg = 'Jumlah masuk belum diisi.';
+                        setControlError(jumlah, notifJumlah, 'input-error', msg);
+                        rowErrors.push(`Barang #${nomor}: ${msg}`);
+                    } else {
+                        setControlError(jumlah, notifJumlah, 'input-error', '');
+                    }
+                } else if (!Number.isInteger(numJumlah) || numJumlah < 1) {
+                    const msg = 'Jumlah barang minimal 1.';
+                    setControlError(jumlah, notifJumlah, 'input-error', msg);
+                    rowErrors.push(`Barang #${nomor}: ${msg}`);
+                } else {
+                    setControlError(jumlah, notifJumlah, 'input-error', '');
+                }
+
+                const rawHarga = (harga.value ?? '').toString().trim();
+                const numHarga = Number(rawHarga);
+                if (rawHarga === '') {
+                    if (showEmpty) {
+                        const msg = 'Harga satuan belum diisi.';
+                        setControlError(harga, notifHarga, 'input-error', msg);
+                        rowErrors.push(`Barang #${nomor}: ${msg}`);
+                    } else {
+                        setControlError(harga, notifHarga, 'input-error', '');
+                    }
+                } else if (!Number.isFinite(numHarga) || numHarga <= 0) {
+                    const msg = 'Harga satuan harus lebih besar dari 0.';
+                    setControlError(harga, notifHarga, 'input-error', msg);
+                    rowErrors.push(`Barang #${nomor}: ${msg}`);
+                } else {
+                    setControlError(harga, notifHarga, 'input-error', '');
+                }
+
+                return rowErrors;
+            }
+
             function pasangEvent(row) {
                 const kategori = row.querySelector('.pilih-kategori');
                 const merek = row.querySelector('.pilih-merek');
                 const barang = row.querySelector('.pilih-barang');
+                const jumlah = row.querySelector('.jumlah-barang');
+                const harga = row.querySelector('.harga-barang');
 
                 kategori.addEventListener('change', function () {
                     isiMerek(row, this.value);
                     perbaruiPilihanBarang();
+                    validasiRow(row, null, false);
                 });
 
                 merek.addEventListener('change', function () {
                     isiNamaBarang(row);
                     perbaruiPilihanBarang();
+                    validasiRow(row, null, false);
                 });
 
                 barang.addEventListener('change', function () {
                     perbaruiStok(row);
                     perbaruiPilihanBarang();
+                    validasiRow(row, null, false);
+                });
+
+                jumlah.addEventListener('input', function () {
+                    hitungTotal();
+                    validasiRow(row, null, false);
+                });
+
+                jumlah.addEventListener('blur', function () {
+                    validasiRow(row, null, true);
+                });
+
+                harga.addEventListener('input', function () {
+                    hitungTotal();
+                    validasiRow(row, null, false);
+                });
+
+                harga.addEventListener('blur', function () {
+                    validasiRow(row, null, true);
                 });
             }
 
             function inisialisasiRow(row) {
                 const selectBarang = row.querySelector('.pilih-barang');
-                const barangLama = selectBarang.value;
-
+                const barangLama = selectBarang.dataset.oldBarang || selectBarang.value;
                 const kategori = row.querySelector('.pilih-kategori');
 
                 if (barangLama) {
@@ -790,86 +1035,31 @@
                 }
             });
 
+            tanggalInput?.addEventListener('change', () => validasiHeader(false));
+            tanggalInput?.addEventListener('blur', () => validasiHeader(true));
+            supplierSelect?.addEventListener('change', () => validasiHeader(false));
+            supplierSelect?.addEventListener('blur', () => validasiHeader(true));
+
             form.addEventListener('submit', function (event) {
-                const rows = daftarBarang.querySelectorAll('.item-row');
-                const barangDipilih = [];
+                const rows = Array.from(daftarBarang.querySelectorAll('.item-row'));
+                const barangDipilihSet = new Set();
+                const errors = [...validasiHeader(true)];
 
-                for (const row of rows) {
-                    const kategori = row.querySelector('.pilih-kategori');
-                    const merek = row.querySelector('.pilih-merek');
-                    const select = row.querySelector('.pilih-barang');
-                    const jumlah = row.querySelector('.jumlah-barang');
-                    const harga = row.querySelector('.harga-barang');
+                rows.forEach(row => {
+                    errors.push(...validasiRow(row, barangDipilihSet, true));
+                });
 
-                    if (!kategori.value) {
-                        event.preventDefault();
-                        kategori.focus();
-                        alert('Silakan pilih kategori barang.');
-                        return;
-                    }
-
-                    if (!merek.value) {
-                        event.preventDefault();
-                        merek.focus();
-                        alert('Silakan pilih merek barang.');
-                        return;
-                    }
-
-                    if (!select.value) {
-                        event.preventDefault();
-                        select.focus();
-                        alert('Silakan pilih nama barang.');
-                        return;
-                    }
-
-                    if (barangDipilih.includes(select.value)) {
-                        event.preventDefault();
-                        select.focus();
-                        alert('Barang yang sama tidak boleh dipilih lebih dari satu kali.');
-                        return;
-                    }
-
-                    barangDipilih.push(select.value);
-
-                    if (
-                        !jumlah.value ||
-                        !Number.isInteger(Number(jumlah.value)) ||
-                        Number(jumlah.value) < 1
-                    ) {
-                        event.preventDefault();
-                        jumlah.focus();
-                        alert('Jumlah barang minimal 1.');
-                        return;
-                    }
-
-                    if (
-                        !harga.value ||
-                        !Number.isFinite(Number(harga.value)) ||
-                        Number(harga.value) <= 0
-                    ) {
-                        event.preventDefault();
-                        harga.focus();
-                        alert('Harga satuan harus lebih besar dari 0.');
-                        return;
-                    }
-                }
-
-                const tanggal = document.getElementById('tanggal');
-                const supplier = document.getElementById('id_supplier');
-
-                if (!tanggal.value) {
+                if (errors.length > 0) {
                     event.preventDefault();
-                    tanggal.focus();
-                    alert('Silakan isi tanggal masuk.');
+                    if (clientAlert && clientAlertList) {
+                        clientAlertList.innerHTML = errors.map(err => `<li>${err}</li>`).join('');
+                        clientAlert.classList.remove('hidden');
+                        clientAlert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
                     return;
                 }
 
-                if (!supplier.value) {
-                    event.preventDefault();
-                    supplier.focus();
-                    alert('Silakan pilih supplier.');
-                    return;
-                }
+                clientAlert?.classList.add('hidden');
 
                 tombolSimpan.disabled = true;
                 tombolSimpan.innerHTML = `
